@@ -2689,6 +2689,7 @@ function showOverlay(kind) {
       `Tout se développe dans un arbre unique : on commence par un nid de mitrailleuse, puis chaque choix ouvre de nouvelles branches (armes, tours, pièges, bunker). Toutes les ${DRAFT_EVERY} vagues, une carte de ravitaillement au choix change la partie. Entre les parties, les insignes gagnés achètent des avantages permanents au Quartier général.</p>` +
       (save ? `<button class="big" data-act="continue">Continuer (vague ${save.wave + 1}, ${save.mission && MIS(save.mission.id) ? 'mission ' + MIS(save.mission.id).n : save.daily ? 'défi du jour' : DIFF[save.diff || 'normal'].name})</button>` : '') +
       `<button class="big ${save ? 'alt' : ''}" data-act="campaign">Campagne</button><button class="big alt" data-act="new">Partie libre</button>` +
+      `<a class="big alt" href="labo.html" style="text-decoration:none">Laboratoire · la horde qui pousse</a>` +
       `<button class="big alt" data-act="dailyInfo">Défi du jour${META.daily && META.daily.date === todayKey() ? ' · vague ' + META.daily.best : ''}</button>` +
       `<div class="row2"><button class="big alt" data-act="hq">Quartier général · ${fmt(META.ins)}</button><button class="big alt" data-act="goals">Défis ${GOALS.filter(g => META.done[g.id]).length}/${GOALS.length}</button></div>` +
       (rt ? `<div class="rec">Records · ${rt}</div>` : '');

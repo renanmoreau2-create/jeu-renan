@@ -76,6 +76,72 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
 
+## 2 sedecies. Prototype « Laboratoire » : la horde qui pousse (labo.html)
+
+**Origine** : Renan a joué à un tower defense où l'on contient de l'eau. Le fluide ronge la berge sur laquelle reposent les tourelles, et une défaite garde l'argent. Sa question : si les zombies se comportent comme une horde qui s'accumule et pousse, le jeu devient-il plus inédit ? Il a validé trois points : un prototype séparé, une reprise à la dernière vague de contrôle avec l'argent gardé, et un arbre qui sert à acheter des tours à poser.
+
+**Positionnement** : les ennemis-fluides existent déjà (Creeper World), de même que les hordes qui enfoncent les murs (They Are Billions). Le Laboratoire cherche ce qui reste rare : la pression de la horde, un placement qui la canalise, et des équipes qui craquent sous cette pression. En un mot : on ne tue pas la horde, on la canalise et on tient la ligne.
+
+**1. Carte et déplacement.** Une carte, « Le verrou » : 9 × 13 cases, avec des routes, du terrain libre et des obstacles infranchissables (bâtiments, bus, conteneurs). Le bastion est en bas. Les entrées s'ouvrent ainsi : Nord dès la vague 1, Ouest à la 6, Est à la 11.
+- Les zombies suivent un champ de flux, recalculé à chaque pose et toutes les 0,5 s pendant la vague.
+- Le coût de passage d'une case vaut :
+  - route 1, terrain 1,3 (on y marche à 82 % de la vitesse) ;
+  - barbelés +1,6 ;
+  - mur : +3 + PV/80 ;
+  - tour : +6 + PV/45.
+- Une route n'est donc jamais vraiment fermée : la horde attaque le point le moins coûteux, et un mur affaibli attire la suite.
+- De jour, le trajet prévu depuis chaque entrée s'affiche en pointillés, avec un cercle sur la première défense qui sera attaquée.
+
+**2. Pression.** Une défense qui bloque est attaquée par les zombies au contact. Ses dégâts par seconde valent la somme des dégâts des attaquants × (1 + 0,05 × masse en attente dans un rayon de 1,8 case, plafonnée à 30). Le poids d'un zombie dans la masse vaut 1 pour un Rôdeur, 3 pour une Brute et 6 pour l'Abomination. Le bastion subit la même règle, avec un coefficient réduit : 0,03 par unité de masse, plafonnée à 20. Les cases denses rougissent au sol, et une défense sous pression est cerclée de rouge.
+
+**3. Débordement.** Un zombie entouré d'une foule dense (poids voisin ≥ 4 à moins de 22) frappe la tour la plus proche à portée de bras, même si elle n'est pas sur son chemin. C'est l'équivalent de la berge rongée : une tour posée contre le flot s'use.
+
+**4. Escalade.** Si la masse accumulée devant un mur reste au-dessus de 12 pendant 2,5 s, le mur devient franchissable. Les zombies passent par-dessus, plus lentement et dessinés en hauteur. Dès que la masse dépasse 8, les zombies s'empilent visiblement contre le mur.
+
+**5. Défenses, arbre et réserve.**
+- **Types** :
+  - barricade (40, 300 PV) ;
+  - mur de béton (110, 950 PV) ;
+  - barbelés (60, se traversent, ralentissent de 45 %, 5 dégâts/s, s'usent) ;
+  - mitrailleuse, tireur d'élite, mortier, lance-flammes.
+  Chaque défense a des points de vie et des fissures visibles.
+- **L'arbre** (22 nœuds) : il débloque les types et porte des améliorations globales par type (dégâts, cadence, blindage, rayon), ainsi que la branche « Bastion et équipes ». Il s'ouvre de jour seulement.
+- **La réserve**, en bas de la carte : on y achète les unités, puis on les pose sur n'importe quelle case libre, y compris pendant la vague (sauf sur une case occupée par un zombie).
+- **Prix des unités** : il monte avec le nombre d'unités possédées, de 15 % par tour et de 5 % par mur.
+- **De jour** : déplacement gratuit, revente à 50 %. Réparation à 50 % du prix au prorata des dégâts, majorée de 50 % pendant la vague.
+- **Perte d'une défense** : une tour détruite laisse une ruine qui ralentit (dégagée à l'aube) et rend 25 % de son prix. Les défenses gardent leurs dégâts d'une vague à l'autre.
+
+**6. Nuit et équipes.** Les vagues se jouent de nuit. Les zones éclairées sont le bastion, les abords des tours, les explosions et les zombies en feu.
+- **Stress** : il monte avec la masse à moins de 70 et quand la tour est attaquée. Il est majoré dans le noir.
+- **Probabilité de raté** : 3 % + 22 % × obscurité + 25 % × stress, avec un plafond à 60 %.
+- **Où la voir** : la fiche d'une tour donne stress et précision ; une pastille orange ou rouge signale une équipe en panique.
+
+**7. Défaite et reprise.** Les vagues 1, 6 et 11 sont des vagues de contrôle : la disposition de la carte est mémorisée à leur lancement. Après une défaite, on reprend à la dernière vague de contrôle.
+- On garde l'argent, l'arbre et toutes les unités.
+- La carte revient telle qu'au lancement, défenses réparées.
+- Ce qui a été revendu depuis ne revient pas, ce qui empêche de revendre puis de récupérer.
+- Les vagues rejouées rapportent autant : c'est le principe demandé par Renan, revenir plus fort.
+
+**8. Calibrage.** Le joueur automatique (labbot.py) fait les choses suivantes :
+- il achète l'arbre dans un ordre fixe ;
+- il pose les murs sur le trajet prévu, 2 ou 3 cases avant le bastion ;
+- il place les tours là où elles couvrent le mieux le trajet, en évitant le contact direct ;
+- il répare sous 70 %.
+
+| Réglage | Résultat (3 parties) |
+|---|---|
+| Hordes : 16 + 6w + 0,4w² zombies ; résistance (1 + 0,055(w−1) + 0,011(w−1)²) × (1 + 0,1 × max(0, w−11)) | première défaite à la vague 8 ou 9 |
+| Bastion 1 200 PV, primes de 3 (Rôdeur) à 250 (Abomination), prime de fin de vague 30 + 8w | victoire en 4, 5 et 7 essais |
+| Escalade et débordement | absents avant la vague 8 ; puis 5 à 50 débordements et jusqu'à 289 escalades par vague. L'escalade précède presque toutes les défaites |
+
+**Essai d'une prime réduite de moitié sur les vagues rejouées** : le joueur automatique restait bloqué à la vague 11 (9 essais). La règle a été retirée.
+
+**9. Limites et critiques.**
+- **Courbe en marche d'escalier** : les vagues 1 à 6 ne coûtent aucun PV. Les vagues 8 à 12 tuent. Une fois l'arbre complet (vers la vague 11), les vagues 13 et 14 redeviennent faciles et seule l'Abomination de la vague 15 coûte des PV. L'arbre est fini, l'argent ne l'est pas.
+- **Défaite encore brutale** : le signal d'alarme passe par les défenses perdues et la pression visible, pas par les PV du bastion. Une fois un mur escaladé, le bastion tombe vite.
+- **Joueur automatique** : il ne vise pas, ne déplace rien, ne réagit pas pendant la vague. Un humain qui canalise bien trouvera le jeu plus facile ; un humain qui pose ses tours contre le flot les perdra.
+- **Ce qui reste à décider** : faut-il un plafond aux reprises, un score selon le nombre d'essais, une deuxième carte, et faut-il porter la mécanique dans le jeu principal ?
+
 ## 2 quindecies. Changement V2.7 : la nuit, les équipes et des noms génériques
 
 **Demande de Renan** : les zombies attaquent de nuit et le jour revient à la fin de chaque vague. Il veut un éclairage améliorable, des lumières que les zombies peuvent casser et une usure des tireurs (stress et fatigue) qui fait partir des tirs à côté. Les armes doivent aussi porter le nom de leur catégorie plutôt que celui d'un fabricant.

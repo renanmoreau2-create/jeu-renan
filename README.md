@@ -20,6 +20,9 @@ Tower defense post-apocalyptique pour téléphone, en vue 3/4 de nuit : un homme
 - L'arbre débloque, la carte améliore : défenses et bastion se gèrent en les touchant. Les entrées des routes annoncent la prochaine vague.
 - Sauvegarde automatique sur l'appareil entre deux vagues.
 
+Laboratoire (prototype séparé, `labo.html`, accessible depuis l'écran titre) : défenses posées librement, horde qui s'accumule, pousse, déborde sur les tours voisines et escalade les murs. Reprise à la dernière vague de contrôle en gardant l'argent.
+
 Fichiers :
 - `index.html` : le jeu complet, sans dépendance. Les valeurs d'équilibrage sont en tête du script.
+- `labo.html` : le prototype « la horde qui pousse ».
 - `DESIGN.md` : document de conception et sources.
