@@ -22,7 +22,10 @@ Tower defense post-apocalyptique pour téléphone, en vue 3/4 de nuit : un homme
 
 Laboratoire (prototype séparé, `labo.html`, accessible depuis l'écran titre) : défenses posées librement, horde qui s'accumule, pousse, déborde sur les tours voisines et escalade les murs. Reprise à la dernière vague de contrôle en gardant l'argent.
 
+Version VR (`vr.html`, accessible depuis l'écran titre) : sur Meta Quest, dans le navigateur du casque, vous êtes l'homme sur le toit du bastion. Vous visez et tirez vous-même (4 armes), la lampe torche à la main gauche ; de jour, une table de commandement achète armes et tours. Jouable aussi à l'ordinateur.
+
 Fichiers :
 - `index.html` : le jeu complet, sans dépendance. Les valeurs d'équilibrage sont en tête du script.
 - `labo.html` : le prototype « la horde qui pousse ».
+- `vr.html`, `vr/jeu-vr.js` : la version VR ; source dans `vr/src/main.js`, compilation avec `vr/build.sh` (three.js et esbuild).
 - `DESIGN.md` : document de conception et sources.

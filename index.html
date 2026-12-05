@@ -2690,6 +2690,7 @@ function showOverlay(kind) {
       (save ? `<button class="big" data-act="continue">Continuer (vague ${save.wave + 1}, ${save.mission && MIS(save.mission.id) ? 'mission ' + MIS(save.mission.id).n : save.daily ? 'défi du jour' : DIFF[save.diff || 'normal'].name})</button>` : '') +
       `<button class="big ${save ? 'alt' : ''}" data-act="campaign">Campagne</button><button class="big alt" data-act="new">Partie libre</button>` +
       `<a class="big alt" href="labo.html" style="text-decoration:none">Laboratoire · la horde qui pousse</a>` +
+      `<a class="big alt" href="vr.html" style="text-decoration:none">Version VR · Meta Quest</a>` +
       `<button class="big alt" data-act="dailyInfo">Défi du jour${META.daily && META.daily.date === todayKey() ? ' · vague ' + META.daily.best : ''}</button>` +
       `<div class="row2"><button class="big alt" data-act="hq">Quartier général · ${fmt(META.ins)}</button><button class="big alt" data-act="goals">Défis ${GOALS.filter(g => META.done[g.id]).length}/${GOALS.length}</button></div>` +
       (rt ? `<div class="rec">Records · ${rt}</div>` : '');

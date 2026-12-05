@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0d0f10">
+<title>Dernier Bastion · VR</title>
+<style>
+  :root{--bg:#0d0f10;--txt:#e6e2d6;--mute:#8f978f;--khaki:#c8b273;--khaki2:#a8935a}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  #app{position:fixed;inset:0}
+  #app canvas{display:block}
+  #start{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,9,10,.9)}
+  .box{max-width:460px;width:100%;text-align:center}
+  h1{font-size:28px;letter-spacing:.12em;margin:0 0 4px;color:var(--khaki)}
+  .sub{color:var(--mute);margin-bottom:16px}
+  ul{text-align:left;font-size:14px;line-height:1.5;color:#d6d1c2;padding-left:18px;margin:0 0 10px}
+  button,a.b{display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:10px;font:700 16px system-ui,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+  #bVR{background:var(--khaki);color:#16140c}
+  #bVR:disabled{background:#3a3a33;color:#77766a;cursor:default}
+  #bPC,a.b{background:#262b2e;color:var(--txt);border:1px solid #2c3236}
+  #xrNote{font-size:13px;color:var(--mute);margin-top:10px;min-height:18px}
+  #hud{position:fixed;left:0;right:0;top:0;z-index:5;pointer-events:none;font-size:14px;text-shadow:0 1px 2px #000}
+  #hudTop{padding:10px 14px;color:var(--khaki);font-weight:700}
+  #hudAmmo{position:fixed;right:16px;bottom:14px;font-weight:700;color:#9be07a}
+  #cross{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(255,255,255,.75);border-radius:50%}
+  #cross.ui{border-color:var(--khaki);background:rgba(200,178,115,.35)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="hud"><div id="hudTop"></div><div id="hudAmmo"></div><div id="cross"></div></div>
+<div id="start"><div class="box">
+  <h1>DERNIER BASTION · VR</h1>
+  <div class="sub">Vous êtes l'homme sur le toit du bastion.</div>
+  <ul>
+    <li><b>De jour</b>, la table de commandement achète armes, tours et améliorations.</li>
+    <li><b>De nuit</b>, la horde arrive par les routes. Visez la tête : dégâts ×2,2.</li>
+    <li>Les zombies cassent les lampadaires. La lampe torche est dans votre main gauche.</li>
+    <li>Le stress fait trembler l'arme et rétrécit la vision ; la fatigue ralentit le rechargement.</li>
+    <li><b>Quest</b> : gâchette droite = tirer ou choisir · A = recharger · B = arme suivante · stick = pivoter · gâchette gauche = lampe.</li>
+    <li><b>Ordinateur</b> : souris pour viser, clic pour tirer, R recharger, 1 à 4 armes, F lampe, Échap pour libérer la souris.</li>
+  </ul>
+  <button id="bVR" disabled>Entrer en VR</button>
+  <button id="bPC">Jouer sur ordinateur</button>
+  <a class="b" href="index.html">Retour au jeu</a>
+  <div id="xrNote">Recherche d'un casque...</div>
+</div></div>
+<script src="vr/jeu-vr.js"></script>
+</body>
+</html>

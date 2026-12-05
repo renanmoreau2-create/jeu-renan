@@ -76,6 +76,43 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
 
+## 2 septdecies. Version VR (vr.html) : être l'homme au centre
+
+**Demande de Renan** : jouer en VR sur son Meta Quest 2 en incarnant l'homme du bastion, avec le contrôle du personnage et le tir avec les différentes armes. Il a validé une version simple : une première version limitée, avec rechargement par bouton.
+
+**Technique.**
+- **Fichiers** : la page est `vr.html`. Le code source est dans `vr/src/main.js` et se compile avec `vr/build.sh` (esbuild) en `vr/jeu-vr.js`, three.js 0.187 inclus et minifié (environ 600 Ko).
+- **Fonctionnement** : WebXR dans le navigateur du Quest, sans installation, servi en HTTPS par GitHub Pages. Un mode ordinateur (souris et clavier) sert aux essais.
+- **Tests** : la logique et le rendu ont été testés au navigateur, et le chemin VR complet a été vérifié avec un Quest 2 émulé (IWER de Meta) : session, manettes, gâchette, A, B, stick, table au pointeur. Le ressenti dans un vrai casque n'a pas été testé.
+
+**Ce que contient cette première version.**
+- **Position** : debout sur le toit du bastion, 3 m au-dessus de la carte du Carrefour. Les routes s'ouvrent ainsi : Nord dès la vague 1, Sud à la 3, Est à la 5. Le joueur ne se déplace pas artificiellement (confort) ; le stick fait pivoter par crans de 45°.
+- **Armes** (main droite) : pistolet 9 mm, fusil d'assaut 5,56 mm, fusil à pompe cal. 12 (9 plombs) et lance-grenades 40 mm (trajectoire en cloche).
+  - Tir et réglages : la gâchette tire, A recharge, B change d'arme. Le recul est visuel, avec vibration de la manette et flamme de bouche. Le compteur de munitions est affiché sur l'arme.
+  - Zones touchées : dégâts ×2,2 à la tête, ×0,7 aux jambes.
+- **Lampe torche** (main gauche) : la gâchette gauche l'allume ou l'éteint. La nuit, c'est le moyen principal de voir.
+- **Zombies** : Rôdeur, Coureur, Brute (à partir de la vague 4) et Abomination (vague 8), en modèles simples dessinés en série (instanciés), avec une démarche animée et des yeux qui brillent dans le noir. Ils suivent les routes, attaquent le pied du bastion et cassent les lampadaires qu'ils frôlent. Les lampadaires sont réparés à l'aube.
+- **Table de commandement** (de jour) : un pupitre devant le joueur, utilisé au pointeur. On y trouve la carte miniature et ses 8 emplacements, l'achat des armes, des tours (mitrailleuse 7,62, mortier) et des lampes renforcées, la réparation du bastion et le lancement de la nuit.
+- **Tours** : elles tirent seules. La nuit, elles ratent davantage ce qui est mal éclairé. La mitrailleuse change de bande tous les 100 tirs.
+- **Stress et fatigue** : le stress monte avec la menace proche et les coups reçus. Il fait trembler l'arme (jamais la caméra), rétrécit la vision par une vignette et fait battre la manette gauche comme un cœur. La fatigue augmente le tremblement et allonge le rechargement.
+- **Affichage au poignet gauche** : vague, zombies restants, barre du bastion, argent.
+- **Sons synthétisés** : coups de feu, explosions, grognements spatialisés, coups contre le bastion.
+
+**Calibrage.** Deux joueurs automatiques « humains » ont été utilisés. Chacun ne voit que dans son champ de vision ou à moins de 9 m, pivote à 170° par seconde au maximum et vise avec une erreur aléatoire.
+
+| Joueur | Erreur de visée | Réaction | Vue de nuit | Résultat |
+|---|---|---|---|---|
+| Bon | 2° | 0,6 s | 18 m (30 m éclairé) | victoire, 45 % des PV perdus |
+| Moyen | 3° | 0,8 s | 15 m (27 m éclairé) | mort à la vague 7 |
+
+Les premiers réglages étaient beaucoup trop faciles : victoire sans aucun dégât. Les hordes sont passées à 14 + 7w + 0,9w² zombies, avec une résistance multipliée par 1 + 0,18(w−1) + 0,02(w−1)². Les Brutes arrivent dès la vague 4, et la résistance de l'Abomination est fixée à part.
+
+**Limites.**
+- **Visée** : l'angle de l'arme dans la main est réglé sur l'espace de préhension WebXR ; il faudra peut-être l'incliner après un essai réel.
+- **Performance** : elle n'a pas été mesurée sur Quest 2. L'environnement compte 6 lumières sans ombres, les zombies sont dessinés en série et le décor est fusionné en quelques maillages.
+- **Calibrage** : un bot n'a pas les difficultés d'un humain en VR (chercher dans le noir, se retourner). Le réglage final dépendra des essais de Renan.
+- **Pas encore faits** : rechargement par geste, autres armes, autres cartes, sauvegarde.
+
 ## 2 sedecies. Prototype « Laboratoire » : la horde qui pousse (labo.html)
 
 **Origine** : Renan a joué à un tower defense où l'on contient de l'eau. Le fluide ronge la berge sur laquelle reposent les tourelles, et une défaite garde l'argent. Sa question : si les zombies se comportent comme une horde qui s'accumule et pousse, le jeu devient-il plus inédit ? Il a validé trois points : un prototype séparé, une reprise à la dernière vague de contrôle avec l'argent gardé, et un arbre qui sert à acheter des tours à poser.
