@@ -377,13 +377,19 @@ for (let i = 0; i < 2; i++) {
   ray.addEventListener('connected', ev => {
     const src = ev.data, side = src.handedness === 'left' ? 'left' : 'right';
     hands[side] = { ray, grip, src, laser, prev: [] };
-    if (side === 'right') grip.add(swayHolder); else { grip.add(torchModel); grip.add(wrist.mesh); }
+    // l'arme et la lampe sont alignées sur le rayon de visée de la manette (celui du laser) :
+    // l'espace de préhension du Quest fait pointer le canon vers le ciel
+    if (side === 'right') { ray.add(swayHolder); swayHolder.position.set(0, -0.03, 0.07); swayHolder.rotation.x = aimTilt * Math.PI / 180; }
+    else { ray.add(torchModel); torchModel.position.set(0, -0.02, 0.06); ray.add(wrist.mesh); }
   });
   ray.addEventListener('disconnected', ev => {
     for (const s of ['left', 'right']) if (hands[s] && hands[s].ray === ray) hands[s] = null;
   });
 }
 const inXR = () => renderer.xr.isPresenting;
+let aimTilt = 0;
+try { aimTilt = +(localStorage.getItem('dernierBastion.vr.tilt') || 0) || 0; } catch (e) { /* stockage indisponible */ }
+function applyTilt() { swayHolder.rotation.x = inXR() ? aimTilt * Math.PI / 180 : 0; }
 function desktopAttach() {
   // à l'ordinateur : arme en bas à droite de la vue, lampe portée par la caméra
   camera.add(swayHolder); swayHolder.position.set(0.16, -0.17, -0.32);
@@ -398,7 +404,7 @@ const consoleGrp = new Group(); consoleGrp.add(consoleMesh);
 const consoleBack = new Mesh(new BoxGeometry(1.36, 0.86, 0.04), new MeshLambertMaterial({ color: 0x3a3428 })); consoleBack.position.z = -0.025; consoleGrp.add(consoleBack);
 scene.add(consoleGrp);
 let BTN = [];
-const wrist = (() => { const t = canvasTex(320, 160); const m = new Mesh(new PlaneGeometry(0.13, 0.065), new MeshBasicMaterial({ map: t.t, transparent: true, fog: false })); m.position.set(0, 0.045, 0.07); m.rotation.x = -1.0; return { ...t, mesh: m, txt: '' }; })();
+const wrist = (() => { const t = canvasTex(320, 160); const m = new Mesh(new PlaneGeometry(0.13, 0.065), new MeshBasicMaterial({ map: t.t, transparent: true, fog: false })); m.position.set(0, -0.045, 0.16); m.rotation.x = -0.9; return { ...t, mesh: m, txt: '' }; })();
 const ban = (() => { const t = canvasTex(1024, 256); const m = new Mesh(new PlaneGeometry(1.3, 0.325), new MeshBasicMaterial({ map: t.t, transparent: true, depthTest: false, fog: false })); m.renderOrder = 20; m.position.set(0, -0.1, -2); m.visible = false; camera.add(m); return { ...t, mesh: m, t0: 0 }; })();
 const vig = (() => {
   const t = canvasTex(256, 256), g = t.x, gr = g.createRadialGradient(128, 128, 40, 128, 128, 128);
@@ -492,10 +498,14 @@ function drawConsole() {
     y += 90;
     btn(g, x0, y, w / 2 - 5, 76, 'Lampes renforcées', G.up.lamps ? 'acquis' : '250 €', G.up.lamps ? null : 'lamps', G.up.lamps ? 'ok' : G.money >= 250 ? '' : 'off');
     btn(g, x0 + w / 2 + 5, y, w / 2 - 5, 76, 'Réparer +150 PV', '100 €', 'repair', G.hp < G.hpMax && G.money >= 100 ? '' : 'off');
+    y += 88;
+    g.fillStyle = '#8f978f'; g.font = '700 22px system-ui, sans-serif'; g.fillText(`ANGLE DE L'ARME : ${aimTilt > 0 ? '+' : ''}${aimTilt}°`, x0, y + 40);
+    btn(g, x0 + 280, y, 140, 62, 'Plus bas', null, 'tilt:-5', '');
+    btn(g, x0 + 430, y, 140, 62, 'Plus haut', null, 'tilt:5', '');
     btn(g, x0, CH - 140, w, 100, `Lancer la nuit · vague ${G.wave + 1}`, null, 'wave', 'gold');
   }
   g.fillStyle = '#6b6f68'; g.font = '400 20px system-ui, sans-serif'; g.textAlign = 'left';
-  g.fillText(inXR() ? 'Gâchette : tirer ou choisir · A : recharger · B : arme suivante · Stick : pivoter · Gâchette gauche : lampe' : 'Clic : tirer ou choisir · R : recharger · 1 à 4 : armes · F : lampe', 30, CH - 18);
+  g.fillText(inXR() ? 'Gâchette : tirer ou choisir · A : recharger · B : arme · stick gauche : marcher · stick droit : pivoter · gâchette gauche : lampe' : 'Clic : tirer ou choisir · R : recharger · 1 à 4 : armes · ZQSD : marcher · F : lampe', 30, CH - 18);
   con.t.needsUpdate = true;
 }
 function placeConsole() {
@@ -844,6 +854,10 @@ function clickConsole(u, v) {
 function act(a) {
   if (a === 'wave') startWave();
   else if (a === 'restart') restart();
+  else if (a.startsWith('tilt:')) {
+    aimTilt = clamp(aimTilt + +a.slice(5), -60, 60); applyTilt();
+    try { localStorage.setItem('dernierBastion.vr.tilt', String(aimTilt)); } catch (e) { /* ignoré */ }
+  }
   else if (a.startsWith('slot:')) G.sel = +a.slice(5);
   else if (a.startsWith('wp:')) {
     const id = a.slice(3);
@@ -876,12 +890,34 @@ function pollXR(dt) {
     } else {
       if (trig && !was(0)) { G.torch = !G.torch; haptic('left', 0.2, 20); }
     }
-    // pivot par crans de 45° au stick (chaque main a son propre verrou)
-    const ax = gp.axes.length >= 4 ? gp.axes[2] : gp.axes[0] || 0;
-    if (Math.abs(ax) > 0.7 && !h.turnLatch) { h.turnLatch = true; snapTurn(ax > 0 ? -Math.PI / 4 : Math.PI / 4); }
-    if (Math.abs(ax) < 0.3) h.turnLatch = false;
+    const ax = gp.axes.length >= 4 ? gp.axes[2] : gp.axes[0] || 0, ay = gp.axes.length >= 4 ? gp.axes[3] : gp.axes[1] || 0;
+    if (side === 'left') {
+      // stick gauche : marcher sur le toit, dans la direction du regard
+      if (Math.hypot(ax, ay) > 0.15) walk(ax, -ay, dt);
+    } else {
+      // stick droit : pivot par crans de 45°
+      if (Math.abs(ax) > 0.7 && !h.turnLatch) { h.turnLatch = true; snapTurn(ax > 0 ? -Math.PI / 4 : Math.PI / 4); }
+      if (Math.abs(ax) < 0.3) h.turnLatch = false;
+    }
     h.prev = gp.buttons.map(x => x.pressed);
   }
+}
+const WALK = 1.6, ROOF_LIM = BR - 0.55;
+const _wf = new Vector3(), _wc = new Vector3();
+function walk(sx, sy, dt) {
+  camera.getWorldDirection(_wf); _wf.y = 0;
+  if (_wf.lengthSq() < 1e-4) return; _wf.normalize();
+  // droite = avant × haut
+  const rx = -_wf.z, rz = _wf.x, k = Math.min(1, Math.hypot(sx, sy)) * WALK * dt / (Math.hypot(sx, sy) || 1);
+  rig.position.x += (rx * sx + _wf.x * sy) * k;
+  rig.position.z += (rz * sx + _wf.z * sy) * k;
+  keepOnRoof();
+}
+// le toit est la seule zone praticable : la tête ne sort jamais du parapet, même en marchant pour de vrai
+function keepOnRoof() {
+  rig.updateMatrixWorld(true); camera.getWorldPosition(_wc);
+  if (_wc.x > ROOF_LIM) rig.position.x -= _wc.x - ROOF_LIM; else if (_wc.x < -ROOF_LIM) rig.position.x -= _wc.x + ROOF_LIM;
+  if (_wc.z > ROOF_LIM) rig.position.z -= _wc.z - ROOF_LIM; else if (_wc.z < -ROOF_LIM) rig.position.z -= _wc.z + ROOF_LIM;
 }
 function snapTurn(a) {
   const c0 = new Vector3(); camera.getWorldPosition(c0);
@@ -905,8 +941,12 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => { keys[e.key] = false; });
 window.addEventListener('wheel', e => { if (started && !inXR() && G) nextWeapon(); });
-function pollDesktop() {
+function pollDesktop(dt) {
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
+  // ZQSD ou WASD, flèches
+  const f = (keys.z || keys.w || keys.Z || keys.W || keys.ArrowUp ? 1 : 0) - (keys.s || keys.S || keys.ArrowDown ? 1 : 0);
+  const r = (keys.d || keys.D || keys.ArrowRight ? 1 : 0) - (keys.q || keys.a || keys.Q || keys.A || keys.ArrowLeft ? 1 : 0);
+  if (f || r) walk(r, f, dt);
   camera.getWorldPosition(_ro); camera.getWorldDirection(_rd);
   const hit = consoleHit(_ro, _rd);
   const ch = document.getElementById('cross'); if (ch) ch.classList.toggle('ui', !!hit);
@@ -1001,7 +1041,8 @@ function tick() {
   const now = performance.now();
   const dt = lastT ? Math.min(0.05, Math.max(0, (now - lastT) / 1000)) : 0.016; lastT = now;
   if (started && G) {
-    if (inXR()) pollXR(dt); else pollDesktop();
+    if (inXR()) pollXR(dt); else pollDesktop(dt);
+    keepOnRoof();
     step(dt);
     if (inXR()) heartbeat(dt);
   }
@@ -1095,5 +1136,5 @@ pcBtn.addEventListener('click', () => { begin(); lockPointer(); });
 window.__VR = {
   get G() { return G; }, step, startWave, act, fire, rayHit, switchWeapon, aim(yw, pt) { yaw = yw; pitch = pt; camera.rotation.set(pitch, yaw, 0, 'YXZ'); camera.updateMatrixWorld(true); },
   begin, drawConsole, BTN: () => BTN, clickConsole, consoleHit, camera, PATHS, scene, renderer,
-  hands, rig, consoleMesh, get frames() { return frames; }, get started() { return started; },
+  hands, rig, consoleMesh, guns, get aimTilt() { return aimTilt; }, get frames() { return frames; }, get started() { return started; },
 };

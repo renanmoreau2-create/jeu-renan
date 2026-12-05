@@ -107,8 +107,12 @@ Grille de 9 × 13 cases, bunker au centre.
 
 Les premiers réglages étaient beaucoup trop faciles : victoire sans aucun dégât. Les hordes sont passées à 14 + 7w + 0,9w² zombies, avec une résistance multipliée par 1 + 0,18(w−1) + 0,02(w−1)². Les Brutes arrivent dès la vague 4, et la résistance de l'Abomination est fixée à part.
 
+**Retour de Renan après le premier essai sur Quest 2, et corrections.**
+- **Arme mal tenue, canon vers le ciel** : l'arme et la lampe étaient fixées sur l'espace de préhension de la manette. Elles suivent maintenant le rayon de visée, celui du laser qui fonctionnait bien sur la table. Un réglage « Angle de l'arme » (plus bas, plus haut, par pas de 5°) sur la table permet de corriger finement ; il est mémorisé.
+- **Se déplacer sur le toit** : le stick gauche fait marcher dans la direction du regard (1,6 m/s) ; le stick droit garde le pivot par crans. À l'ordinateur, on marche avec ZQSD ou WASD. La tête ne peut pas dépasser le parapet, même en marchant réellement dans la pièce. Vérifié sur Quest 2 émulé : arrêt à 3,05 m du centre dans chaque direction.
+
 **Limites.**
-- **Visée** : l'angle de l'arme dans la main est réglé sur l'espace de préhension WebXR ; il faudra peut-être l'incliner après un essai réel.
+- **Visée** : l'alignement sur le rayon de visée reste à confirmer en main ; le réglage d'angle couvre l'écart.
 - **Performance** : elle n'a pas été mesurée sur Quest 2. L'environnement compte 6 lumières sans ombres, les zombies sont dessinés en série et le décor est fusionné en quelques maillages.
 - **Calibrage** : un bot n'a pas les difficultés d'un humain en VR (chercher dans le noir, se retourner). Le réglage final dépendra des essais de Renan.
 - **Pas encore faits** : rechargement par geste, autres armes, autres cartes, sauvegarde.
