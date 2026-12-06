@@ -111,8 +111,30 @@ Les premiers réglages étaient beaucoup trop faciles : victoire sans aucun dég
 - **Arme mal tenue, canon vers le ciel** : l'arme et la lampe étaient fixées sur l'espace de préhension de la manette. Elles suivent maintenant le rayon de visée, celui du laser qui fonctionnait bien sur la table. Un réglage « Angle de l'arme » (plus bas, plus haut, par pas de 5°) sur la table permet de corriger finement ; il est mémorisé.
 - **Se déplacer sur le toit** : le stick gauche fait marcher dans la direction du regard (1,6 m/s) ; le stick droit garde le pivot par crans. À l'ordinateur, on marche avec ZQSD ou WASD. La tête ne peut pas dépasser le parapet, même en marchant réellement dans la pièce. Vérifié sur Quest 2 émulé : arrêt à 3,05 m du centre dans chaque direction.
 
+**Deuxième retour de Renan (« pas très beau mais fun ») et ajouts.**
+- **Lampe montée sur l'arme** : chaque arme porte une lampe sous le canon, qui éclaire là où l'on vise. La gâchette gauche l'allume ou l'éteint. La main gauche est libre.
+- **Rechargement par gestes** : c'est le mode par défaut, avec une bascule « gestes réels / bouton A » sur la table. Le pistolet et le fusil d'assaut ont un chargeur plus une cartouche chambrée.
+  - Un chargeur est pris à la ceinture : main gauche serrée à plus de 50 cm sous les yeux, à plus de 20 cm de l'arme.
+  - Il se met en place à moins de 10 cm du puits.
+  - **Armer** :
+    - A lâche le chargeur, qui tombe au sol.
+    - Si la chambre est vide, il faut saisir la culasse (ou le levier d'armement) et la tirer de 5 cm vers soi. La culasse reste bloquée en arrière quand l'arme est vide.
+    - Si on change de chargeur avec une cartouche encore chambrée, pas besoin de réarmer.
+  - **Fusil à pompe** : un tube de 6 cartouches plus une chambrée ; on charge cartouche par cartouche par la fenêtre, puis un coup de pompe chambre. Entre deux tirs, la pompe se manœuvre seule.
+  - **Lance-grenades** : un barillet de 6, chargé grenade par grenade.
+  - **Repères lumineux** : ils clignotent sur l'arme là où amener la main ; une consigne apparaît au poignet. Le compteur affiche « ARMER » ou « CHARGEUR ».
+  - **Test** : cycle complet vérifié sur Quest 2 émulé (18 tirs, chargeur lâché, pris, inséré, culasse tirée, tir ; fusil à pompe : 3 cartouches puis pompe).
+- **Escalade** : quand la masse au pied d'une face atteint 4 (poids : Rôdeur 1, Brute 3), les zombies suivants grimpent au lieu de frapper.
+  - Ils montent collés au mur à 0,75 m/s, enjambent les sacs de sable et marchent sur le toit vers le joueur. Leurs coups valent 80 % de leurs dégâts, une fois par seconde.
+  - Les Brutes et l'Abomination restent en bas. Les tours ne tirent ni sur les grimpeurs ni sur le toit.
+  - Le joueur a 100 PV, affichés au poignet. Ils remontent après 3 s sans coup, et entièrement à l'aube. À 0, « Vous êtes tombé ».
+  - Un bandeau prévient la première fois par face : « Ils escaladent ! ».
+- **Lance-grenades** : la grenade s'arme après 8 m, comme une vraie grenade de 40 mm (sinon elle ne fait que rebondir). Son souffle blesse aussi le joueur.
+- **Calibrage avec l'escalade** : le bon joueur automatique gagne avec 14 % des PV du bastion ; le moyen tombe à la vague 7. Ces deux joueurs rechargent au bouton : les gestes réels seront plus lents.
+
 **Limites.**
 - **Visée** : l'alignement sur le rayon de visée reste à confirmer en main ; le réglage d'angle couvre l'écart.
+- **Gestes** : les tolérances (10 cm, 5 cm de traction, ceinture à 50 cm sous les yeux) sont théoriques et seront à ajuster après essai.
 - **Performance** : elle n'a pas été mesurée sur Quest 2. L'environnement compte 6 lumières sans ombres, les zombies sont dessinés en série et le décor est fusionné en quelques maillages.
 - **Calibrage** : un bot n'a pas les difficultés d'un humain en VR (chercher dans le noir, se retourner). Le réglage final dépendra des essais de Renan.
 - **Pas encore faits** : rechargement par geste, autres armes, autres cartes, sauvegarde.

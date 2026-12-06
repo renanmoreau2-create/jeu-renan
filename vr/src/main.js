@@ -58,10 +58,10 @@ const ZT = {
   boss: { n: 'Abomination', hp: 3200, sp: 0.7, dmg: 45, rw: 200, sc: 2.1, skin: 0x5a3560, cloth: 0x1e1420, pants: 0x140e16, cap: 2, wt: 6 },
 };
 const WP = {
-  pistol: { s: 'Pistolet', n: 'Pistolet 9 mm', auto: false, rate: 6, dmg: 14, mag: 17, rel: 1.3, spread: 0.003, pellets: 1, cost: 0, kick: 0.05, hap: 0.35 },
-  rifle: { s: "Fusil d'assaut", n: "Fusil d'assaut 5,56 mm", auto: true, rate: 10, dmg: 15, mag: 30, rel: 2.1, spread: 0.007, pellets: 1, cost: 350, kick: 0.03, hap: 0.28 },
-  shotgun: { s: 'Fusil à pompe', n: 'Fusil à pompe cal. 12', auto: false, rate: 1.4, dmg: 10, mag: 7, rel: 2.6, spread: 0.05, pellets: 9, cost: 500, kick: 0.12, hap: 0.85 },
-  gl: { s: 'Lance-grenades', n: 'Lance-grenades 40 mm', auto: false, rate: 1.3, dmg: 120, mag: 6, rel: 3.2, gren: true, rad: 3.6, cost: 800, kick: 0.1, hap: 0.7 },
+  pistol: { s: 'Pistolet', n: 'Pistolet 9 mm', kind: 'mag', auto: false, rate: 6, dmg: 14, mag: 17, rel: 1.3, spread: 0.003, pellets: 1, cost: 0, kick: 0.05, hap: 0.35 },
+  rifle: { s: "Fusil d'assaut", n: "Fusil d'assaut 5,56 mm", kind: 'mag', auto: true, rate: 10, dmg: 15, mag: 30, rel: 2.1, spread: 0.007, pellets: 1, cost: 350, kick: 0.03, hap: 0.28 },
+  shotgun: { s: 'Fusil à pompe', n: 'Fusil à pompe cal. 12', kind: 'tube', auto: false, rate: 1.4, dmg: 10, mag: 6, rel: 2.6, spread: 0.05, pellets: 9, cost: 500, kick: 0.12, hap: 0.85 },
+  gl: { s: 'Lance-grenades', n: 'Lance-grenades 40 mm', kind: 'cyl', auto: false, rate: 1.3, dmg: 120, mag: 6, rel: 3.2, gren: true, rad: 3.6, cost: 800, kick: 0.1, hap: 0.7 },
 };
 const WP_ORDER = ['pistol', 'rifle', 'shotgun', 'gl'];
 const TW = {
@@ -78,7 +78,7 @@ let G = null;
 function fresh() {
   return {
     mode: 'day', wave: 0, money: 250, hp: 1000, hpMax: 1000, owned: { pistol: true }, wp: 'pistol',
-    ammo: { pistol: 17 }, reloadT: 0, cd: 0, zombies: [], queue: [], wt: 0, total: 0,
+    mag: {}, ch: {}, held: null, pull: null, drops: [], php: 100, phpMax: 100, hurtT: 0, safeT: 0, climbSaid: {}, reloadT: 0, cd: 0, zombies: [], queue: [], wt: 0, total: 0,
     towers: [], lamps: LAMPS.map(([x, z]) => ({ x, z, hp: 30, broken: false })), up: {},
     stress: 0, fat: 0, night: 0, sel: -1, rep: { kills: 0, shots: 0, hits: 0, heads: 0 }, t: 0, torch: true,
   };
@@ -253,14 +253,16 @@ function drawZombies() {
     const sc = T.sc;
     _e.set(z.fall, z.rot, 0, 'YXZ'); _q.setFromEuler(_e);
     _base.compose(_v.set(z.x, z.y, z.z), _q, _s.set(sc, sc, sc));
-    const bob = z.state === 'walk' ? Math.abs(Math.sin(z.ph)) * 0.05 : 0;
-    // buste : penché en avant, roulis de démarche, coups pendant l'attaque
-    const lean = -0.2 - (z.state === 'atk' ? 0.25 + Math.sin(z.ph * 2.2) * 0.2 : 0);
+    const moving = z.state === 'walk' || (z.state === 'roof' && !z.ratk);
+    const bob = moving ? Math.abs(Math.sin(z.ph)) * 0.05 : 0;
+    // buste : penché en avant, roulis de démarche, coups pendant l'attaque, collé au mur pendant l'escalade
+    const hitting = z.state === 'atk' || (z.state === 'roof' && z.ratk);
+    const lean = z.state === 'climb' ? -0.75 + Math.sin(z.ph) * 0.15 : -0.2 - (hitting ? 0.25 + Math.sin(z.ph * 2.2) * 0.2 : 0);
     _r.makeRotationFromEuler(_e.set(lean, 0, Math.sin(z.ph * 0.5) * 0.07, 'XYZ'));
     _m.multiplyMatrices(_base, HIP_UP).multiply(_r).multiply(HIP_DOWN).multiply(_t.makeTranslation(0, bob, 0));
     z.mb = z.mb || new Matrix4(); z.mb.copy(_m);
     meshes.body.setMatrixAt(i, _m); meshes.eyes.setMatrixAt(i, _m);
-    const sw = z.state === 'walk' ? Math.sin(z.ph) * 0.55 : 0;
+    const sw = moving || z.state === 'climb' || z.state === 'over' ? Math.sin(z.ph) * (z.state === 'climb' ? 0.8 : 0.55) : 0;
     _m.multiplyMatrices(_base, _t.makeTranslation(-0.11, 0.82 + bob, 0)).multiply(_r.makeRotationX(sw)); meshes.legL.setMatrixAt(i, _m);
     _m.multiplyMatrices(_base, _t.makeTranslation(0.11, 0.82 + bob, 0)).multiply(_r.makeRotationX(-sw)); meshes.legR.setMatrixAt(i, _m);
     const f = z.hitT > 0 ? 2.4 : z.state === 'die' ? 0.6 : 1;
@@ -325,14 +327,19 @@ function updateBooms(dt) {
 /* ---------- Armes ---------- */
 const gunMat = new MeshLambertMaterial({ color: 0x2a2c2e, emissive: 0x121314 });
 const gunMat2 = new MeshLambertMaterial({ color: 0x4a4436, emissive: 0x15130f });
+const lensMat = new MeshBasicMaterial({ color: 0xfff6dc });
+const MARK_GEO = new SphereGeometry(0.016, 10, 8);
+const markMat = new MeshBasicMaterial({ color: 0xe6cf8a, transparent: true, opacity: 0.9, depthTest: false, fog: false });
 function gunModel(id) {
   const g = new Group(); let muzzle = -0.2;
   const add = (geo, mat, x, y, z, rx = 0, sx = 1, sy = 1, sz = 1) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; m.scale.set(sx, sy, sz); g.add(m); return m; };
   if (id === 'pistol') {
-    add(BOX, gunMat, 0, 0.03, -0.06, 0, 0.034, 0.038, 0.19); add(BOX, gunMat2, 0, -0.035, 0.0, 0.25, 0.03, 0.11, 0.045); muzzle = -0.16;
+    g.userData.slide = add(BOX, gunMat, 0, 0.03, -0.06, 0, 0.034, 0.038, 0.19); add(BOX, gunMat2, 0, -0.035, 0.0, 0.25, 0.03, 0.11, 0.045); muzzle = -0.16;
+    g.userData.magMesh = add(BOX, gunMat, 0, -0.088, 0.016, 0.25, 0.032, 0.012, 0.05);
   } else if (id === 'rifle') {
     add(BOX, gunMat, 0, 0.03, -0.12, 0, 0.05, 0.07, 0.36); add(CYL, gunMat, 0, 0.035, -0.42, Math.PI / 2, 0.022, 0.3, 0.022);
-    add(BOX, gunMat, 0, -0.04, -0.13, 0.25, 0.035, 0.13, 0.05); add(BOX, gunMat2, 0, -0.03, 0.0, 0.25, 0.03, 0.1, 0.04);
+    g.userData.magMesh = add(BOX, gunMat, 0, -0.04, -0.13, 0.25, 0.035, 0.13, 0.05); add(BOX, gunMat2, 0, -0.03, 0.0, 0.25, 0.03, 0.1, 0.04);
+    g.userData.slide = add(BOX, gunMat2, 0, 0.07, 0.05, 0, 0.03, 0.012, 0.03);
     add(BOX, gunMat, 0, 0.02, 0.15, 0, 0.04, 0.08, 0.2); add(BOX, gunMat, 0, 0.08, -0.12, 0, 0.02, 0.03, 0.08); muzzle = -0.58;
   } else if (id === 'shotgun') {
     add(BOX, gunMat2, 0, 0.0, 0.17, 0, 0.045, 0.07, 0.26); add(BOX, gunMat, 0, 0.03, -0.08, 0, 0.05, 0.065, 0.22);
@@ -343,6 +350,23 @@ function gunModel(id) {
     add(BOX, gunMat2, 0, -0.04, 0.03, 0.25, 0.03, 0.11, 0.045); add(BOX, gunMat, 0, 0.0, 0.14, 0, 0.04, 0.06, 0.18); muzzle = -0.32;
   }
   const mz = new Object3D(); mz.position.set(0, 0.035, muzzle); g.add(mz); g.userData.muzzle = mz;
+  // pièces mobiles et points où amener la main gauche (repère de l'arme : -Z vers l'avant)
+  const P = {
+    pistol: { well: [0, -0.095, 0.016], charge: [0, 0.035, 0.03], lamp: [0, -0.012, -0.12] },
+    rifle: { well: [0, -0.045, -0.125], charge: [0, 0.075, 0.05], lamp: [0.032, 0.03, -0.36] },
+    shotgun: { port: [0, -0.02, -0.07], charge: [0, 0.012, -0.36], lamp: [0.03, 0.045, -0.52] },
+    gl: { port: [0, 0.075, 0.03], lamp: [0.05, 0.04, -0.22] },
+  }[id];
+  g.userData.pts = {};
+  for (const k of ['well', 'charge', 'port']) {
+    if (!P[k]) continue;
+    const o = new Mesh(MARK_GEO, markMat); o.position.set(...P[k]); o.visible = false; o.renderOrder = 25; g.add(o); g.userData.pts[k] = o;
+  }
+  // lampe sous le canon : elle éclaire là où l'on vise
+  const lp = new Group(); lp.position.set(...P.lamp); g.add(lp);
+  const body = new Mesh(CYL, gunMat); body.rotation.x = Math.PI / 2; body.scale.set(0.026, 0.07, 0.026); lp.add(body);
+  const ln = new Mesh(new CircleGeometry(0.014, 10), lensMat); ln.position.z = -0.036; ln.rotation.y = Math.PI; lp.add(ln);
+  const lt = new Object3D(); lt.position.z = -0.04; lp.add(lt); g.userData.lightPt = lt;
   const fl = new Mesh(new PlaneGeometry(0.16, 0.16), new MeshBasicMaterial({ map: flashTex(), transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, fog: false }));
   fl.position.copy(mz.position); fl.position.z -= 0.05; fl.visible = false; g.add(fl); g.userData.flash = fl;
   // compteur de munitions sur l'arme
@@ -360,11 +384,17 @@ function flashTex() {
 const guns = {}; WP_ORDER.forEach(id => { guns[id] = gunModel(id); guns[id].visible = false; });
 const gunHolder = new Group(); WP_ORDER.forEach(id => gunHolder.add(guns[id]));
 const swayHolder = new Group(); swayHolder.add(gunHolder);
-// lampe torche (main gauche)
-const torchModel = new Group();
-torchModel.add(new Mesh(CYL, gunMat).translateZ(-0.06).rotateX(Math.PI / 2)); torchModel.children[0].scale.set(0.035, 0.16, 0.035);
-const lens = new Mesh(new CircleGeometry(0.022, 12), new MeshBasicMaterial({ color: 0xfff6dc })); lens.position.z = -0.141; lens.rotation.y = Math.PI; torchModel.add(lens);
-const torchTip = new Object3D(); torchTip.position.z = -0.15; torchModel.add(torchTip);
+// objets que la main gauche prend à la ceinture
+const ITEM = {
+  mag_pistol: () => { const m = new Mesh(BOX, gunMat); m.scale.set(0.028, 0.11, 0.04); return m; },
+  mag_rifle: () => { const m = new Mesh(BOX, gunMat); m.scale.set(0.03, 0.15, 0.06); m.rotation.x = 0.25; return m; },
+  shell: () => { const m = new Mesh(CYL, new MeshLambertMaterial({ color: 0xb0281e, emissive: 0x200805 })); m.scale.set(0.022, 0.07, 0.022); return m; },
+  gren: () => { const m = new Mesh(CYL, new MeshLambertMaterial({ color: 0x6b6a3a, emissive: 0x141408 })); m.scale.set(0.04, 0.1, 0.04); return m; },
+};
+const itemKey = id => id === 'pistol' ? 'mag_pistol' : id === 'rifle' ? 'mag_rifle' : id === 'shotgun' ? 'shell' : 'gren';
+const handItem = new Group(); handItem.position.set(0, -0.03, 0.05);
+let handMesh = null;
+function showHeld(key) { if (handMesh) handItem.remove(handMesh); handMesh = key ? ITEM[key]() : null; if (handMesh) handItem.add(handMesh); }
 
 /* ---------- Mains : manettes WebXR ou caméra à l'ordinateur ---------- */
 const hands = { right: null, left: null };
@@ -380,20 +410,20 @@ for (let i = 0; i < 2; i++) {
     // l'arme et la lampe sont alignées sur le rayon de visée de la manette (celui du laser) :
     // l'espace de préhension du Quest fait pointer le canon vers le ciel
     if (side === 'right') { ray.add(swayHolder); swayHolder.position.set(0, -0.03, 0.07); swayHolder.rotation.x = aimTilt * Math.PI / 180; }
-    else { ray.add(torchModel); torchModel.position.set(0, -0.02, 0.06); ray.add(wrist.mesh); }
+    else { ray.add(wrist.mesh); ray.add(handItem); }
   });
   ray.addEventListener('disconnected', ev => {
     for (const s of ['left', 'right']) if (hands[s] && hands[s].ray === ray) hands[s] = null;
   });
 }
 const inXR = () => renderer.xr.isPresenting;
-let aimTilt = 0;
+let aimTilt = 0, rmode = 'geste';
+try { rmode = localStorage.getItem('dernierBastion.vr.reload') === 'bouton' ? 'bouton' : 'geste'; } catch (e) { /* stockage indisponible */ }
 try { aimTilt = +(localStorage.getItem('dernierBastion.vr.tilt') || 0) || 0; } catch (e) { /* stockage indisponible */ }
 function applyTilt() { swayHolder.rotation.x = inXR() ? aimTilt * Math.PI / 180 : 0; }
 function desktopAttach() {
   // à l'ordinateur : arme en bas à droite de la vue, lampe portée par la caméra
   camera.add(swayHolder); swayHolder.position.set(0.16, -0.17, -0.32);
-  camera.add(torchModel); torchModel.position.set(-0.2, -0.22, -0.3); torchModel.visible = false;
 }
 
 /* ---------- Panneaux : table de commandement, poignet, bandeau, vignette ---------- */
@@ -406,6 +436,13 @@ scene.add(consoleGrp);
 let BTN = [];
 const wrist = (() => { const t = canvasTex(320, 160); const m = new Mesh(new PlaneGeometry(0.13, 0.065), new MeshBasicMaterial({ map: t.t, transparent: true, fog: false })); m.position.set(0, -0.045, 0.16); m.rotation.x = -0.9; return { ...t, mesh: m, txt: '' }; })();
 const ban = (() => { const t = canvasTex(1024, 256); const m = new Mesh(new PlaneGeometry(1.3, 0.325), new MeshBasicMaterial({ map: t.t, transparent: true, depthTest: false, fog: false })); m.renderOrder = 20; m.position.set(0, -0.1, -2); m.visible = false; camera.add(m); return { ...t, mesh: m, t0: 0 }; })();
+const hurtVig = (() => {
+  const t = canvasTex(256, 256), g = t.x, gr = g.createRadialGradient(128, 128, 30, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(150,0,0,0)'); gr.addColorStop(0.6, 'rgba(160,10,5,0.35)'); gr.addColorStop(1, 'rgba(170,10,5,0.95)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256); t.t.needsUpdate = true;
+  const m = new Mesh(new PlaneGeometry(0.7, 0.7), new MeshBasicMaterial({ map: t.t, transparent: true, depthTest: false, depthWrite: false, opacity: 0, fog: false }));
+  m.renderOrder = 31; m.position.z = -0.19; camera.add(m); return m;
+})();
 const vig = (() => {
   const t = canvasTex(256, 256), g = t.x, gr = g.createRadialGradient(128, 128, 40, 128, 128, 128);
   gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.55, 'rgba(10,0,0,0.25)'); gr.addColorStop(1, 'rgba(12,0,0,0.95)');
@@ -467,7 +504,7 @@ function drawConsole() {
   });
   // en-tête
   g.textAlign = 'left'; g.fillStyle = '#e6cf8a'; g.font = '700 40px system-ui, sans-serif';
-  const title = G.mode === 'over' ? 'Le bastion est tombé' : G.mode === 'won' ? 'Le bastion a tenu' : `Jour · prochaine vague ${G.wave + 1}/${WAVES}`;
+  const title = G.mode === 'over' ? (G.dead ? 'Vous êtes tombé' : 'Le bastion est tombé') : G.mode === 'won' ? 'Le bastion a tenu' : `Jour · prochaine vague ${G.wave + 1}/${WAVES}`;
   g.fillText(title, 30, 58);
   g.textAlign = 'right'; g.fillStyle = '#c8b273'; g.fillText(`${fmt(G.money)} €`, CW - 30, 58);
   // colonne de droite
@@ -499,13 +536,13 @@ function drawConsole() {
     btn(g, x0, y, w / 2 - 5, 76, 'Lampes renforcées', G.up.lamps ? 'acquis' : '250 €', G.up.lamps ? null : 'lamps', G.up.lamps ? 'ok' : G.money >= 250 ? '' : 'off');
     btn(g, x0 + w / 2 + 5, y, w / 2 - 5, 76, 'Réparer +150 PV', '100 €', 'repair', G.hp < G.hpMax && G.money >= 100 ? '' : 'off');
     y += 88;
-    g.fillStyle = '#8f978f'; g.font = '700 22px system-ui, sans-serif'; g.fillText(`ANGLE DE L'ARME : ${aimTilt > 0 ? '+' : ''}${aimTilt}°`, x0, y + 40);
-    btn(g, x0 + 280, y, 140, 62, 'Plus bas', null, 'tilt:-5', '');
-    btn(g, x0 + 430, y, 140, 62, 'Plus haut', null, 'tilt:5', '');
+    btn(g, x0, y, 135, 68, 'Arme −5°', `angle ${aimTilt > 0 ? '+' : ''}${aimTilt}°`, 'tilt:-5', '');
+    btn(g, x0 + 140, y, 135, 68, 'Arme +5°', 'plus haut', 'tilt:5', '');
+    btn(g, x0 + 280, y, 290, 68, 'Rechargement', rmode === 'geste' ? 'gestes réels' : 'bouton A', 'rmode', '');
     btn(g, x0, CH - 140, w, 100, `Lancer la nuit · vague ${G.wave + 1}`, null, 'wave', 'gold');
   }
   g.fillStyle = '#6b6f68'; g.font = '400 20px system-ui, sans-serif'; g.textAlign = 'left';
-  g.fillText(inXR() ? 'Gâchette : tirer ou choisir · A : recharger · B : arme · stick gauche : marcher · stick droit : pivoter · gâchette gauche : lampe' : 'Clic : tirer ou choisir · R : recharger · 1 à 4 : armes · ZQSD : marcher · F : lampe', 30, CH - 18);
+  g.fillText(inXR() ? (rmode === 'geste' ? 'A : lâcher le chargeur · main gauche serrée à la ceinture : prendre · B : arme · sticks : marcher, pivoter · gâchette gauche : lampe' : 'Gâchette : tirer · A : recharger · B : arme · stick gauche : marcher · stick droit : pivoter · gâchette gauche : lampe') : 'Clic : tirer ou choisir · R : recharger · 1 à 4 : armes · ZQSD : marcher · F : lampe', 30, CH - 18);
   con.t.needsUpdate = true;
 }
 function placeConsole() {
@@ -519,26 +556,37 @@ function placeConsole() {
 }
 function drawWrist() {
   const left = G.queue.length + G.zombies.filter(z => z.state !== 'die').length;
-  const txt = `${G.mode}|${G.wave}|${left}|${Math.ceil(G.hp)}|${Math.floor(G.money)}|${Math.round(G.stress * 10)}`;
+  const hint = reloadHint();
+  const txt = `${G.mode}|${G.wave}|${left}|${Math.ceil(G.hp)}|${Math.ceil(G.php)}|${Math.floor(G.money)}|${Math.round(G.stress * 10)}|${hint}`;
   if (txt === wrist.txt) return; wrist.txt = txt;
   const g = wrist.x; g.clearRect(0, 0, 320, 160);
   g.fillStyle = 'rgba(12,13,14,0.85)'; roundRect(g, 4, 4, 312, 152, 18); g.fill(); g.strokeStyle = '#a8935a'; g.lineWidth = 3; g.stroke();
-  g.fillStyle = '#e6cf8a'; g.font = '700 34px system-ui, sans-serif'; g.textAlign = 'left';
-  g.fillText(G.mode === 'wave' ? `Vague ${G.wave} · ${left}` : `Jour · ${G.wave}/${WAVES}`, 18, 48);
-  g.fillStyle = '#2a1714'; g.fillRect(18, 66, 284, 18); g.fillStyle = '#c0492f'; g.fillRect(18, 66, 284 * G.hp / G.hpMax, 18);
-  g.fillStyle = '#e6e2d6'; g.font = '400 28px system-ui, sans-serif'; g.fillText(`${fmt(G.money)} €`, 18, 124);
-  if (G.stress > 0.5) { g.fillStyle = G.stress > 0.8 ? '#e0402f' : '#e0a040'; g.textAlign = 'right'; g.fillText('stress', 300, 124); }
+  g.fillStyle = '#e6cf8a'; g.font = '700 30px system-ui, sans-serif'; g.textAlign = 'left';
+  g.fillText(G.mode === 'wave' ? `Vague ${G.wave} · ${left}` : `Jour · ${G.wave}/${WAVES}`, 18, 40);
+  g.textAlign = 'right'; g.fillStyle = '#e6e2d6'; g.font = '400 24px system-ui, sans-serif'; g.fillText(`${fmt(G.money)} €`, 302, 40);
+  g.textAlign = 'left'; g.font = '700 18px system-ui, sans-serif'; g.fillStyle = '#8f978f';
+  g.fillText('BASTION', 18, 70); g.fillText('VOUS', 18, 100);
+  g.fillStyle = '#2a1714'; g.fillRect(110, 56, 192, 16); g.fillStyle = '#c0492f'; g.fillRect(110, 56, 192 * G.hp / G.hpMax, 16);
+  g.fillStyle = '#1a2614'; g.fillRect(110, 86, 192, 16); g.fillStyle = G.php < 35 ? '#e0402f' : '#7fb04a'; g.fillRect(110, 86, 192 * clamp(G.php / G.phpMax, 0, 1), 16);
+  g.font = '700 21px system-ui, sans-serif';
+  if (hint) { g.fillStyle = '#e0a040'; g.fillText(hint, 18, 140); }
+  else if (G.stress > 0.5) { g.fillStyle = G.stress > 0.8 ? '#e0402f' : '#e0a040'; g.fillText('stress', 18, 140); }
   wrist.t.needsUpdate = true;
 }
 function drawCounter() {
   const gun = guns[G.wp], ct = gun.userData.counter, W2 = WP[G.wp];
-  const txt = G.reloadT > 0 ? '...' : `${G.ammo[G.wp]}`;
-  if (txt === gun.userData.ctxt) return; gun.userData.ctxt = txt;
+  const id = G.wp, n = rounds(id);
+  const st = G.reloadT > 0 ? '' : W2.kind === 'mag' && G.mag[id] < 0 ? 'CHARGEUR' : needCharge(id) ? 'ARMER' : '';
+  const txt = G.reloadT > 0 ? '...' : `${n}`;
+  if (txt + st === gun.userData.ctxt) return; gun.userData.ctxt = txt + st;
   const g = ct.x; g.clearRect(0, 0, 128, 64);
   g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(0, 0, 128, 64);
-  g.fillStyle = G.reloadT > 0 ? '#e0a040' : G.ammo[G.wp] <= Math.ceil(W2.mag * 0.25) ? '#ef6a4c' : '#9be07a';
-  g.font = '700 44px monospace'; g.textAlign = 'center'; g.fillText(txt, 64, 48); ct.t.needsUpdate = true;
-  const h = document.getElementById('hudAmmo'); if (h) h.textContent = `${W2.n} · ${txt}${G.reloadT > 0 ? '' : ' / ' + W2.mag}`;
+  g.fillStyle = G.reloadT > 0 || st ? '#e0a040' : n <= Math.ceil(W2.mag * 0.25) ? '#ef6a4c' : '#9be07a';
+  g.textAlign = 'center';
+  if (st) { g.font = '700 34px monospace'; g.fillText(txt, 64, 32); g.font = '700 17px system-ui, sans-serif'; g.fillText(st, 64, 56); }
+  else { g.font = '700 44px monospace'; g.fillText(txt, 64, 48); }
+  ct.t.needsUpdate = true;
+  const h = document.getElementById('hudAmmo'); if (h) h.textContent = `${W2.n} · ${txt}${st ? ' · ' + st.toLowerCase() : ''}`;
 }
 
 /* ---------- Tours ---------- */
@@ -619,34 +667,86 @@ function endWave() {
   const bonus = 60 + 20 * G.wave; G.money += bonus;
   G.lamps.forEach(l => { l.broken = false; l.hp = LAMP_HP(); });
   G.stress = 0; G.fat *= 0.3;
-  for (const id in G.ammo) G.ammo[id] = WP[id].mag; G.reloadT = 0;
+  for (const id in G.owned) loadFull(id); G.reloadT = 0; G.pull = null;
+  G.php = G.phpMax; G.climbSaid = {};
   if (G.wave >= WAVES) { G.mode = 'won'; banner('Le bastion a tenu', `${WAVES} nuits · ${G.rep.kills} zombies abattus`); }
   else banner('Le jour se lève', `Prime +${bonus} €`);
   placeConsole(); consoleGrp.visible = true; drawConsole();
 }
-function lose() {
-  G.mode = 'over'; G.queue = [];
-  banner('Le bastion est tombé', `Vague ${G.wave}`);
+function lose(you) {
+  G.mode = 'over'; G.queue = []; G.dead = !!you;
+  banner(you ? 'Vous êtes tombé' : 'Le bastion est tombé', `Vague ${G.wave}`);
   placeConsole(); consoleGrp.visible = true; drawConsole();
 }
 
 /* ---------- Mise à jour ---------- */
 const _o = { x: 0, z: 0, rot: 0 };
+// chaque route aboutit à une face du bastion ; normale sortante de la face
+const FACE = { N: [0, -1], S: [0, 1], E: [1, 0] };
+const CLIMB_MASS = 4;
+function hurtPlayer(d) {
+  G.php -= d; G.hurtT = Math.min(0.6, G.hurtT + d * 0.03); G.safeT = 0;
+  haptic('left', 0.6, 60); haptic('right', 0.6, 60); snd.hit();
+}
 function updateZombies(dt) {
   let threat = 0;
+  const mass = { N: 0, S: 0, E: 0 };
+  for (const z of G.zombies) if (z.state === 'atk') mass[z.p] += ZT[z.type].wt;
+  camera.getWorldPosition(_hd);
   for (const z of G.zombies) {
     const T = ZT[z.type];
     z.hitT -= dt;
-    if (z.state === 'die') { z.dieT += dt; z.fall = Math.min(Math.PI / 2, z.fall + dt * 4); if (z.dieT > 1.4) z.y -= dt * 0.6; continue; }
+    if (z.state === 'die') {
+      z.dieT += dt; z.fall = Math.min(Math.PI / 2, z.fall + dt * 4);
+      if (z.roofed) continue;                                   // sur le toit : il reste allongé
+      if (z.y > 0.01) z.y = Math.max(0, z.y - dt * 6);          // décroché du mur : il tombe
+      else if (z.dieT > 1.4) z.y -= dt * 0.6;
+      continue;
+    }
+    const [nx, nz] = FACE[z.p];
     if (z.state === 'walk') {
       z.s += z.sp * dt; z.ph += dt * z.sp * 3.4;
       pathPos(PATHS[z.p], z.s, z.lane, _o); z.x = _o.x; z.z = _o.z; z.rot = _o.rot;
-      if (z.s >= PATHS[z.p].len) { z.state = 'atk'; }
-    } else {
+      if (z.s >= PATHS[z.p].len) {
+        // quand la masse est trop grande au pied du mur, les suivants grimpent sur les autres
+        if (z.type !== 'brute' && z.type !== 'boss' && mass[z.p] >= CLIMB_MASS) {
+          z.state = 'climb'; z.ct = 0;
+          const lat = clamp(nx ? z.z : z.x, -(BR - 0.7), BR - 0.7);
+          z.cx = nx ? nx * (BR + 0.32) : lat; z.cz = nx ? lat : nz * (BR + 0.32);
+          if (!G.climbSaid[z.p]) { G.climbSaid[z.p] = true; banner('Ils escaladent !', `Mur ${PATHS[z.p].name.toLowerCase()} : penchez-vous et tirez`); }
+        } else { z.state = 'atk'; mass[z.p] += T.wt; }
+      }
+    } else if (z.state === 'atk') {
       z.ph += dt * 3;
       G.hp -= T.dmg * dt; G.stress = Math.min(1, G.stress + 0.012 * dt * T.wt);
       if ((z.thudT = (z.thudT || 0) - dt) < 0) { z.thudT = 1 + rand(); snd.thud(z.x, z.z); }
+    } else if (z.state === 'climb') {
+      // collé au mur, il monte sur les corps de ceux qui frappent
+      z.ct += dt; z.ph += dt * 5;
+      z.x += (z.cx - z.x) * Math.min(1, dt * 4); z.z += (z.cz - z.z) * Math.min(1, dt * 4);
+      z.rot = Math.atan2(nx, nz);
+      z.y = Math.min(ROOF, z.y + dt * (0.75 + 0.1 * rand()));
+      if ((z.scrT = (z.scrT || 0) - dt) < 0) { z.scrT = 0.8 + rand() * 0.6; snd.scrape(z.x, z.z); }
+      if (z.y >= ROOF) { z.state = 'over'; z.ct = 0; z.ox = z.x; z.oz = z.z; z.ix = z.x - nx * 1.0; z.iz = z.z - nz * 1.0; z.roofed = true; }
+    } else if (z.state === 'over') {
+      // il enjambe les sacs de sable
+      z.ct += dt; const k = Math.min(1, z.ct / 0.8);
+      z.x = lerp(z.ox, z.ix, k); z.z = lerp(z.oz, z.iz, k); z.y = ROOF + Math.sin(Math.PI * k) * 0.6;
+      if (k >= 1) { z.state = 'roof'; z.y = ROOF; }
+    } else if (z.state === 'roof') {
+      // sur le toit : il marche vers le joueur et le frappe
+      const dx = _hd.x - z.x, dz = _hd.z - z.z, d = Math.hypot(dx, dz);
+      z.rot = Math.atan2(-dx, -dz);
+      if (d > 0.75) {
+        const v = z.sp * 0.9 * dt / d; z.x += dx * v; z.z += dz * v; z.ph += dt * z.sp * 3.4; z.ratk = false;
+        const lim = BR - 0.45; z.x = clamp(z.x, -lim, lim); z.z = clamp(z.z, -lim, lim);
+      } else {
+        z.ratk = true; z.ph += dt * 3;
+        if ((z.biteT = (z.biteT || 0) - dt) < 0) { z.biteT = 1.0; hurtPlayer(T.dmg * 0.8); }
+      }
+      threat += 4;
     }
+    if (z.state === 'climb' || z.state === 'over') threat += 3;
     // les zombies cassent les lampadaires qu'ils frôlent
     for (const l of G.lamps) {
       if (l.broken) continue;
@@ -660,6 +760,15 @@ function updateZombies(dt) {
     if ((z.groanT -= dt) < 0) { z.groanT = 5 + rand() * 10; if (d < 30) snd.groan(z.x, z.z, z.type); }
   }
   G.zombies = G.zombies.filter(z => !(z.state === 'die' && z.dieT > 3));
+  // les zombies du toit s'écartent les uns des autres
+  const roof = G.zombies.filter(z => z.state === 'roof');
+  for (let i = 0; i < roof.length; i++) for (let j = i + 1; j < roof.length; j++) {
+    const a = roof[i], b = roof[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz);
+    if (d > 0.01 && d < 0.6) { const p = (0.6 - d) / 2 / d; a.x -= dx * p; a.z -= dz * p; b.x += dx * p; b.z += dz * p; }
+  }
+  // le joueur reprend des forces quand plus rien ne le frappe
+  G.safeT += dt; G.hurtT = Math.max(0, G.hurtT - dt);
+  if (G.safeT > 3) G.php = Math.min(G.phpMax, G.php + 4 * dt);
   // stress de l'équipe du bastion : la menace proche, le noir
   const target = Math.min(1, threat / 14);
   G.stress += (target - G.stress) * Math.min(1, dt * (target > G.stress ? 0.8 : 0.25));
@@ -716,16 +825,29 @@ function aimRay(out0, outD) {
     outD.set(swayV.x, -swayV.y, -1).applyQuaternion(_mq).normalize();
   }
 }
+// munitions : chargeur (-1 = pas de chargeur) et cartouche chambrée ; le lance-grenades a un barillet
+function loadFull(id) { G.mag[id] = WP[id].mag; G.ch[id] = WP[id].kind === 'cyl' ? 0 : 1; }
+const rounds = id => Math.max(0, G.mag[id]) + (G.ch[id] || 0);
+const gestures = () => inXR() && rmode === 'geste';
+const needCharge = id => WP[id].kind !== 'cyl' && !G.ch[id] && G.mag[id] > 0;
 function fire() {
-  const W2 = WP[G.wp];
+  const W2 = WP[G.wp], id = G.wp;
   if (G.reloadT > 0 || G.cd > 0) return;
-  if (G.ammo[G.wp] <= 0) { snd.click(); startReload(); return; }
-  G.ammo[G.wp]--; G.cd = 1 / W2.rate; G.rep.shots++;
+  const ready = W2.kind === 'cyl' ? G.mag[id] > 0 : G.ch[id] > 0;
+  if (!ready) {
+    if (!G.dryT || G.t - G.dryT > 0.3) { G.dryT = G.t; snd.click(); haptic('right', 0.1, 15); }
+    if (!gestures()) startReload();
+    return;
+  }
+  // la culasse renvoie la cartouche suivante du chargeur (le fusil à pompe est réarmé tout seul entre deux tirs)
+  if (W2.kind === 'cyl') G.mag[id]--;
+  else { G.ch[id] = 0; if (G.mag[id] > 0) { G.mag[id]--; G.ch[id] = 1; } }
+  G.cd = 1 / W2.rate; G.rep.shots++;
   G.fat = Math.min(1, G.fat + 0.0008);
   aimRay(_mo, _md);
   guns[G.wp].userData.muzzle.getWorldPosition(_mp);
   if (W2.gren) {
-    G.grens.push({ p: _mp.clone(), v: _md.clone().multiplyScalar(34), t: 0 });
+    G.grens.push({ p: _mp.clone(), p0: _mp.clone(), v: _md.clone().multiplyScalar(34), t: 0 });
   } else {
     for (let k = 0; k < W2.pellets; k++) {
       _sp.copy(_md);
@@ -752,12 +874,96 @@ function fire() {
   snd.shot(G.wp);
 }
 function startReload() {
-  if (G.reloadT > 0 || G.ammo[G.wp] >= WP[G.wp].mag) return;
-  G.reloadT = WP[G.wp].rel * (1 + 0.6 * G.fat); G.reloadFor = G.wp;
+  const id = G.wp, W2 = WP[id];
+  if (G.reloadT > 0 || (G.mag[id] >= W2.mag && (W2.kind === 'cyl' || G.ch[id]))) return;
+  G.reloadT = W2.rel * (1 + 0.6 * G.fat); G.reloadFor = id;
   snd.reload();
+}
+/* ---------- Rechargement par gestes (VR) ----------
+   A : lâcher le chargeur. Main gauche serrée à hauteur de ceinture : prendre un chargeur,
+   une cartouche ou une grenade. L'approcher du repère de l'arme : il se met en place.
+   Serrer la main gauche sur la culasse (ou la pompe) et tirer vers soi : la cartouche est chambrée. */
+const _lh = new Vector3(), _hd = new Vector3(), _tp = new Vector3(), _ll = new Vector3();
+function handPoint(h, out) { return handItem.getWorldPosition(out); }
+function ejectMag() {
+  const id = G.wp, gun = guns[id];
+  if (WP[id].kind !== 'mag' || G.mag[id] < 0) return;
+  G.mag[id] = -1;
+  gun.userData.pts.well.getWorldPosition(_tp); dropItem(itemKey(id), _tp);
+  snd.click(); haptic('right', 0.35, 30);
+}
+function dropItem(key, pos) {
+  const m = ITEM[key](); m.position.copy(pos); scene.add(m);
+  G.drops.push({ m, v: new Vector3((rand() - 0.5) * 0.4, -0.2, (rand() - 0.5) * 0.4), t: 0, spin: (rand() - 0.5) * 8 });
+  if (G.drops.length > 8) { const d = G.drops.shift(); scene.remove(d.m); }
+}
+function updateDrops(dt) {
+  for (const d of G.drops) {
+    d.t += dt; d.v.y -= 9.8 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.spin * dt;
+    const onRoof = Math.abs(d.m.position.x) < BR && Math.abs(d.m.position.z) < BR, floor = onRoof ? ROOF + 0.03 : 0.03;
+    if (d.m.position.y < floor) { d.m.position.y = floor; d.v.set(0, 0, 0); d.spin = 0; }
+  }
+  G.drops = G.drops.filter(d => { if (d.t > 5) { scene.remove(d.m); return false; } return true; });
+}
+function chargeDone(id) {
+  if (needCharge(id)) { G.mag[id]--; G.ch[id] = 1; }
+  guns[id].userData.slideT = 0.25; snd.rack(); haptic('left', 0.5, 40); haptic('right', 0.3, 30);
+}
+function gestureTick(h, sq, sqEdge) {
+  const id = G.wp, W2 = WP[id], gun = guns[id], pts = gun.userData.pts;
+  handPoint(h, _lh);
+  // tirer la culasse / la pompe
+  if (G.pull) {
+    if (!sq || G.pull.id !== id) G.pull = null;
+    else { _ll.copy(_lh); gun.worldToLocal(_ll); if (_ll.z - G.pull.z0 > 0.05) { chargeDone(id); G.pull = null; } }
+    return;
+  }
+  // tenir un objet : l'amener au repère de l'arme
+  if (G.held) {
+    if (!sq) { dropItem(G.held, _lh); G.held = null; showHeld(null); return; }
+    const target = W2.kind === 'mag' ? pts.well : pts.port;
+    if (G.held !== itemKey(id) || !target) return;
+    target.getWorldPosition(_tp);
+    if (_tp.distanceTo(_lh) < 0.1) {
+      if (W2.kind === 'mag') { if (G.mag[id] >= 0) return; G.mag[id] = W2.mag; }
+      else { if (G.mag[id] >= W2.mag) return; G.mag[id]++; }
+      G.held = null; showHeld(null); snd.click(); haptic('left', 0.45, 30); haptic('right', 0.25, 20);
+    }
+    return;
+  }
+  if (!sqEdge) return;
+  // saisir la culasse si elle doit être tirée
+  if (pts.charge && needCharge(id)) {
+    pts.charge.getWorldPosition(_tp);
+    if (_tp.distanceTo(_lh) < 0.11) { _ll.copy(_lh); gun.worldToLocal(_ll); G.pull = { id, z0: _ll.z }; haptic('left', 0.3, 20); return; }
+  }
+  // prendre à la ceinture : main gauche nettement sous la tête et loin de l'arme
+  camera.getWorldPosition(_hd); gun.getWorldPosition(_tp);
+  if (_lh.y < _hd.y - 0.5 && _lh.distanceTo(_tp) > 0.2) { G.held = itemKey(id); showHeld(G.held); snd.pouch(); haptic('left', 0.3, 25); }
+}
+function updateMarkers() {
+  for (const k of WP_ORDER) for (const p in guns[k].userData.pts) guns[k].userData.pts[p].visible = false;
+  if (!gestures() || G.reloadT > 0) return;
+  const id = G.wp, W2 = WP[id], pts = guns[id].userData.pts, pulse = 0.6 + 0.4 * Math.sin(G.t * 8);
+  markMat.opacity = pulse;
+  if (W2.kind === 'mag' && G.mag[id] < 0 && pts.well) pts.well.visible = true;
+  if (W2.kind !== 'mag' && G.held && pts.port) pts.port.visible = true;
+  if (needCharge(id) && pts.charge && !G.held) pts.charge.visible = true;
+}
+function reloadHint() {
+  if (!gestures()) return '';
+  const id = G.wp, W2 = WP[id];
+  if (G.pull) return 'tirez vers vous';
+  if (G.held) return W2.kind === 'mag' ? 'au puits de chargeur' : 'à la fenêtre de chargement';
+  if (W2.kind === 'mag' && G.mag[id] < 0) return 'chargeur : main gauche à la ceinture';
+  if (W2.kind !== 'mag' && G.mag[id] < W2.mag && rounds(id) <= 1) return 'cartouches : main gauche à la ceinture';
+  if (needCharge(id)) return 'armez : saisir la culasse et tirer';
+  return '';
 }
 function switchWeapon(id) {
   if (!G.owned[id]) return;
+  if (G.held && G.held !== itemKey(id)) { G.held = null; showHeld(null); }
+  G.pull = null;
   G.wp = id; G.reloadT = 0; G.cd = 0.25;
   WP_ORDER.forEach(k => { guns[k].visible = k === id; });
   guns[id].userData.ctxt = '';
@@ -770,8 +976,13 @@ function updateGrenades(dt) {
     let hit = g.p.y <= 0.05 || g.t > 6;
     if (!hit) for (const z of G.zombies) if (z.state !== 'die' && Math.hypot(z.x - g.p.x, z.z - g.p.z) < 0.45 * ZT[z.type].sc && g.p.y < 1.8 * ZT[z.type].sc) { hit = true; break; }
     if (hit) {
-      g.done = true; boom(g.p.x, Math.max(0, g.p.y), g.p.z, WP.gl.rad);
+      g.done = true;
+      // comme une vraie grenade de 40 mm, elle ne s'arme qu'après une distance de sécurité
+      if (g.p.distanceTo(g.p0) < 8) { burst(g.p.x, Math.max(0.05, g.p.y), g.p.z, 6, 0x6a5a40, 2, 1); snd.thud(g.p.x, g.p.z); continue; }
+      boom(g.p.x, Math.max(0, g.p.y), g.p.z, WP.gl.rad);
       for (const z of G.zombies) { const d = Math.hypot(z.x - g.p.x, z.z - g.p.z); if (d < WP.gl.rad) hurt(z, WP.gl.dmg * (1 - 0.6 * d / WP.gl.rad), 'body'); }
+      camera.getWorldPosition(_hd); const dp = _hd.distanceTo(g.p);
+      if (dp < WP.gl.rad) hurtPlayer(60 * (1 - dp / WP.gl.rad));
     }
   }
   G.grens = G.grens.filter(g => !g.done);
@@ -789,7 +1000,7 @@ function updateTowers(dt) {
     if (t.changeT > 0) { t.changeT -= dt; if (t.changeT <= 0) t.belt = T.belt; continue; }
     let best = null, bs = 1e9;
     for (const q of G.zombies) {
-      if (q.state === 'die') continue;
+      if (q.state === 'die' || q.roofed || q.state === 'climb') continue;
       const d = Math.hypot(q.x - x, q.z - z);
       if (d > T.range || (T.min && d < T.min)) continue;
       const s = Math.hypot(q.x, q.z);
@@ -854,6 +1065,10 @@ function clickConsole(u, v) {
 function act(a) {
   if (a === 'wave') startWave();
   else if (a === 'restart') restart();
+  else if (a === 'rmode') {
+    rmode = rmode === 'geste' ? 'bouton' : 'geste'; G.held = null; G.pull = null; showHeld(null);
+    try { localStorage.setItem('dernierBastion.vr.reload', rmode); } catch (e) { /* ignoré */ }
+  }
   else if (a.startsWith('tilt:')) {
     aimTilt = clamp(aimTilt + +a.slice(5), -60, 60); applyTilt();
     try { localStorage.setItem('dernierBastion.vr.tilt', String(aimTilt)); } catch (e) { /* ignoré */ }
@@ -861,7 +1076,7 @@ function act(a) {
   else if (a.startsWith('slot:')) G.sel = +a.slice(5);
   else if (a.startsWith('wp:')) {
     const id = a.slice(3);
-    if (!G.owned[id]) { if (G.money < WP[id].cost) return; G.money -= WP[id].cost; G.owned[id] = true; G.ammo[id] = WP[id].mag; }
+    if (!G.owned[id]) { if (G.money < WP[id].cost) return; G.money -= WP[id].cost; G.owned[id] = true; loadFull(id); }
     switchWeapon(id);
   } else if (a.startsWith('tw:')) {
     const k = a.slice(3); if (G.sel < 0 || G.money < TW[k].cost || G.towers.some(q => q.slot === G.sel)) return;
@@ -885,10 +1100,11 @@ function pollXR(dt) {
       h.laser.scale.z = hit ? hit.t : 1.5;
       if (hit) { if (trig && !was(0)) clickConsole(hit.u, hit.v); }
       else if (trig && (WP[G.wp].auto || !was(0))) fire();
-      if (b(4) && !was(4)) startReload();
+      if (b(4) && !was(4)) { if (gestures()) ejectMag(); else startReload(); }
       if (b(5) && !was(5)) nextWeapon();
     } else {
       if (trig && !was(0)) { G.torch = !G.torch; haptic('left', 0.2, 20); }
+      if (gestures()) gestureTick(h, b(1), b(1) && !was(1));
     }
     const ax = gp.axes.length >= 4 ? gp.axes[2] : gp.axes[0] || 0, ay = gp.axes.length >= 4 ? gp.axes[3] : gp.axes[1] || 0;
     if (side === 'left') {
@@ -997,6 +1213,10 @@ const snd = {
   die(x, z) { if (!ac) return; const p = spatial(x, z); noise(p, 0.2, 700, 150, 0.3); },
   glass(x, z) { if (!ac) return; const p = spatial(x, z, 3); noise(p, 0.25, 8000, 3000, 0.4, 'highpass'); },
   horn() { if (!ac) return; tone(master, 1.4, 180, 160, 0.25, 'sawtooth'); },
+  rack() { if (!ac) return; noise(master, 0.05, 3000, 1200, 0.45, 'bandpass'); setTimeout(() => ac && noise(master, 0.06, 4500, 2000, 0.5, 'highpass'), 120); },
+  pouch() { if (!ac) return; noise(master, 0.08, 1500, 600, 0.25, 'bandpass'); },
+  scrape(x, z) { if (!ac) return; const p = spatial(x, z, 2); noise(p, 0.35, 1200, 400, 0.25, 'bandpass'); },
+  hit() { if (!ac) return; tone(master, 0.18, 110, 55, 0.6); noise(master, 0.12, 900, 200, 0.4); },
   heart() { if (!ac) return; tone(master, 0.09, 60, 40, 0.5); setTimeout(() => ac && tone(master, 0.09, 55, 38, 0.35), 160); },
 };
 const _lp = new Vector3(), _lf = new Vector3(), _lu = new Vector3();
@@ -1019,13 +1239,12 @@ function applyLight(dt) {
   W.sky.material.color.setRGB(lerp(1.6, 0.35, k), lerp(1.6, 0.38, k), lerp(1.7, 0.5, k));
   W.stars.material.opacity = 0.85 * k;
   baseL.intensity = 60 * k;
-  // lampe torche : portée par la main gauche (ou la caméra à l'ordinateur)
-  const holder = hands.left ? torchTip : null;
-  if (holder) { torchTip.getWorldPosition(torch.position); torchTip.getWorldQuaternion(_rq); }
-  else { camera.getWorldPosition(torch.position); torch.position.y -= 0.2; camera.getWorldQuaternion(_rq); }
+  // lampe montée sous le canon de l'arme en main
+  const lt = guns[G.wp].userData.lightPt;
+  lt.getWorldPosition(torch.position); lt.getWorldQuaternion(_rq);
   _a.set(0, 0, -10).applyQuaternion(_rq).add(torch.position); torch.target.position.copy(_a); torch.target.updateMatrixWorld();
-  torch.intensity = G.torch ? lerp(20, hands.left ? 220 : 140, k) : 0;
-  lens.material.color.setHex(G.torch ? 0xfff6dc : 0x333333);
+  torch.intensity = G.torch ? lerp(20, inXR() ? 220 : 150, k) : 0;
+  lensMat.color.setHex(G.torch ? 0xfff6dc : 0x333333);
   G.lamps.forEach((l, i) => {
     const o = lampObjs[i];
     o.bulb.material.color.setHex(l.broken ? 0x2a2a2a : k > 0.3 ? 0xffe2a8 : 0x8a8a80);
@@ -1060,7 +1279,8 @@ function step(dt) {
     while (G.queue.length && G.queue[0].t <= G.wt) { if (!spawn(G.queue[0])) { G.queue[0].t += 1; break; } G.queue.shift(); }
     updateZombies(dt);
     updateTowers(dt);
-    if (G.hp <= 0) { G.hp = 0; lose(); }
+    if (G.php <= 0) { G.php = 0; lose(true); }
+    else if (G.hp <= 0) { G.hp = 0; lose(); }
     else if (!G.queue.length && !G.zombies.some(z => z.state !== 'die')) endWave();
   } else if (G.mode !== 'wave') {
     for (const z of G.zombies) { z.dieT += dt; if (z.state === 'die') z.y -= dt * 0.6; }
@@ -1070,8 +1290,17 @@ function step(dt) {
   if (G.mode !== 'wave') { G.shells = []; }
   // armes : cadence, rechargement, recul, tremblement de stress
   G.cd -= dt;
-  if (G.reloadT > 0) { G.reloadT -= dt; if (G.reloadT <= 0) { G.reloadT = 0; G.ammo[G.reloadFor] = WP[G.reloadFor].mag; snd.click(); haptic('right', 0.3, 30); } }
+  if (G.reloadT > 0) { G.reloadT -= dt; if (G.reloadT <= 0) { G.reloadT = 0; loadFull(G.reloadFor); snd.click(); haptic('right', 0.3, 30); } }
   const gun = guns[G.wp];
+  updateDrops(dt); updateMarkers();
+  if (gun.userData.magMesh) gun.userData.magMesh.visible = G.mag[G.wp] >= 0;
+  if (gun.userData.slide) {
+    // culasse : bloquée en arrière quand l'arme est vide, aller-retour quand on arme
+    gun.userData.slideT = Math.max(0, (gun.userData.slideT || 0) - dt);
+    const base = G.wp === 'pistol' ? -0.06 : 0.05, back = !G.ch[G.wp] && WP[G.wp].kind === 'mag' ? 0.025 : 0;
+    gun.userData.slide.position.z = base + Math.max(back, Math.sin(Math.min(1, gun.userData.slideT / 0.25) * Math.PI) * 0.03);
+  }
+  hurtVig.material.opacity = Math.min(0.75, G.hurtT * 1.6);
   if (gun.userData.flashT > 0) { gun.userData.flashT -= dt; if (gun.userData.flashT <= 0) gun.userData.flash.visible = false; }
   if (gun.userData.pump) { gun.userData.pumpT = Math.max(0, (gun.userData.pumpT || 0) - dt); gun.userData.pump.position.z = -0.36 + Math.sin(Math.min(1, gun.userData.pumpT / 0.35) * Math.PI) * 0.08; }
   flashL.intensity *= Math.pow(0.0001, dt);
@@ -1091,15 +1320,15 @@ function step(dt) {
   if (ban.t0 > 0) { ban.t0 -= dt; ban.mesh.material.opacity = clamp(ban.t0, 0, 1); if (ban.t0 <= 0) ban.mesh.visible = false; }
   drawWrist(); drawCounter(); updateListener();
   const hud = document.getElementById('hudTop');
-  if (hud && !inXR()) hud.textContent = G.mode === 'wave' ? `Vague ${G.wave}/${WAVES} · ${G.queue.length + G.zombies.filter(z => z.state !== 'die').length} zombies · Bastion ${Math.ceil(G.hp)} · ${fmt(G.money)} €` : `Jour · ${fmt(G.money)} € · Bastion ${Math.ceil(G.hp)}`;
+  if (hud && !inXR()) hud.textContent = G.mode === 'wave' ? `Vague ${G.wave}/${WAVES} · ${G.queue.length + G.zombies.filter(z => z.state !== 'die').length} zombies · Bastion ${Math.ceil(G.hp)} · Vous ${Math.ceil(G.php)} · ${fmt(G.money)} €` : `Jour · ${fmt(G.money)} € · Bastion ${Math.ceil(G.hp)}`;
 }
 function restart() {
-  G = fresh(); G.grens = []; G.shells = [];
+  G = fresh(); G.grens = []; G.shells = []; loadFull('pistol'); showHeld(null);
   WP_ORDER.forEach(k => { guns[k].visible = k === 'pistol'; guns[k].userData.ctxt = ''; });
   syncTowers(); placeConsole(); consoleGrp.visible = true; drawConsole();
   banner('Dernier Bastion', 'Préparez la nuit à la table de commandement');
 }
-G = fresh(); G.grens = []; G.shells = [];
+G = fresh(); G.grens = []; G.shells = []; loadFull('pistol');
 guns.pistol.visible = true;
 desktopAttach();
 placeConsole(); drawConsole();
@@ -1119,8 +1348,7 @@ xrBtn.addEventListener('click', async () => {
   try {
     const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
     // retirer l'arme et la lampe de la caméra : elles iront dans les mains
-    camera.remove(swayHolder); camera.remove(torchModel); torchModel.visible = true;
-    swayHolder.position.set(0, 0, 0); torchModel.position.set(0, 0, 0);
+    camera.remove(swayHolder); swayHolder.position.set(0, 0, 0);
     camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
     await renderer.xr.setSession(session);
     if (renderer.xr.setFoveation) renderer.xr.setFoveation(1);
@@ -1136,5 +1364,5 @@ pcBtn.addEventListener('click', () => { begin(); lockPointer(); });
 window.__VR = {
   get G() { return G; }, step, startWave, act, fire, rayHit, switchWeapon, aim(yw, pt) { yaw = yw; pitch = pt; camera.rotation.set(pitch, yaw, 0, 'YXZ'); camera.updateMatrixWorld(true); },
   begin, drawConsole, BTN: () => BTN, clickConsole, consoleHit, camera, PATHS, scene, renderer,
-  hands, rig, consoleMesh, guns, get aimTilt() { return aimTilt; }, get frames() { return frames; }, get started() { return started; },
+  hands, rig, consoleMesh, guns, gestureTick, ejectMag, rounds, get rmode() { return rmode; }, get aimTilt() { return aimTilt; }, get frames() { return frames; }, get started() { return started; },
 };
