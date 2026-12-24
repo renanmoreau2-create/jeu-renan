@@ -1,4 +1,4 @@
-# DERNIER BASTION — document de conception (V2.7)
+# DERNIER BASTION — document de conception (V2.8)
 
 Tower defense post-apocalyptique. Un homme seul tient un bastion central contre des hordes de zombies qui arrivent par plusieurs chemins. Toute la progression passe par **un arbre d'évolution unique** : armes de l'homme, tours, pièges et bunker.
 
@@ -75,6 +75,36 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Fin de partie** : entre les vagues 30 et 70 selon le profil et la composition des hordes, avec une médiane d'environ 50.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
+
+## 2 duodevicies. Changement V2.8 : passe graphique de la carte (jeu 2D)
+
+**Demande de Renan** : « améliorer la qualité graphique du jeu », pour les deux versions. La version VR est décrite plus bas (section 2 septdecies). Pour la version 2D, l'interface avait déjà été refaite en V2.4 ; cette passe porte sur la carte elle-même.
+
+**Sol** (dessiné une seule fois au chargement de la carte, donc sans coût pendant le jeu) :
+- **Terre** : touffes d'herbe sèche en bouquets, cailloux, fissures, flaques qui reflètent le ciel, papiers.
+- **Trottoirs** en dalles jointes le long des routes et autour du bastion.
+- **Asphalte** : grain, taches d'huile, rustines, plaques d'égout (jamais sous un emplacement de piège), fissures.
+- **Éclairage** : lumière douce vers le bastion et bords assombris.
+
+**Décor** : 20 objets par carte au lieu de 10. Les 10 premiers ne changent pas ; les 10 nouveaux ne sont jamais posés sur une route ni sur un emplacement.
+- Murs de brique en ruine, fondations d'immeubles rasés, caisses militaires, épave calcinée, pile de pneus.
+- Deux braseros (barils en feu) par carte, avec flammes animées et escarbilles.
+
+**Nuit** :
+- Les braseros éclairent (lumière vacillante) et comptent pour la précision des tours, comme les lampes : la lumière vue à l'écran est celle du calcul (au plus 0,55 dans un rayon de 34). Ils ne sont jamais au milieu d'une route, l'effet sur la difficulté est donc marginal.
+- **Brume** qui dérive, visible surtout dans les flaques de lumière. Elle est intégrée au masque de nuit, sans passe plein écran.
+- **Autres effets** : vignette de nuit, yeux des zombies qui luisent dans le noir (rouges pour l'Abomination, verts pour le Cracheur), cendres qui tombent.
+
+**Combat** :
+- Les zombies abattus laissent un **corps au sol**, qui s'efface avec le temps comme le sang.
+- Les explosions ont une onde de choc.
+- **Zombies** : contour et ombre sur le corps. **Sacs de sable** : reflet sur le dessus.
+
+**Coût mesuré** (navigateur sans carte graphique, 60 zombies, même scène) : 17 à 19 ms par image avant, 18 à 21 ms après. L'écart est dans le bruit de mesure. Une première version (brume et vignette en passes plein écran) coûtait près du double ; elle a été remplacée.
+
+**Vérifications** : les trois cartes s'affichent sans erreur, et les tests de régression t29 à t31 passent. La mission 3 a été rejouée par le joueur automatique, ancien et nouveau code : les résultats sont dans la variance habituelle (1 victoire sur 2 dans les deux cas).
+
+**Limite** : le rendu n'a pas été vu sur le téléphone de Renan. Si la carte paraît trop chargée, on pourra alléger le décor par un réglage.
 
 ## 2 septdecies. Version VR (vr.html) : être l'homme au centre
 
