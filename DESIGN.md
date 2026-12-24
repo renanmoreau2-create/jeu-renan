@@ -137,7 +137,40 @@ Les premiers réglages étaient beaucoup trop faciles : victoire sans aucun dég
 - **Gestes** : les tolérances (10 cm, 5 cm de traction, ceinture à 50 cm sous les yeux) sont théoriques et seront à ajuster après essai.
 - **Performance** : elle n'a pas été mesurée sur Quest 2. L'environnement compte 6 lumières sans ombres, les zombies sont dessinés en série et le décor est fusionné en quelques maillages.
 - **Calibrage** : un bot n'a pas les difficultés d'un humain en VR (chercher dans le noir, se retourner). Le réglage final dépendra des essais de Renan.
-- **Pas encore faits** : rechargement par geste, autres armes, autres cartes, sauvegarde.
+- **Pas encore faits** : autres armes, autres cartes, sauvegarde.
+
+**Troisième demande de Renan : « améliorer la qualité graphique » (passe VR).** Le style reste en volumes simples (lisible et léger pour le Quest 2), mais tout est maintenant texturé et éclairé. Le code graphique est séparé dans `vr/src/art.js`.
+- **Textures** : toutes sont dessinées par le programme au chargement, sans fichier image.
+  - Sol de terre et gravier, asphalte avec marquage et fissures.
+  - Façades avec fenêtres, dont certaines s'allument la nuit.
+  - Béton du bastion avec coulures et le pochoir « BASTION », toit en dalles.
+  - Toile de jute des sacs, bois des caisses, sang, fumée, flammes.
+- **Décor** :
+  - Une ville en ruine de 46 immeubles avec toits cassés, épaves de voitures, gravats et barils.
+  - Une lune et des étoiles, une lueur d'incendie à l'horizon nord-est et une brume au sol la nuit.
+  - Des feux qui vacillent et fument, avec une lumière dynamique.
+- **Bastion** : vrais sacs de sable (forme de coussin, teintes variées), caisses de munitions, jerricans, radio et ampoule.
+- **Zombies** : 7 tenues au lieu d'une couleur unique.
+  - Rôdeur : chemise et cravate, sweat à capuche, blouse d'hôpital. Coureur : maillot, débardeur. Brute : salopette. Abomination : pointes dorsales.
+  - Peau maladive, bouche ouverte avec dents. Chaque zombie a une teinte légèrement différente.
+- **Armes** : matériaux brillants (polymère, acier, bois, laiton) et détails.
+  - Pistolet : stries de culasse et organes de visée. Fusil d'assaut : rails, frein de bouche, viseur point rouge.
+  - Fusil à pompe : bois et pompe striée. Lance-grenades : barillet à 6 chambres.
+  - La flamme de bouche est en étoile (3 plans).
+- **Tours** : un tireur casqué derrière la mitrailleuse sur trépied, un servant derrière le mortier, les deux dans un cercle de sacs.
+- **Effets** :
+  - douilles en laiton éjectées à droite, qui rebondissent sur le toit ;
+  - fumée de bouche et fumée d'explosion ;
+  - flaques de sang au sol à la mort (anneau de 120, les plus anciennes disparaissent) ;
+  - cônes de lumière sous les lampadaires.
+- **Coût de rendu mesuré** (même scène, avant puis après) :
+  - appels de dessin : de 41 à 83 ;
+  - triangles : de 6 300 à 33 000 ;
+  - lumières : 7 (la lumière des feux s'ajoute aux 6 existantes) ;
+  - pas d'ombres portées.
+  Le budget visé pour le Quest 2 était de 120 appels de dessin au plus ; le nombre de triangles reste très en dessous de ce que le casque supporte.
+- **Vérifications** : tous les tests VR émulés repassés (parcours, table au laser, angle de l'arme, gestes de rechargement, escalade). Le bon joueur automatique gagne toujours (calibrage inchangé).
+- **Limite** : la fluidité réelle (72 images par seconde) sur le Quest 2 n'est pas mesurée. Si l'image saccade, les premiers leviers sont la brume (transparence plein écran) et la lumière des feux.
 
 ## 2 sedecies. Prototype « Laboratoire » : la horde qui pousse (labo.html)
 
