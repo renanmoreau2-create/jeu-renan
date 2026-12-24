@@ -1,4 +1,4 @@
-# DERNIER BASTION — document de conception (V2.8)
+# DERNIER BASTION — document de conception (V2.9)
 
 Tower defense post-apocalyptique. Un homme seul tient un bastion central contre des hordes de zombies qui arrivent par plusieurs chemins. Toute la progression passe par **un arbre d'évolution unique** : armes de l'homme, tours, pièges et bunker.
 
@@ -75,6 +75,62 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Fin de partie** : entre les vagues 30 et 70 selon le profil et la composition des hordes, avec une médiane d'environ 50.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
+
+## 2 undevicies. Changement V2.9 : personnages et effets (jeu 2D)
+
+**Demande de Renan** : « rends le jeu 2D encore plus beau ».
+
+**Diagnostic** (captures zoomées) :
+- Les zombies, personnages principaux, n'étaient que des bulles : une ellipse, un rond et des bâtons.
+- Venaient ensuite les soldats et les tours (plats), les flaques (on aurait dit des trous noirs) et la fumée (des disques gris).
+
+**Zombies redessinés** en vrais personnages :
+- Jambes et chaussures, torse aux épaules arrondies et ourlet déchiré, bras tendus avec mains.
+- Visage : orbite, reflet de l'œil, bouche et dents, oreille, plaie.
+- Lumière venant du haut à gauche et contour sombre net, qui les détache du décor.
+- **Tenues** (19 en tout) :
+  - Rôdeur : chemise et cravate, veste, tee-shirt, blouse d'hôpital.
+  - Coureur : débardeur, maillot, sweat à capuche ; penché en avant, il court en balançant les bras.
+  - Rampant : traîne ses moignons.
+  - Bouffi : ventre veiné et pustules.
+  - Blindé : tenue de police à visière, ou tenue militaire.
+  - Cracheur : gorge gonflée et bave verte.
+  - Hurleuse : robe et cheveux longs, bras levés.
+  - Brute : épaules massives, os saillants, salopette ou torse nu.
+  - Abomination : pointes d'os, gueule sur la poitrine, quatre yeux rouges.
+- **Technique** :
+  - Chaque personnage est peint une fois par tenue, sens et pas de marche (6 pas), à l'échelle de l'écran, puis réutilisé : une seule opération de dessin par zombie, quel que soit le détail.
+  - Les grosses vagues ne sont donc plus simplifiées.
+  - Le cache pèse environ 11 Mo sur un téléphone à écran très fin. Il est peint par petites portions pendant la construction (8 images par trame), pour éviter les à-coups en vague.
+- **Touché** : éclair clair sur la silhouette. **Mort** : le zombie bascule en arrière (0,45 s), puis son corps reste couché au sol et s'efface avec le sang.
+
+**Soldats et tours** :
+- Soldats : bottes, sac à dos, gilet à poches, ombrage, casque à bord avec reflet.
+- Tours :
+  - mirador : plancher, échelle, sacs de sable sur la plateforme, tôle ondulée du toit ;
+  - nid de mitrailleuse : bande de cartouches et caisse de munitions ;
+  - mortier : obus en réserve ;
+  - lance-flammes : bande de danger et vanne.
+- Éclair de bouche en étoile pour l'homme et toutes les tours.
+
+**Effets** :
+- **Fumée** en bouffées douces (dégradé) au lieu de disques.
+- **Feu et étincelles** en lumière additive ; les étincelles sont des traînées.
+- **Débris** projetés en arc par les explosions ; fumée d'explosion plus longue.
+- **Traçantes** dessinées par-dessus la nuit : elles luisent dans le noir.
+- **Crépuscule et aube** : le noir tire vers l'orange au début et à la fin de la nuit.
+- **Corbeaux** qui tournent au-dessus de la ville, de jour.
+- **Flaques** refaites : formes irrégulières, plus claires (reflet du ciel), bord mouillé.
+
+**Coût mesuré** (même scène, 45 à 60 zombies, navigateur sans carte graphique) : 22 à 28 ms par image avant, 22 à 27 ms après. Seules les premières images sont plus coûteuses, le temps de peindre les personnages.
+
+**Vérifications** :
+- Les tests t29 à t31 passent et les trois cartes s'affichent sans erreur.
+- Le jeu lui-même ne change pas : la chute et les corps sont purement visuels.
+
+**Limites** :
+- Les corps s'accumulent sur les routes pendant les grosses vagues ; c'est voulu (ambiance), mais on peut les faire disparaître plus vite si la lecture en souffre.
+- Les personnages sont plus petits que leur dessin ne le mérite sur un téléphone : de près ils sont détaillés, de loin on lit surtout la silhouette et la tenue.
 
 ## 2 duodevicies. Changement V2.8 : passe graphique de la carte (jeu 2D)
 
