@@ -179,6 +179,9 @@
   #compass{position:absolute;left:6px;top:6px;width:var(--bs,46px);height:var(--bs,46px);z-index:3;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
   #compass svg{width:100%;height:100%;display:block}
   #compass.hide{display:none}
+  #zoomReset{position:absolute;left:6px;top:60px;width:var(--bs,42px);height:var(--bs,42px);z-index:3;border-radius:50%;border:1.5px solid #5a4f30;background:rgba(16,18,20,.86);padding:9px;box-sizing:border-box;cursor:pointer;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+  #zoomReset svg{width:100%;height:100%;display:block}
+  #zoomReset.hide{display:none}
   .bbtn{position:relative;width:var(--bs,46px);height:var(--bs,46px);border-radius:50%;background:#15181a;border:2px solid #4c5357;padding:0;overflow:visible;display:flex;align-items:center;justify-content:center}
   .bbtn.full{opacity:.4}
   .bbtn img{width:calc(var(--bs,46px) - 12px);height:calc(var(--bs,46px) - 12px);border-radius:50%}
@@ -484,6 +487,7 @@
     <canvas id="cv"></canvas>
     <div id="toast"></div>
     <div id="bonusBar"></div>
+    <button id="zoomReset" class="hide" aria-label="Revenir à la vue entière de la carte" title="Vue entière"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#e2cd8a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="compass" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" fill="rgba(16,18,20,.86)" stroke="#5a4f30" stroke-width="1.5"/><circle cx="24" cy="24" r="15" fill="none" stroke="#2f3437" stroke-width="1"/><path d="M24 3.5v4M24 40.5v4M3.5 24h4M40.5 24h4" stroke="#5a4f30" stroke-width="1.4"/><path d="M24 11.5 27.2 24 24 22 20.8 24z" fill="#e2cd8a"/><path d="M24 36.5 20.8 24 24 26 27.2 24z" fill="#6b716b"/><circle cx="24" cy="24" r="1.8" fill="#16181a" stroke="#e2cd8a" stroke-width="1"/><g font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle" fill="#a59f8b" font-size="7.5"><text x="24" y="10" fill="#e2cd8a">N</text><text x="24" y="44.2">S</text><text x="41" y="26.7">E</text><text x="7" y="26.7">O</text></g></svg></div>
     <div id="placeBar"><span id="placeTxt"></span><button class="btn" data-act="stopPlace">Terminer</button></div>
     <div id="slotMenu" class="sm hide"></div>
@@ -947,7 +951,7 @@ function loadMap(id, opens) {
   TRAP_SLOTS.length = 0; M.traps.forEach(x => TRAP_SLOTS.push(x)); TRAP_SET.clear(); TRAP_SLOTS.forEach(([c, r]) => TRAP_SET.add(c + ',' + r));
   buildPaths();
   LAMPS.length = 0; DECOR.length = 0; GATES.length = 0; FIRES.length = 0;
-  genScene(M.seed); DECOR.forEach(d => { if (d.kind === 'firebarrel') FIRES.push(d); }); genBG(M.bg); clearDecals(); lightDirty = true;
+  genScene(M.seed); DECOR.forEach(d => { if (d.kind === 'firebarrel') FIRES.push(d); }); genBG(M.bg); clearDecals(); lightDirty = true; ZOOM.z = 1;
 }
 
 function pathPos(p, d, off) {
@@ -2282,30 +2286,32 @@ function renderGates() {
 }
 function positionGates() {
   if (!G || !VIEW) return;
-  const sc = VIEW.sc, st = stage.getBoundingClientRect();
+  const sc = VIEW0.sc, st = stage.getBoundingClientRect(), V0 = VIEW0;
   // pouvoirs : en haut à droite, dans la bande au-dessus de la rangée 0 (règle des cartes : aucune entrée de route à cet endroit)
   const bb = $('bonusBar');
   if (bb.offsetHeight) {
     const bs = Math.round(clamp(TOP * sc - 8, 34, 46));
     bb.style.setProperty('--bs', bs + 'px');
     // tout en haut si la carte laisse de la place au-dessus d'elle, sinon dans la bande au-dessus de la rangée 0
-    bb.style.top = Math.round(VIEW.by >= bs + 10 ? 6 : VIEW.by + Math.max(2, (TOP * sc - bs) / 2)) + 'px';
-    bb.style.right = Math.max(4, st.width - (VIEW.bx + COLS * T * sc) + 4) + 'px';
+    bb.style.top = Math.round(V0.by >= bs + 10 ? 6 : V0.by + Math.max(2, (TOP * sc - bs) / 2)) + 'px';
+    bb.style.right = Math.max(4, st.width - (V0.bx + COLS * T * sc) + 4) + 'px';
   }
   // rose des vents : coin haut gauche, à gauche de l'entrée Nord (colonne 2)
   const cp = $('compass'), cs = Math.round(clamp(TOP * sc - 10, 32, 42));
   cp.style.setProperty('--bs', cs + 'px');
-  cp.style.left = Math.max(4, VIEW.bx + 5) + 'px';
-  cp.style.top = Math.round(VIEW.by >= cs + 10 ? 6 : VIEW.by + Math.max(2, (TOP * sc - cs) / 2)) + 'px';
+  cp.style.left = Math.max(4, V0.bx + 5) + 'px';
+  cp.style.top = Math.round(V0.by >= cs + 10 ? 6 : V0.by + Math.max(2, (TOP * sc - cs) / 2)) + 'px';
   cp.classList.toggle('hide', !(G.mode === 'build' || G.mode === 'wave'));
+  const zr = $('zoomReset'); zr.style.setProperty('--bs', cs + 'px'); zr.style.left = cp.style.left; zr.style.top = (parseFloat(cp.style.top) + cs + 8) + 'px';
+  const scz = VIEW.sc;
   document.querySelectorAll('#gates .gt').forEach(b => {
-    const [c, r] = gateCell(+b.dataset.p);
+    const sc = scz, [c, r] = gateCell(+b.dataset.p);
     b.style.left = clamp(VIEW.bx + (c * T + T / 2) * sc, 26, st.width - 26) + 'px';
     b.style.top = clamp(VIEW.by + ((r * T + T / 2) * K + TOP) * sc, 26, st.height - 30) + 'px';
   });
   const tip = $('gateTip');
   if (G.gateTip !== null && !tip.classList.contains('hide')) {
-    const [c, r] = gateCell(G.gateTip), x = VIEW.bx + (c * T + T / 2) * sc, y = VIEW.by + ((r * T + T / 2) * K + TOP) * sc;
+    const sc = scz, [c, r] = gateCell(G.gateTip), x = VIEW.bx + (c * T + T / 2) * sc, y = VIEW.by + ((r * T + T / 2) * K + TOP) * sc;
     const tw = tip.offsetWidth, th = tip.offsetHeight;
     let top = y + 30; if (top + th > st.height - 6) top = y - th - 30;
     tip.style.left = clamp(x - tw / 2, 6, st.width - tw - 6) + 'px';
@@ -2700,7 +2706,7 @@ function showOverlay(kind) {
       `<button class="big alt" data-act="back" data-to="title">Retour</button>`;
   } else {
     h += `<h1>DERNIER BASTION</h1><div class="sub">Tenez le bastion. Aussi longtemps que possible.</div>` +
-      `<p>Les hordes suivent les chemins jusqu'au bastion central. En partie libre, tenez ${FREE_WAVES} vagues pour gagner. L'homme tire tout seul ; touchez un zombie pour lui désigner une cible prioritaire.<br><br>` +
+      `<p>Les hordes suivent les chemins jusqu'au bastion central. En partie libre, tenez ${FREE_WAVES} vagues pour gagner. L'homme tire tout seul ; touchez un zombie pour lui désigner une cible prioritaire. Pincez la carte pour zoomer, glissez pour vous déplacer.<br><br>` +
       `Tout se développe dans un arbre unique : on commence par un nid de mitrailleuse, puis chaque choix ouvre de nouvelles branches (armes, tours, pièges, bunker). Toutes les ${DRAFT_EVERY} vagues, une carte de ravitaillement au choix change la partie. Entre les parties, les insignes gagnés achètent des avantages permanents au Quartier général.</p>` +
       (save ? `<button class="big" data-act="continue">Continuer (vague ${save.wave + 1}, ${save.mission && MIS(save.mission.id) ? 'mission ' + MIS(save.mission.id).n : save.daily ? 'défi du jour' : DIFF[save.diff || 'normal'].name})</button>` : '') +
       `<button class="big ${save ? 'alt' : ''}" data-act="campaign">Campagne</button><button class="big alt" data-act="new">Partie libre</button>` +
@@ -2902,8 +2908,11 @@ const PY = (y, h) => y * K + TOP - (h || 0);
 const HERO_H = [0, 5, 20, 30, 52];
 const roofH = () => HERO_H[G.bunkerLv];
 const heroH = () => HERO_H[G.bunkerLv] + 13;
-let VIEW = { sc: 1, dpr: 1, bx: 0, by: 0 };
-let VK = 1, OX = 0, OY = 0, lightDirty = true;
+let VIEW = { sc: 1, dpr: 1, bx: 0, by: 0 }, VIEW0 = VIEW;
+let VK = 1, VK0 = 1, OX = 0, OY = 0, lightDirty = true;
+// zoom de la carte (V3.0) : facteur et point de la carte au centre de la vue (coordonnées écran du monde)
+const ZMAX = 2.5;
+let ZOOM = { z: 1, fx: 0, fy: 0 };
 function fit() {
   const r = stage.getBoundingClientRect();
   if (r.width < 10 || r.height < 10) return;
@@ -2911,12 +2920,20 @@ function fit() {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const cw = Math.round(r.width), ch = Math.round(r.height);
   const bx = Math.round((cw - W * sc) / 2), by = Math.round((ch - SH * sc) / 2);
-  if (cv.style.width !== cw + 'px' || cv.style.height !== ch + 'px' || VIEW.dpr !== dpr || VIEW.bx !== bx || VIEW.by !== by) {
+  if (cv.style.width !== cw + 'px' || cv.style.height !== ch + 'px' || VIEW0.dpr !== dpr || VIEW0.bx !== bx || VIEW0.by !== by) {
     cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
     cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
     lightDirty = true;
   }
-  VIEW = { sc, dpr, bx, by };
+  VIEW0 = { sc, dpr, bx, by };
+  // vue zoomée : la carte de base reste toujours couverte (pas de bord vide en zoomant)
+  const z = ZOOM.z, sc1 = sc * z, cx = bx + W * sc / 2, cy = by + SH * sc / 2;
+  if (z <= 1) { ZOOM.fx = W / 2; ZOOM.fy = SH / 2; }
+  const bx1 = clamp(cx - ZOOM.fx * sc1, bx + W * sc - W * sc1, bx), by1 = clamp(cy - ZOOM.fy * sc1, by + SH * sc - SH * sc1, by);
+  ZOOM.fx = (cx - bx1) / sc1; ZOOM.fy = (cy - by1) / sc1;
+  if (VIEW.sc !== sc1 || VIEW.bx !== bx1 || VIEW.by !== by1) lightDirty = true;
+  VIEW = { sc: sc1, dpr, bx: bx1, by: by1 };
+  const zb = $('zoomReset'); if (zb) zb.classList.toggle('hide', z <= 1.001);
   placeSlotMenu(); positionGates();
 }
 const groundT = () => ctx.setTransform(VK, 0, 0, VK * K, OX, OY + TOP * VK);
@@ -2982,8 +2999,18 @@ function genScene(seed) {
 }
 
 /* ---------- Sol (pré-calculé) ---------- */
-function genBG(seed) {
-  const b = BG.getContext('2d'); b.setTransform(2, 0, 0, 2, MX * 2, MY * 2);
+const BGH = document.createElement('canvas'), BHM = 60, BHS = 3.2; let BG_SEED = 0, BG_NO = 0, BGH_NO = -1, BGH_PEND = false;
+function hiBG() {
+  if (BGH_NO === BG_NO) return true;
+  if (!BGH_PEND && !(GEST && GEST.mode === 'pinch')) {
+    BGH_PEND = true;
+    setTimeout(() => { const no = BG_NO; BGH.width = Math.round((W + 2 * BHM) * BHS); BGH.height = Math.round((H + 2 * BHM) * BHS); genBG(BG_SEED, BGH, BHS, BHM, BHM); BGH_NO = no; BGH_PEND = false; }, 40);
+  }
+  return false;
+}
+function genBG(seed, cvs, s, mx, my) {
+  if (!cvs) { BG_SEED = seed; BG_NO++; }
+  s = s || 2; const b = (cvs || BG).getContext('2d'); b.setTransform(s, 0, 0, s, (mx == null ? MX : mx) * s, (my == null ? MY : my) * s);
   const R = mulberry(seed || 20261126);
   b.fillStyle = '#2b2721'; b.fillRect(-MX, -MY, W + 2 * MX, H + 2 * MY);
   for (let i = 0; i < 150; i++) {
@@ -3584,10 +3611,10 @@ function drawHero() {
    le parapet avant et les feux animés restent dessinés à chaque image. */
 let BKC = null;
 function bunkerBody(lv) {
-  const key = lv + ':' + BX + ':' + BY + ':' + VK;
+  const S = VK0 * (VK > VK0 * 1.35 ? 1.8 : 1), key = lv + ':' + BX + ':' + BY + ':' + S;
   if (BKC && BKC.key === key) return BKC;
   const H2 = HERO_H[lv], f = 23, x = BX, y = BY, x0 = x - f, x1 = x + f, y0 = y - f, y1 = y + f;
-  const L = x - 34, R = x + 34, Tp = PY(y0, H2 + 30), B = PY(y1) + 8, S = VK;
+  const L = x - 34, R = x + 34, Tp = PY(y0, H2 + 30), B = PY(y1) + 8;
   const c = document.createElement('canvas'); c.width = Math.ceil((R - L) * S); c.height = Math.ceil((B - Tp) * S);
   const g = c.getContext('2d'); g.setTransform(S, 0, 0, S, -L * S, -Tp * S); g.lineCap = 'round';
   const R0 = mulberry(lv * 97 + 13);
@@ -3733,12 +3760,14 @@ const ZLOOK = {
   brute:   [{ top: '#3e4a5c', bot: '#3e4a5c', x: 'overalls' }, { top: null, bot: '#3a3226', x: '' }],
   boss:    [{ top: null, bot: null, x: '' }],
 };
-let ZSPR = new Map(), ZSPR_K = 0;
-function zSprite(type, v, face, fr) {
-  if (ZSPR_K !== VK) { ZSPR = new Map(); ZSPR_K = VK; }
-  const key = type + v + (face > 0 ? 'r' : 'l') + fr;
+let ZSPR = new Map(), ZSPR_K = 0, ZBUD = 0;
+const zLevel = () => VK > VK0 * 1.35 ? 1.8 : 1;
+function zSprite(type, v, face, fr, lvl) {
+  if (ZSPR_K !== VK0) { ZSPR = new Map(); ZSPR_K = VK0; }
+  const LV = lvl || zLevel(), key = type + v + (face > 0 ? 'r' : 'l') + fr + (LV > 1 ? 'h' : '');
   let s = ZSPR.get(key); if (s) return s;
-  const r = ZT[type].r, hw = r * 2.4 + 4, up = r * (type === 'boss' ? 3.9 : 3.5) + 4, dn = r * 0.5 + 3, S = VK;
+  if (LV > 1) { if (ZBUD <= 0) return zSprite(type, v, face, fr, 1); ZBUD--; }
+  const r = ZT[type].r, hw = r * 2.4 + 4, up = r * (type === 'boss' ? 3.9 : 3.5) + 4, dn = r * 0.5 + 3, S = VK0 * LV;
   const c = document.createElement('canvas'); c.width = Math.ceil(hw * 2 * S); c.height = Math.ceil((up + dn) * S);
   const g = c.getContext('2d'); g.setTransform(S, 0, 0, S, hw * S, up * S); g.lineCap = 'round'; g.lineJoin = 'round';
   const info = paintZombie(g, type, ZLOOK[type][v] || ZLOOK[type][0], face, fr / ZFR * Math.PI * 2, r);
@@ -3757,8 +3786,8 @@ function spriteOutline(c, d) {
 // préchauffage : quelques images peintes par trame, surtout pendant la construction, pour éviter les à-coups
 let ZWARM = null;
 function warmSprites(n) {
-  if (!ZWARM || ZWARM.k !== VK) { ZWARM = { k: VK, list: [] }; for (const t in ZLOOK) ZLOOK[t].forEach((_, v) => { for (const f of [1, -1]) for (let fr = 0; fr < ZFR; fr++) ZWARM.list.push([t, v, f, fr]); }); }
-  while (n-- > 0 && ZWARM.list.length) { const [t, v, f, fr] = ZWARM.list.pop(); zSprite(t, v, f, fr); }
+  if (!ZWARM || ZWARM.k !== VK0) { ZWARM = { k: VK0, list: [] }; for (const t in ZLOOK) ZLOOK[t].forEach((_, v) => { for (const f of [1, -1]) for (let fr = 0; fr < ZFR; fr++) ZWARM.list.push([t, v, f, fr]); }); }
+  while (n-- > 0 && ZWARM.list.length) { const [t, v, f, fr] = ZWARM.list.pop(); zSprite(t, v, f, fr, 1); }
 }
 
 function paintZombie(g, type, L, face, ph, r) {
@@ -4037,7 +4066,7 @@ function drawLights() {
 /* ---------- Image complète ---------- */
 function draw() {
   const { sc, dpr } = VIEW;
-  VK = sc * dpr;
+  VK = sc * dpr; VK0 = VIEW0.sc * dpr; ZBUD = 6;
   warmSprites(G.mode === 'wave' ? 1 : 8);
   OX = VIEW.bx * dpr + (G.shake > 0 ? (rand() - 0.5) * G.shake * VK : 0); OY = VIEW.by * dpr + (G.shake > 0 ? (rand() - 0.5) * G.shake * VK : 0);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -4046,7 +4075,11 @@ function draw() {
 
   // 1. Sol
   groundT();
-  ctx.drawImage(BG, -MX, -MY, W + 2 * MX, H + 2 * MY);
+  // en zoom : sol en haute définition ; le sol de base n'est dessiné que si la vue dépasse la zone fine
+  const hi = VK > VK0 * 1.35 && hiBG(), cwv = cv.width / dpr, chv = cv.height / dpr;
+  const vx0 = -VIEW.bx / VIEW.sc, vx1 = (cwv - VIEW.bx) / VIEW.sc, vy0 = (-VIEW.by / VIEW.sc - TOP) / K, vy1 = ((chv - VIEW.by) / VIEW.sc - TOP) / K;
+  if (!hi || vx0 < -BHM || vx1 > W + BHM || vy0 < -BHM || vy1 > H + BHM) ctx.drawImage(BG, -MX, -MY, W + 2 * MX, H + 2 * MY);
+  if (hi) ctx.drawImage(BGH, -BHM, -BHM, W + 2 * BHM, H + 2 * BHM);
   ctx.drawImage(DEC, 0, 0, W, H);
   PATHS.forEach(p => {
     if (p.opens <= next) return;
@@ -4218,11 +4251,48 @@ function frame(now) {
 /* =========================================================
    EVENEMENTS
    ========================================================= */
+function setZoom(z, px, py) {
+  // px, py : point de l'écran (relatif au canevas) qui doit rester sous le doigt
+  const r0 = VIEW0, sc0 = r0.sc, old = VIEW, nz = clamp(z, 1, ZMAX);
+  const wx = (px - old.bx) / old.sc, wy = (py - old.by) / old.sc, sc1 = sc0 * nz;
+  const cx = r0.bx + W * sc0 / 2, cy = r0.by + SH * sc0 / 2;
+  ZOOM.z = nz; ZOOM.fx = (cx - (px - wx * sc1)) / sc1; ZOOM.fy = (cy - (py - wy * sc1)) / sc1;
+  fit();
+}
+function panBy(dx, dy) { if (ZOOM.z <= 1) return; ZOOM.fx -= dx / VIEW.sc; ZOOM.fy -= dy / VIEW.sc; fit(); }
+const PTRS = new Map(); let GEST = null;
+const cvPos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 cv.addEventListener('pointerdown', e => {
-  const r = cv.getBoundingClientRect();
-  const sx = (e.clientX - r.left - VIEW.bx) / VIEW.sc, sy = (e.clientY - r.top - VIEW.by) / VIEW.sc;
-  onTap(sx, (sy - TOP) / K, sx, sy);
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  const [x, y] = cvPos(e); PTRS.set(e.pointerId, [x, y]);
+  if (PTRS.size === 1) GEST = { mode: 'tap', x0: x, y0: y, lx: x, ly: y, t0: performance.now() };
+  else if (PTRS.size === 2) { const [a, b] = [...PTRS.values()]; GEST = { mode: 'pinch', d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z0: ZOOM.z, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; }
 });
+cv.addEventListener('pointermove', e => {
+  if (!PTRS.has(e.pointerId) || !GEST) return;
+  const [x, y] = cvPos(e); PTRS.set(e.pointerId, [x, y]);
+  if (GEST.mode === 'tap' && Math.hypot(x - GEST.x0, y - GEST.y0) > 9) GEST.mode = ZOOM.z > 1.001 ? 'pan' : 'none';
+  if (GEST.mode === 'pan') { panBy(x - GEST.lx, y - GEST.ly); }
+  else if (GEST.mode === 'pinch' && PTRS.size >= 2) {
+    const [a, b] = [...PTRS.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    panBy(mx - GEST.mx, my - GEST.my); setZoom(GEST.z0 * d / GEST.d0, mx, my); GEST.mx = mx; GEST.my = my;
+  }
+  GEST.lx = x; GEST.ly = y;
+});
+const ptrEnd = e => {
+  if (!PTRS.has(e.pointerId)) return;
+  PTRS.delete(e.pointerId);
+  if (GEST && GEST.mode === 'tap' && e.type === 'pointerup' && PTRS.size === 0 && performance.now() - GEST.t0 < 900) {
+    const sx = (GEST.x0 - VIEW.bx) / VIEW.sc, sy = (GEST.y0 - VIEW.by) / VIEW.sc;
+    onTap(sx, (sy - TOP) / K, sx, sy);
+  }
+  if (GEST && GEST.mode === 'pinch') { GEST.mode = 'none'; if (ZOOM.z < 1.06) { ZOOM.z = 1; fit(); } }
+  if (PTRS.size === 0) GEST = null;
+};
+cv.addEventListener('pointerup', ptrEnd); cv.addEventListener('pointercancel', ptrEnd);
+cv.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = cvPos(e); setZoom(ZOOM.z * (e.deltaY < 0 ? 1.15 : 0.87), x, y); if (ZOOM.z < 1.06) { ZOOM.z = 1; fit(); } }, { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+$('zoomReset').addEventListener('click', () => { ZOOM.z = 1; fit(); });
 panel.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); });
 $('weaponBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('placeBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
@@ -4275,7 +4345,7 @@ requestAnimationFrame(frame);
 
 // Accès pour les tests automatisés
 window.__DB = {
-  get G() { return G; }, view: () => VIEW, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, missionWon, setRules, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
+  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, missionWon, setRules, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
 };
 })();
 </script>

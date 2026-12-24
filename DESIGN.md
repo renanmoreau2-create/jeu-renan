@@ -1,4 +1,4 @@
-# DERNIER BASTION — document de conception (V2.9)
+# DERNIER BASTION — document de conception (V3.0)
 
 Tower defense post-apocalyptique. Un homme seul tient un bastion central contre des hordes de zombies qui arrivent par plusieurs chemins. Toute la progression passe par **un arbre d'évolution unique** : armes de l'homme, tours, pièges et bunker.
 
@@ -75,6 +75,44 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Fin de partie** : entre les vagues 30 et 70 selon le profil et la composition des hordes, avec une médiane d'environ 50.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
+
+## 2 vicies. Changement V3.0 : bastion, pièges et zoom (jeu 2D)
+
+**Demande de Renan** : « tu peux encore améliorer la version 2D ». J'ai retenu la qualité visuelle, dans la suite des deux passes précédentes, et ajouté le zoom proposé à la fin de la V2.9.
+
+**Diagnostic** (captures zoomées de ce que les V2.8 et V2.9 n'avaient pas touché) :
+- le bastion au stade 2 ressemblait à une boîte en carton quadrillée, au stade 3 à un bloc gris ;
+- le fossé était un rectangle noir, la mine un disque vert, les barbelés des cercles plats.
+
+**Bastion** : le corps est peint une fois par stade, puis réutilisé (l'homme, les modules, le parapet avant et l'antenne restent animés).
+- **Stade 2, fortin** : rangs de sacs de sable décalés et ombrés, plancher en bois, parapet de sacs, porte, meurtrières.
+- **Stade 3, casemate** : béton coffré (joints, trous de banches), coulures de rouille, angles éclatés avec fers apparents, porte blindée, sacs au pied, trappe et ventilation sur le toit.
+- **Stade 4, forteresse** : étages marqués, fenêtres éclairées, sombres ou barricadées, porte blindée à bande de danger, créneaux, projecteur, antenne à feu rouge clignotant.
+
+**Pièges** :
+- **Barbelés** : rouleaux de concertina ombrés, avec barbes, tendus entre deux chevaux de frise.
+- **Mine** : à moitié enterrée dans une butte de terre, corps strié, antennes, voyant rouge quand elle est prête.
+- **Fossé** : terre rejetée sur les bords, paroi du fond, fond boueux ; pieux taillés au niveau 2, nappe de flammes au niveau 3.
+- **Lampadaires** : socle, bras courbé, tête et verre éclairé, fil qui pend quand la lampe est cassée.
+
+**Zoom** :
+- **Gestes** : pincer à deux doigts (jusqu'à 2,5 fois) ; glisser à un doigt pour se déplacer quand on est zoomé. La molette marche aussi sur ordinateur.
+- **Vue entière** : un bouton sous la rose des vents ramène à la carte complète. Il n'apparaît qu'en zoom.
+- **Bords** : la carte couvre toujours l'écran, on ne peut pas sortir de la zone de jeu.
+- **Appui** : il est pris quand on relève le doigt sans l'avoir déplacé. Un glisser ne pose donc rien par erreur, et l'appui tombe juste à tous les niveaux de zoom.
+- **Interface** : les pouvoirs et la rose des vents restent fixes. Le menu d'emplacement et les compteurs des routes suivent la carte.
+- **Finesse** : au-delà de 1,35 fois, les personnages et le bastion sont repeints 1,8 fois plus fins (au plus 6 images par trame, sans à-coup). Le sol est regénéré en haute définition une fois le geste fini : même tirage, donc le même décor, sur la zone de jeu et 60 unités de marge (environ 11 Mo).
+- Le zoom revient à la vue entière quand on change de carte.
+
+**Vérifications** :
+- **Tactile réel** (événements tactiles du navigateur) : le pincer zoome puis dézoome, le glisser déplace sans ouvrir de menu, l'appui sur un emplacement ouvre le bon menu une fois zoomé.
+- **Souris** : la molette garde la case visée sous le pointeur.
+- **Régression** : les tests t29 à t31 passent et les trois cartes s'affichent sans erreur.
+- **Coût** : du même ordre zoomé que non zoomé. Pendant un déplacement, le masque de nuit est recalculé à chaque image (quelques millisecondes).
+
+**Limites** :
+- Les taches de sang et les corps restent à leur finesse d'origine : un peu flous en zoom maximal.
+- Le rendu n'a pas été vu sur le téléphone de Renan.
 
 ## 2 undevicies. Changement V2.9 : personnages et effets (jeu 2D)
 
