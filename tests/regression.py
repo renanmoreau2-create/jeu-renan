@@ -394,6 +394,21 @@ async def t_decors():
             for m in ['pluie', 'orage', 'brume', 'lune', 'gel']: await J(page, "([k, m]) => { const D = __DB; D.newGame(null, 'normal'); D.habiller(k); D.G.nplan[1] = { meteo: m }; D.G.next = D.buildWave(1); D.startWave(); for (let i = 0; i < 200; i++) D.update(1 / 60); D.draw(); }", [k, m])
         await sans_erreur(err, 'decors')
 
+async def t_pieges():
+    """Pièges V5.3 : trois niveaux et deux sens de route distincts, cratère après l'explosion, fossé profond à l'image seulement, couronne, icônes par niveau."""
+    async with page_jeu() as (page, err):
+        r = await J(page, r"""() => { const D = __DB; D.META.guide = 1; D.newGame(null, 'normal'); D.draw();
+            const px = c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data, ecart = (a, b) => { const p = px(a), q = px(b); let n = 0; for (let i = 3; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) > 40 || Math.abs(p[i - 1] - q[i - 1]) + Math.abs(p[i - 2] - q[i - 2]) + Math.abs(p[i - 3] - q[i - 3]) > 90) n++; return n / (p.length / 4); }, plein = c => { const p = px(c); let n = 0; for (let i = 3; i < p.length; i += 4) if (p[i] > 100) n++; return n / (p.length / 4); };
+            const o = { niv: 1, sens: 1, plein: 1, ico: 0 };
+            for (const t of ['wire', 'mine', 'ditch']) { const P = {}; for (const e of ['v', 'h']) for (const l of [0, 1, 2]) P[e + l] = D.fabPoste(t, l, e, 2); for (const e of ['v', 'h']) for (const l of [0, 1]) o.niv = Math.min(o.niv, Math.max(ecart(P[e + l].a, P[e + (l + 1)].a), ecart(P[e + l].b, P[e + (l + 1)].b))); if (t !== 'mine') o.sens = Math.min(o.sens, Math.max(ecart(P.v1.a, P.h1.a), ecart(P.v1.b, P.h1.b))); for (const k in P) o.plein = Math.min(o.plein, plein(P[k].a) + plein(P[k].b)); o.ico = Math.max(o.ico, new Set([0, 1, 2].map(l => D.icon(t + ':' + l))).size); }
+            const C = [1, 2, 3].map(l => D.couronne(l)).map(c => ecart(c.F[0], c.F[1])); o.trou = ecart(D.fabPoste('mine', 0, 'trou', 2).a, D.fabPoste('mine', 0, 'h', 2).a); o.cour = Math.min(...C); return o; }""")
+        ok(r['niv'] > 0.01 and r['sens'] > 0.05 and r['plein'] > 0.05, f"trois niveaux et deux sens distincts {[round(r[k], 3) for k in ('niv', 'sens', 'plein')]}"); ok(r['trou'] > 0.05 and r['cour'] > 0.02, 'cratère après explosion, couronne en deux parties'); ok(r['ico'] == 3, 'une image par niveau dans les menus')
+        r = await J(page, r"""() => { const D = __DB, G = D.G; const s = D.TRAP_SLOTS[0]; D.addDef('ditch', s[0], s[1], 0); const f = G.defs[0]; D.draw(); D.spawnZombie('walker', 0); const z = G.zombies[0]; z.x = f.x; z.y = f.y; const a = D.auFond(z), av = [z.x, z.y]; D.draw(); const ap = [z.x, z.y]; z.x = f.x + 40; const b = D.auFond(z); z.x = f.x; z.r = 20; const g = D.auFond(z); return [a && a.p, b, g && g.p, av.join() === ap.join()]; }""")
+        ok(r[0] > 6 and r[1] is None and r[2] < r[0] and r[3], f"le zombie s'enfonce dans le fossé, à l'image seulement {r}")
+        for st in ['realiste', 'encre', 'thermique']:
+            await J(page, r"""st => { const D = __DB; D.newGame(null, 'normal'); if (D.SET.style !== st) D.choisirStyle(st); const G = D.G; D.TRAP_SLOTS.forEach(([c, r], i) => D.addDef(['wire', 'mine', 'ditch'][i % 3], c, r, i % 3 === 0 ? 2 : i % 3)); G.bunkerLv = 3; G.mods.wire = 3; G.mods.claymore = 1; G.wave = 4; G.next = D.buildWave(5); D.startWave(); for (let i = 0; i < 1500; i++) { D.update(1 / 60); if (i % 25 === 0) D.draw(); } }""", st)
+        await J(page, "() => __DB.choisirStyle('realiste')"); await sans_erreur(err, 'pieges')
+
 async def t_sable():
     """Bac à sable : lancé et réglé au doigt, sans aucun effet sur la progression, reprise après une défaite, sauvegarde à part."""
     async with page_jeu(tactile=True) as (page, err):

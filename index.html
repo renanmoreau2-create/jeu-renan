@@ -4076,7 +4076,7 @@ const ICON_DRAW = {
 function icon(id) {
   if (ICONS[id]) return ICONS[id];
   const [b, l] = id.split(':');
-  if ((ARMES[b] && WBY[b]) || (DEF[b] && DEF[b].place === 'side')) { const S = 168, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); g.lineJoin = 'round'; if (WBY[b]) icoArme(g, b, S, S); else icoTour(g, b, +l || 0, S); return ICONS[id] = c.toDataURL(); }
+  if ((ARMES[b] && WBY[b]) || DEF[b]) { const S = 168, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); g.lineJoin = 'round'; if (WBY[b]) icoArme(g, b, S, S); else if (DEF[b].place === 'path') icoPiege(g, b, +l || 0, S); else icoTour(g, b, +l || 0, S); return ICONS[id] = c.toDataURL(); }
   const c = document.createElement('canvas'); c.width = c.height = 96;
   const g = c.getContext('2d'); g.lineJoin = 'round'; g.lineCap = 'round';
   const f = ICON_DRAW[id]; if (f) f(g);
@@ -4097,7 +4097,7 @@ const GUX = 104, GUY = 112, GM = 80;
 const GLABEL = { superTir: 'Super tir', arty: 'Frappe d\'artillerie', repair: 'Réparation d\'urgence', mgnest: 'Nid de mitrailleuse', muret: 'Double muret', mWire: 'Couronne de barbelés', mClay: 'Claymore', mMg: 'Mitrailleuse 12,7', mFlame: 'Lance-flammes fixe', mRock: 'Roquettes auto', blinde: 'Bastion blindé', m2flame: 'Lance-flammes M2', flamer: 'Tour lance-flammes', hesco: 'Bastion HESCO', casemate: 'Casemate béton' };
 const GMIN_X = Math.min(...Object.values(GPOS).map(p => p[0])), GMIN_Y = Math.min(...Object.values(GPOS).map(p => p[1]));
 const gpx = id => [(GPOS[id][0] - GMIN_X) * GUX + GM, (GPOS[id][1] - GMIN_Y) * GUY + GM];
-const ICON_OF = n => n.kind === 'tech' ? n.ref + (DEF[n.ref] && DEF[n.ref].place === 'side' ? ':' + n.lv : '') : n.id;
+const ICON_OF = n => n.kind === 'tech' ? n.ref + (DEF[n.ref] ? ':' + n.lv : '') : n.id;
 // arme de profil, pour le bouton de l'homme et la liste des armes
 const ICOL = {}, iconL = id => { if (ICOL[id]) return ICOL[id]; const c = document.createElement('canvas'); c.width = 174; c.height = 84; const g = c.getContext('2d'); g.lineJoin = 'round'; icoArme(g, id, 174, 84); return ICOL[id] = c.toDataURL(); };
 const nodeVisible = n => !hiddenNode(n) && (n.id === ROOT || (rootOwned() && owned(NODE[n.parent])));
@@ -4591,70 +4591,6 @@ function flammes(x, y, h0, d) {
   for (let k = 0; k < 4; k++) { const p = (t * 0.6 + k * 0.25 + d.s) % 1; ctx.globalAlpha = 1 - p; ctx.fillRect(x + Math.sin(t * 2 + k * 3) * 3 * (0.5 + p), PY(y, h0 + 3 + p * 26), 1, 1); }
   ctx.globalAlpha = 1;
 }
-/* ---------- Pièges (au sol) ---------- */
-function drawTrap(d) {
-  const x = d.x, y = d.y, lv = d.lv;
-  if (d.type === 'wire') {
-    // chevaux de frise en bois aux deux bouts, rouleaux de concertina avec barbes
-    [-1, 1].forEach(sd => {
-      const px = x + sd * 16.5;
-      ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2.4; seg(px - 2 + 1.2, y - 13 + 1.5, px + 3 + 1.2, y + 13 + 1.5);
-      ctx.strokeStyle = '#3b2c1e'; ctx.lineWidth = 2.2; seg(px - 2.5, y - 13, px + 2.5, y + 13); seg(px + 2.5, y - 13, px - 2.5, y + 13);
-      ctx.strokeStyle = '#6a5038'; ctx.lineWidth = 0.7; seg(px - 2.8, y - 12.5, px + 2, y + 12.5);
-    });
-    const rows = lv + 2, R = 4.3;
-    for (let j = 0; j < rows; j++) {
-      const yy = y - 11 + j * (22 / (rows - 1));
-      ctx.strokeStyle = 'rgba(0,0,0,0.38)'; ctx.lineWidth = 1.3; ctx.beginPath();
-      for (let i = 0; i < 6; i++) { const cx = x - 15 + i * 6 + 1.2; ctx.moveTo(cx + R, yy + 1.8); ctx.ellipse(cx, yy + 1.8, R, R * 1.05, 0, 0, Math.PI * 2); } ctx.stroke();
-      ctx.strokeStyle = lv === 2 ? '#8c9296' : '#767c80'; ctx.lineWidth = 0.9; ctx.beginPath();
-      for (let i = 0; i < 6; i++) { const cx = x - 15 + i * 6; ctx.moveTo(cx + R, yy); ctx.ellipse(cx, yy, R, R * 1.05, 0, 0, Math.PI * 2); } ctx.stroke();
-      ctx.strokeStyle = lv === 2 ? '#e2e6e8' : '#c2c8cb'; ctx.lineWidth = 0.7; ctx.beginPath();
-      for (let i = 0; i < 6; i++) { const cx = x - 15 + i * 6; ctx.moveTo(cx + R * Math.cos(3.6), yy + R * 1.05 * Math.sin(3.6)); ctx.ellipse(cx, yy, R, R * 1.05, 0, 3.6, 5.4); } ctx.stroke();
-      ctx.strokeStyle = '#a8aeb2'; ctx.lineWidth = 0.6; ctx.beginPath();
-      for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) { const a = k * 1.57 + i, cx = x - 15 + i * 6 + Math.cos(a) * R, cy = yy + Math.sin(a) * R * 1.05; ctx.moveTo(cx - 0.9, cy - 0.9); ctx.lineTo(cx + 0.9, cy + 0.9); } ctx.stroke();
-    }
-  } else if (d.type === 'mine') {
-    const ready = d.cd <= 0, rr = 5 + lv * 1.6;
-    // butte de terre remuée, cailloux
-    ctx.fillStyle = '#3c3226'; ctx.beginPath(); ctx.ellipse(x + 0.5, y + 0.8, rr + 4.5, rr + 3.6, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#54463a'; ctx.beginPath(); ctx.ellipse(x - 0.6, y - 0.6, rr + 3.4, rr + 2.6, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#6a5a48'; [[-1, -0.7], [0.8, -0.9], [-0.9, 0.6], [1, 0.5]].forEach(([a, b]) => ctx.fillRect(x + a * (rr + 2.5) - 0.8, y + b * (rr + 2) - 0.6, 1.6, 1.2));
-    // corps métallique strié, plateau de pression, trois antennes
-    const gr = ctx.createRadialGradient(x - rr * 0.35, y - rr * 0.35, 0, x, y, rr);
-    gr.addColorStop(0, ready ? (lv === 2 ? '#6e7f4a' : '#5f6d40') : '#4a4d46'); gr.addColorStop(1, ready ? '#2e3620' : '#25271f');
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#1a1e14'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.strokeStyle = 'rgba(20,24,14,0.6)'; ctx.lineWidth = 0.5; ctx.beginPath(); for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; ctx.moveTo(x + Math.cos(a) * rr * 0.72, y + Math.sin(a) * rr * 0.72); ctx.lineTo(x + Math.cos(a) * rr * 0.95, y + Math.sin(a) * rr * 0.95); } ctx.stroke();
-    ctx.fillStyle = ready ? '#3a4428' : '#2e302a'; ctx.beginPath(); ctx.arc(x, y, rr * 0.48, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#8a8e84'; ctx.lineWidth = 0.6; ctx.beginPath(); for (let k = 0; k < 3; k++) { const a = k * 2.09 + 0.5; ctx.moveTo(x + Math.cos(a) * 1.2, y + Math.sin(a) * 1.2); ctx.lineTo(x + Math.cos(a) * rr * 0.42, y + Math.sin(a) * rr * 0.42); } ctx.stroke();
-    if (ready) { ctx.fillStyle = 'rgba(255,60,40,0.35)'; ctx.beginPath(); ctx.arc(x, y, 3.4, 0, Math.PI * 2); ctx.fill(); }
-    ctx.fillStyle = ready ? '#ff4a32' : '#555'; ctx.beginPath(); ctx.arc(x, y, 1.6, 0, Math.PI * 2); ctx.fill();
-  } else if (d.type === 'ditch') {
-    // terre rejetée sur les bords, paroi du fond visible, fond boueux
-    ctx.fillStyle = '#4a3c2c'; for (let k = 0; k < 7; k++) { ctx.beginPath(); ctx.ellipse(x - 16 + k * 5.4, y - 15, 4.2, 2.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(x - 16 + k * 5.4, y + 15, 4.2, 2.4, 0, 0, Math.PI * 2); ctx.fill(); }
-    ctx.fillStyle = '#5e4c38'; for (let k = 0; k < 7; k++) { ctx.beginPath(); ctx.ellipse(x - 16.6 + k * 5.4, y - 15.8, 2.6, 1.4, 0, 0, Math.PI * 2); ctx.fill(); }
-    const gr = ctx.createLinearGradient(0, y - 13, 0, y + 13); gr.addColorStop(0, teinter('#3a2e21')); gr.addColorStop(0.3, teinter('#241c14')); gr.addColorStop(1, teinter('#0d0b08'));
-    ctx.fillStyle = gr; ctx.fillRect(x - 18, y - 13, 36, 26);
-    ctx.strokeStyle = 'rgba(90,72,50,0.45)'; ctx.lineWidth = 0.6; for (let k = 0; k < 3; k++) seg(x - 18, y - 11 + k * 2.4, x + 18, y - 11.5 + k * 2.4);
-    ctx.fillStyle = 'rgba(40,46,56,0.55)'; ctx.beginPath(); ctx.ellipse(x + 4, y + 7, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(x - 18, y + 11, 36, 2);
-    if (lv >= 1) {
-      // pieux taillés en pointe
-      for (let i = 0; i < 7; i++) {
-        const xx = x - 15 + i * 5, lean = i % 2 ? 2.4 : 1.6;
-        ctx.strokeStyle = '#5a4128'; ctx.lineWidth = 1.7; seg(xx, y + 10, xx + lean, y - 2);
-        ctx.strokeStyle = '#c8b08a'; ctx.lineWidth = 1.1; seg(xx + lean * 0.85, y, xx + lean, y - 3);
-      }
-    }
-    if (lv === 2) {
-      // nappe de feu au fond : lueur au sol (les flammes debout sont dessinées avec les objets)
-      const t = performance.now() / 1000, g2 = ctx.createRadialGradient(x, y + 2, 2, x, y + 2, 20);
-      g2.addColorStop(0, `rgba(255,150,50,${0.45 + 0.1 * Math.sin(t * 9)})`); g2.addColorStop(1, 'rgba(255,90,20,0)');
-      ctx.fillStyle = g2; ctx.fillRect(x - 18, y - 13, 36, 26);
-    }
-  }
-}
 // flammes debout d'un fossé en feu
 // sol en feu : flammes basses, naissance et extinction en fondu
 function drawFeu(f, i) {
@@ -4667,19 +4603,6 @@ function drawFeu(f, i) {
   }
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
-function drawDitchFire(d) {
-  const t = performance.now() / 1000, x = d.x, y = d.y;
-  ctx.globalCompositeOperation = 'lighter';
-  const fy = PY(y + 2);
-  ctx.globalAlpha = 0.8; ctx.drawImage(puff('#ff5a18'), x - 22, fy - 9, 44, 14);
-  for (let i = 0; i < 9; i++) {
-    const fx = x - 15 + i * 3.75, ph = t * (6 + i * 1.1) + i * 2.3, hh = 12 + 5 * Math.sin(ph) + (i % 3) * 2.5;
-    ctx.globalAlpha = 0.75; ctx.drawImage(puff('#ff7a22'), fx - 5, fy - hh - 1, 10, hh + 5);
-    ctx.globalAlpha = 0.6; ctx.drawImage(puff('#ffd060'), fx - 2.6, fy - hh * 0.65, 5.2, hh * 0.7);
-  }
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-}
-
 /* =========================================================
    TOURS, SERVANTS ET ARMES (V5.2)
    Trois couches : le poste (fortification peinte une fois par niveau et par voie, puis gardée en image), le servant
@@ -4958,8 +4881,8 @@ function poste(type, lv, spec, nz) {
 }
 function fabPoste(type, lv, spec, S) {
   const up = PETIT[type], w = Math.ceil(PLR * 2 * S), h = Math.ceil((up + PBAS) * S), sp = spec && SPEC[type] ? SPEC[type].v[spec].c : null, C = [document.createElement('canvas'), document.createElement('canvas')]; C[0].width = w; C[1].width = w * 2; C[0].height = C[1].height = h;
-  [0, 1, 2].forEach(k => { const g = C[k ? 1 : 0].getContext('2d'); g.save(); g.beginPath(); g.rect(k === 2 ? w : 0, 0, w, h); g.clip(); g.setTransform(S, 0, 0, S, (k === 2 ? w : 0) + PLR * S, (up - TOP) * S); g.lineCap = 'round'; g.lineJoin = 'round'; POSTES[type](g, mulberry(type.length * 131 + lv * 17 + 5), lv, sp, k); g.restore(); });
-  traiter(C[0], true, true); traiter(C[1], true, true); spriteOutline(C[1], Math.max(1, S * 0.42)); return { a: C[0], b: C[1], w, h, up };
+  [0, 1, 2].forEach(k => { const g = C[k ? 1 : 0].getContext('2d'); g.save(); g.beginPath(); g.rect(k === 2 ? w : 0, 0, w, h); g.clip(); g.setTransform(S, 0, 0, S, (k === 2 ? w : 0) + PLR * S, (up - TOP) * S); g.lineCap = 'round'; g.lineJoin = 'round'; POSTES[type](g, mulberry(type.length * 131 + lv * 17 + 5), lv, sp, k, spec); g.restore(); });
+  traiter(C[0], true, true); traiter(C[1], true, true); if (type !== 'wire') spriteOutline(C[1], Math.max(1, S * 0.42)); return { a: C[0], b: C[1], w, h, up };
 }
 const poser = (s, k, x, y) => CT.drawImage(k ? s.b : s.a, k === 2 ? s.w : 0, 0, s.w, s.h, x - PLR, PY(y) - s.up, PLR * 2, s.up + PBAS);
 // sacs isolés des parapets : six modèles gardés en image
@@ -5305,6 +5228,106 @@ function drawGate(g) {
 }
 
 /* =========================================================
+   PIÈGES (V5.3) : trois couches comme les tours. Sol, puis ce que la horde enjambe, puis ce qui lui cache les jambes.
+   e : sens du barrage ('h' : la route est verticale, 'v' : elle est horizontale), ou 'trou' pour une mine qui vient de sauter.
+   ========================================================= */
+// une spire de fil : boucle penchée, barbes ou lames
+function spire(g, R, x, y, rx, ry, lv, a) {
+  const L = [['rgba(12,13,14,0.75)', lv > 1 ? 1.5 : 1.25, 0.5], [lv > 1 ? '#7f888e' : '#7c7466', lv > 1 ? 1 : 0.8, 0], [lv > 1 ? '#eef3f5' : '#c9bea6', lv > 1 ? 0.42 : 0.3, -0.22]]; L.forEach(([c, w, d]) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(x + d * 0.3, y + d, rx, ry, a || 0, 0, 7); g.stroke(); });
+  const n = lv > 1 ? 4 : 5; for (let k = 0; k < n; k++) { const q = (k + R() * 0.5) / n * 6.28, px = x + Math.cos(q) * rx, py = y + Math.sin(q) * ry, b = q + 0.8; g.lineCap = 'butt'; if (lv > 1) { trait(g, px - Math.cos(b) * 1.3, py - Math.sin(b) * 1.3, px + Math.cos(b) * 1.3, py + Math.sin(b) * 1.3, '#23262a', 1.1); trait(g, px - Math.cos(b) * 1.1, py - Math.sin(b) * 1.1, px + Math.cos(b) * 1.1, py + Math.sin(b) * 1.1, '#f2f6f8', 0.6); } else { trait(g, px - 0.8, py - 0.8, px + 0.8, py + 0.8, '#b3a88f', 0.38); trait(g, px + 0.8, py - 0.8, px - 0.8, py + 0.8, '#b3a88f', 0.38); } g.lineCap = 'round'; }
+}
+// rouleau de barbelé : de (x0, y0) à (x1, y1), posé à la hauteur h
+function rouleau(g, R, x0, y0, x1, y1, h, r, lv) { const l = Math.hypot(x1 - x0, y1 - y0), n = Math.round(l / (lv > 1 ? 3.1 : 2.9)), hz = Math.abs(x1 - x0) > Math.abs(y1 - y0), I = []; for (let i = 0; i <= n; i++) I.push(i / n); if (y1 < y0) I.reverse(); I.forEach(q => { const x = lerp(x0, x1, q) + (R() - 0.5) * 0.7, y = lerp(y0, y1, q), k = 0.92 + R() * 0.16; spire(g, R, x, PY(y, h + r) + (R() - 0.5) * 0.5, (hz ? r * 0.72 : r * 1.04) * k, r * k, lv, hz ? 0.16 : 0); }); }
+const piquet = (g, x, y, h) => { disque(g, x + 0.8, PY(y) + 0.4, 2, 1, 'rgba(0,0,0,0.4)'); poutre(g, x, PY(y), x, PY(y, h), 1.3, '#6b5a48'); g.fillStyle = '#c9c2b0'; g.fillRect(x - 0.7, PY(y, h), 1.4, 1.1); };
+const herisson = (g, x, y, k) => { disque(g, x + 1, PY(y) + 0.6, 7 * k, 3 * k, 'rgba(0,0,0,0.45)'); [[-6, 0, 5.4, 12], [6, 0, -5, 11.4], [-1, 3, 1.6, 13]].forEach(([a, b, c, h]) => { poutre(g, x + a * k, PY(y + b * k), x + c * k, PY(y - b * k * 0.5, h * k), 2 * k, '#77502f'); poutre(g, x + a * k, PY(y + b * k), x + c * k, PY(y - b * k * 0.5, h * k), 0.9 * k, '#8d6038'); }); disque(g, x, PY(y, 5.6 * k), 1.6 * k, 1.4 * k, '#4a3222'); };
+POSTES.wire = (g, R, lv, c, k, e) => {
+  const v = e === 'v', W = 17, seg = (o, h, r) => v ? [o, -W + 1, o, W - 1, h, r] : [-W, o, W, o, h, r], S = lv === 0 ? [[-6.4, 0, 4.2], [6.4, 0, 4.2]] : lv === 1 ? [[-7.4, 0, 4.4], [6.8, 0, 4.4], [-0.4, 5.6, 4.2]] : [[-10, 0, 4.3], [0, 0, 4.3], [10, 0, 4.3], [-5, 5.8, 4.2], [5, 5.8, 4.2]];
+  if (k === 0) { g.fillStyle = 'rgba(10,10,12,0.3)'; S.filter(s => !s[1]).forEach(([o]) => { g.beginPath(); if (v) g.ellipse(o + 1, PY(0) + 1, 5, W * K, 0, 0, 7); else g.ellipse(1, PY(o) + 1.4, W + 1, 3.6, 0, 0, 7); g.fill(); }); if (lv) for (let i = 0; i < 7; i++) { g.fillStyle = `rgba(86,18,14,${0.2 + R() * 0.3})`; g.beginPath(); g.ellipse((R() - 0.5) * 30, PY((R() - 0.5) * 26), 1.4 + R() * 3, 0.8 + R() * 1.4, 0, 0, 7); g.fill(); } return; }
+  const devant = ([o, h]) => v ? false : o + (h ? 1 : 0) > 2;
+  if (k === 1) { if (lv > 1) { if (v) { herisson(g, -11, -15, 0.8); herisson(g, 11, -15, 0.8); } else herisson(g, -16, -9, 0.8); } if (lv) (v ? [[-12, -17], [12, -17]] : [[-17.6, -8], [17.6, -8]]).forEach(([x, y]) => piquet(g, x, y, 14)); S.filter(s => !devant(s)).forEach(([o, h, r]) => rouleau(g, R, ...seg(o, h, r), lv)); if (lv && !v) [5, 10].forEach(h => { trait(g, -17.6, PY(-8, h), 17.6, PY(-8, h - 0.6), '#1c1e20', 0.8); trait(g, -17.6, PY(-8, h), 17.6, PY(-8, h - 0.6), '#a79d88', 0.38); }); }
+  if (k === 2) { S.filter(devant).forEach(([o, h, r]) => rouleau(g, R, ...seg(o, h, r), lv)); if (lv) (v ? [[-12, 16.6], [12, 16.6]] : [[-17.6, 11], [17.6, 11]]).forEach(([x, y]) => piquet(g, x, y, 12)); if (lv > 1) herisson(g, v ? 13 : 16, 15, 0.86); else if (!lv) { herisson(g, v ? -13 : -17, 15, 0.6); } const lx = v ? 2 : 6, ly = v ? 10 : 7; g.fillStyle = ['#6b4a3a', '#7c3a30', '#4a5a6a'][lv]; chemin(g, [[lx - 1.4, PY(ly, 9)], [lx + 1.6, PY(ly, 8.4)], [lx + 1.8, PY(ly, 4.6)], [lx + 0.6, PY(ly, 5.4)], [lx - 0.6, PY(ly, 3)], [lx - 1.6, PY(ly, 5)]]); g.fill(); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(lx - 1.2, PY(ly, 7), 2.8, 0.6); }
+};
+// mines : un petit champ, enterré à moitié
+const CHAMP = [[[-10.5, -7.6], [9.4, -9], [0.4, 0.6], [-9, 8.4], [11, 7.4]], [[-10.5, -8], [10, -8.6], [0, 0], [-10, 8.6], [10.6, 8]], [[-9, -7], [9.6, -6.4], [-8.6, 7.6], [9.8, 7.8]]];
+function minou(g, R, x, y, lv) {
+  const r = [2.7, 2.5, 4.4][lv], Y = PY(y); for (let i = 0; i < 16; i++) { const a = R() * 6.28, q = r * (1.15 + R() * 0.7); disque(g, x + Math.cos(a) * q, Y + Math.sin(a) * q * 0.66 + 0.3, 0.7 + R() * 1.1, 0.5 + R() * 0.6, ['#4a3b2a', '#6a5640', '#7d6950', '#33281b'][Math.floor(R() * 4)]); } disque(g, x, Y + 0.6, r + 0.9, r * 0.74 + 0.7, '#1d1710');
+  if (lv === 1) { futCyl(g, x, y, r, 0, 3.4, '#5a6a40'); [[-1.2, 0], [1.2, 0.4], [0, -0.9]].forEach(([a, b]) => { trait(g, x + a * 0.5, PY(y, 3.6) + b * 0.4, x + a * 1.7, PY(y, 7.4) + b, '#17191a', 0.9); trait(g, x + a * 0.5, PY(y, 3.6) + b * 0.4, x + a * 1.7, PY(y, 7.4) + b, '#a9adae', 0.4); }); return; }
+  const h = lv ? 2.4 : 1.4, c = lv ? '#5b5a34' : '#56663c'; futCyl(g, x, y, r, 0, h, c); const t = PY(y, h); disque(g, x, t, r * 0.62, r * 0.27, shade(c, -26)); disque(g, x, t - 0.3, r * 0.56, r * 0.23, shade(c, 18)); if (lv) { for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; trait(g, x + Math.cos(a) * r * 0.68, t + Math.sin(a) * r * 0.29, x + Math.cos(a) * r * 0.92, t + Math.sin(a) * r * 0.39, 'rgba(18,18,10,0.7)', 0.4); } g.strokeStyle = '#2a2a18'; g.lineWidth = 0.7; g.beginPath(); g.ellipse(x + r * 0.9, t + 0.9, 1.5, 0.9, 0.4, 0, 7); g.stroke(); }
+}
+POSTES.mine = (g, R, lv, c, k, e) => {
+  if (e === 'trou') { if (k) return; const gr = g.createRadialGradient(0, 0, 1, 0, 0, 19); gr.addColorStop(0, 'rgba(6,5,4,0.95)'); gr.addColorStop(0.42, 'rgba(18,14,10,0.85)'); gr.addColorStop(1, 'rgba(18,14,10,0)'); g.save(); g.translate(0, PY(0)); g.scale(1, 0.72); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 19, 0, 7); g.fill(); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.28 + R() * 0.3, l = 10 + R() * 9; g.strokeStyle = 'rgba(16,12,9,0.5)'; g.lineWidth = 1 + R() * 1.6; g.beginPath(); g.moveTo(Math.cos(a) * 7, Math.sin(a) * 7); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.stroke(); } g.restore(); for (let i = 0; i < 44; i++) { const a = R() * 6.28, q = 8.4 + R() * 4; disque(g, Math.cos(a) * q, PY(Math.sin(a) * q * 0.9), 1 + R() * 1.8, 0.7 + R(), ['#4a3b2a', '#6a5640', '#3a2e20', '#7d6950'][Math.floor(R() * 4)]); } disque(g, 0, PY(0, -1.4), 7.4, 4.4, '#0c0a08'); disque(g, -1, PY(-2, -1), 5, 2.4, 'rgba(70,54,38,0.5)'); return; }
+  const P = CHAMP[lv]; if (k === 0) { g.fillStyle = 'rgba(52,41,28,0.42)'; g.beginPath(); for (let i = 0; i <= 20; i++) { const a = i / 20 * 6.28, q = 17 + R() * 2; g.lineTo(Math.cos(a) * q, PY(Math.sin(a) * q * 0.94)); } g.fill(); g.setLineDash([1.6, 1.4]); g.strokeStyle = 'rgba(20,18,14,0.5)'; g.lineWidth = 0.6; g.beginPath(); if (lv === 2) { P.forEach(([x, y], i) => { const q = P[(i + 1) % P.length]; g.moveTo(x, PY(y)); g.lineTo(q[0], PY(q[1])); }); } g.stroke(); g.setLineDash([]); P.slice().sort((a, b) => a[1] - b[1]).forEach(([x, y]) => minou(g, R, x, y, lv)); return; }
+  // ruban et pancarte
+  const st = [[-17, -13], [17, -13]], sv = [[-17, 14.6], [17, 14.6]], rub = (A, B, h) => { const x0 = A[0], x1 = B[0], y0 = PY(A[1], h), y1 = PY(B[1], h); [['#1c1a16', 1.9], ['#d8d2c0', 1.4]].forEach(([q, w]) => { g.strokeStyle = q; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + 2, x1, y1); g.stroke(); }); g.strokeStyle = '#b4392d'; g.lineWidth = 1.4; g.setLineDash([2, 2.4]); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + 2, x1, y1); g.stroke(); g.setLineDash([]); };
+  if (k === 1) { rub(st[0], st[1], 6.4); st.forEach(([x, y]) => poutre(g, x, PY(y), x, PY(y, 8), 1.1, '#7a5a38')); } else { sv.forEach(([x, y]) => poutre(g, x, PY(y), x, PY(y, 6.4), 1.1, '#7a5a38')); const X = -15.6, Y = 14.6; poutre(g, X, PY(Y), X, PY(Y, 12), 1.2, '#7a5a38'); g.save(); g.translate(X, PY(Y, 12.6)); g.rotate(-0.08); chemin(g, [[-4.6, 3.6], [4.6, 3.6], [0, -4.8]]); g.fillStyle = '#17140f'; g.fill(); chemin(g, [[-3.7, 3], [3.7, 3], [0, -3.8]]); g.fillStyle = '#d8b030'; g.fill(); disque(g, 0, 0.4, 1.25, 1.15, '#17140f'); g.fillRect(-0.7, 1.2, 1.4, 1); [-0.45, 0.45].forEach(d => disque(g, d, 0.4, 0.32, 0.36, '#d8b030')); g.restore(); }
+};
+// fossé : une vraie profondeur, la paroi du fond éclairée, la lèvre avant qui cache les jambes
+POSTES.ditch = (g, R, lv, c, k, e) => {
+  const v = e === 'v', w = v ? 13.4 : 18.2, d = v ? 16.6 : 13, P = 12, terre = ['#3f3222', '#57462f', '#6d5a40', '#2c2317'], bourrelet = (x0, x1, y, ep, n) => { for (let i = 0; i < n; i++) { const q = i / n, x = lerp(x0, x1, q) + (R() - 0.5) * 2, r = ep * (0.7 + R() * 0.6); disque(g, x + 0.6, PY(y, 0.4) + 0.9, r, r * 0.6, 'rgba(0,0,0,0.35)'); disque(g, x, PY(y, r * 0.35), r, r * 0.62, terre[Math.floor(R() * 3)]); disque(g, x - r * 0.2, PY(y, r * 0.5) - 0.3, r * 0.55, r * 0.24, 'rgba(176,150,112,0.35)'); } };
+  if (k === 0) {
+    bourrelet(-w - 1, w + 1, -d - 1.6, 2.9, 16); [-1, 1].forEach(m => { for (let i = 0; i < 9; i++) { const y = lerp(-d, d, i / 9), r = 1.7 + R() * 1.3; disque(g, m * (w + 1.4), PY(y, 0.6), r, r * 0.7, terre[Math.floor(R() * 3)]); } });
+    // paroi du fond, puis fond
+    let gr = g.createLinearGradient(0, PY(-d), 0, PY(-d, -P)); gr.addColorStop(0, '#6a5539'); gr.addColorStop(0.5, '#473826'); gr.addColorStop(1, '#241b11'); g.fillStyle = '#120d08'; g.fillRect(-w, PY(-d), w * 2, PY(d) - PY(-d)); g.fillStyle = gr; g.fillRect(-w, PY(-d), w * 2, P); for (let i = 0; i < 40; i++) { g.fillStyle = R() < 0.5 ? 'rgba(0,0,0,0.22)' : 'rgba(170,140,98,0.18)'; g.fillRect(-w + R() * w * 2 - 1, PY(-d) + R() * P, 1 + R() * 4, 0.5 + R() * 0.7); }
+    // étais de bois
+    for (let x = -w + 3; x < w; x += v ? 6.7 : 7.6) poutre(g, x, PY(-d, 1), x + 0.3, PY(-d, -P), 1.5, '#5f4629'); poutre(g, -w, PY(-d, -4), w, PY(-d, -4.6), 1.5, '#6e5231'); gr = g.createLinearGradient(0, PY(-d, -P), 0, PY(d)); gr.addColorStop(0, '#1c150e'); gr.addColorStop(0.5, '#100c08'); gr.addColorStop(1, '#060504'); g.fillStyle = gr; g.fillRect(-w, PY(-d, -P), w * 2, PY(d) - PY(-d, -P)); [-1, 1].forEach(m => { g.fillStyle = m < 0 ? 'rgba(0,0,0,0.4)' : 'rgba(110,88,58,0.28)'; chemin(g, [[m * w, PY(-d)], [m * (w - 2.6), PY(-d, -P)], [m * (w - 2.6), PY(d)], [m * w, PY(d)]]); g.fill(); });
+    if (lv < 2) { gr = g.createLinearGradient(-w, 0, w, 0); gr.addColorStop(0, 'rgba(88,104,112,0.5)'); gr.addColorStop(0.5, 'rgba(38,48,54,0.7)'); gr.addColorStop(1, 'rgba(24,30,34,0.6)'); g.fillStyle = gr; g.beginPath(); g.ellipse(0, PY(d * 0.2, -P * 0.4), w * 0.78, d * 0.3, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(190,206,214,0.4)'; g.lineWidth = 0.5; g.beginPath(); g.ellipse(-2, PY(d * 0.2, -P * 0.4) - 0.6, w * 0.5, d * 0.14, 0, 3.4, 5.4); g.stroke(); }
+    else { g.fillStyle = 'rgba(16,10,8,0.95)'; g.beginPath(); g.ellipse(0, PY(d * 0.2, -P * 0.4), w * 0.84, d * 0.4, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(120,90,160,0.35)'; g.lineWidth = 0.7; g.beginPath(); g.ellipse(-2, PY(d * 0.2, -P * 0.4), w * 0.5, d * 0.2, 0, 3.4, 5.6); g.stroke(); }
+    return;
+  }
+  const pieu = (x, y, h, m) => { const X = x + m, a = PY(y, -P * 0.7), b = PY(y, h); g.lineCap = 'butt'; trait(g, x, a, X, b, '#1a120a', 2.5); trait(g, x, a, X, b, '#7a5a38', 1.8); trait(g, x - 0.5, a, X - 0.5, b, '#a4814f', 0.5); chemin(g, [[X - 1.25, b + 0.4], [X + 1.25, b + 0.4], [X + m * 0.24, b - 3.6]]); g.fillStyle = '#1a120a'; g.fill(); chemin(g, [[X - 0.9, b + 0.3], [X + 0.9, b + 0.3], [X + m * 0.24, b - 2.9]]); g.fillStyle = '#d9c08c'; g.fill(); if (R() < 0.35) { g.fillStyle = 'rgba(122,20,16,0.85)'; chemin(g, [[X - 0.9, b + 1.6], [X + 0.9, b + 1], [X + m * 0.2, b - 2.6]]); g.fill(); } g.lineCap = 'round'; };
+  if (k === 1) { if (lv) { const n = v ? 5 : 7; [-0.55, 0.05].forEach((q, j) => { for (let i = 0; i < n; i++) pieu(lerp(-w + 3.4, w - 3.4, (i + (j ? 0.5 : 0)) / (n - (j ? 0 : 1))) + (R() - 0.5), d * q, 0.6 + R() * 2.6, (R() - 0.5) * 2.4); }); } if (lv > 1) { futCyl(g, w + 1, -d + 1, 3.1, 0, 8.6, '#7c3322', [[5, 0.7, '#d9b02f']]); g.strokeStyle = '#17181a'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(w, PY(-d + 1, 7)); g.quadraticCurveTo(w - 5, PY(-d, 9), w - 6, PY(-d, -3)); g.stroke(); g.strokeStyle = '#6d747a'; g.lineWidth = 0.6; g.stroke(); } return; }
+  // lèvre avant
+  bourrelet(-w - 1.6, w + 1.6, d + 1.4, 2.7, 15); if (lv) { const n = v ? 4 : 6; for (let i = 0; i < n; i++) { const x = lerp(-w + 2, w - 2, i / (n - 1)) + (R() - 0.5); g.save(); g.translate(0, 0); const a = PY(d + 2.4), b = PY(d - 2, 7); g.lineCap = 'butt'; trait(g, x, a, x + 0.6, b, '#1a120a', 2.2); trait(g, x, a, x + 0.6, b, '#7a5a38', 1.5); chemin(g, [[x - 0.5, b + 0.3], [x + 1.7, b + 0.3], [x + 0.8, b - 3]]); g.fillStyle = '#d9c08c'; g.fill(); g.lineCap = 'round'; g.restore(); } } bourrelet(-w - 0.4, w + 0.4, d + 3.2, 2.1, 12);
+};
+Object.assign(PETIT, { wire: 24, mine: 20, ditch: 24 });
+// sens de la route sur la case du piège : le barrage se met en travers
+function axePiege(d) { if (d.axe && d.axk === G.map) return d.axe; const h = PATH_CELLS.has((d.c - 1) + ',' + d.r) + PATH_CELLS.has((d.c + 1) + ',' + d.r), v = PATH_CELLS.has(d.c + ',' + (d.r - 1)) + PATH_CELLS.has(d.c + ',' + (d.r + 1)); d.axk = G.map; return d.axe = h > v ? 'v' : 'h'; }
+function drawTrap(d, av) {
+  const x = d.x, y = d.y, lv = d.lv, t = performance.now() / 1000;
+  if (d.type === 'mine') {
+    const CD = DEF.mine.levels[lv].cd, q = d.cd > 0 ? clamp(d.cd / CD, 0, 1) : 0, so = poste('mine', lv);
+    if (av) { if (q < 0.5) poser(so, 2, x, y); return; }
+    if (q < 1) { ctx.globalAlpha = q > 0 ? clamp((1 - q) * 1.6 - 0.3, 0, 1) : 1; if (ctx.globalAlpha > 0.01) { poser(so, 0, x, y); if (q < 0.5) poser(so, 1, x, y); } ctx.globalAlpha = 1; }
+    if (q > 0) { ctx.globalAlpha = clamp(q * 2.2, 0, 1); poser(poste('mine', lv, 'trou'), 0, x, y); ctx.globalAlpha = 1; if (q > 0.62) vapeur(x, PY(y), (q - 0.62) * 1.6); }
+    else { const on = Math.sin(t * 5 + d.c) > -0.2; CHAMP[lv].forEach(([a, b], i) => { const X = x + a, Y = PY(y + b, [1.6, 3.6, 2.6][lv]); ctx.fillStyle = on ? '#ff4a32' : '#6a1c14'; ell(X, Y, 0.85, 0.75); ctx.fill(); if (on) { ctx.fillStyle = 'rgba(255,70,45,0.26)'; ell(X, Y, 2.5, 2.1); ctx.fill(); } }); }
+    return;
+  }
+  const so = poste(d.type, lv, axePiege(d));
+  if (d.type === 'wire') { let n = 0; for (const z of G.zombies) if (!z.dead && Math.abs(z.x - x) < 21 && Math.abs(z.y - y) < 21 && ++n > 3) break; const dx = n ? Math.sin(t * 31 + d.c) * 0.32 * Math.min(3, n) : 0; if (av) poser(so, 2, x + dx, y); else { poser(so, 0, x, y); poser(so, 1, x + dx, y); } return; }
+  if (av) { poser(so, 2, x, y); return; } poser(so, 0, x, y); poser(so, 1, x, y);
+}
+/* ---------- Couronne de barbelés : un carré de rouleaux au bord du fort (60 unités, là où l'effet commence) ---------- */
+let COUR = {};      // une image par niveau de zoom
+function couronne(lv) {
+  const LV = zLevel(), k = [lv, BX, BY, VK0, LV, SET.style].join(); if (COUR[LV] && COUR[LV].k === k) return COUR[LV]; const S = VK0 * LV, M = 74, hb = 22, w = Math.ceil(M * 2 * S), h = Math.ceil((M * 2 * K + hb) * S), F = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }), R = mulberry(77), n = lv, H = T * 1.5;
+  F.forEach((c, i) => { const g = c.getContext('2d'); g.setTransform(S, 0, 0, S, M * S, (M * K + hb - 6 - TOP) * S); g.lineCap = 'round'; const D = lv > 2 ? 2 : lv > 1 ? 1 : 0, r = lv > 1 ? 3.3 : 3.7, rl = (a, b, c2, d, z) => { rouleau(g, R, a, b, c2, d, 0, r, D ? D + 0 : 0); if (lv > 1) rouleau(g, R, a, b, c2, d, 4.3, r * 0.92, D); }; if (i === 0) { rl(-H, -H, H, -H); rl(-H, -H + 4, -H, H - 4); rl(H, -H + 4, H, H - 4); [[-H, -H], [H, -H], [-H, 0], [H, 0]].forEach(([x, y]) => { if (!onPathCell(BX + x + Math.sign(x) * 2, BY + y) && !onPathCell(BX + x - Math.sign(x) * 2, BY + y)) piquet(g, x, y, lv > 1 ? 13 : 9); }); } else { rl(-H, H, H, H); [[-H, H], [H, H]].forEach(([x, y]) => piquet(g, x, y + 0.6, lv > 1 ? 13 : 9)); } traiter(c, true, true); });
+  return COUR[LV] = { k, F, w, h, M, hb };
+}
+function drawCrown(av) { const q = couronne(G.mods.wire); ctx.drawImage(q.F[av ? 1 : 0], BX - q.M, PY(BY) - q.M * K - q.hb + 6, q.M * 2, q.M * 2 * K + q.hb); }
+// Claymore : boîtier courbe sur ses pattes, tourné vers l'extérieur
+DIMS.claymore = [9, 9, 13, 6, 1, 0]; SENS.add('claymore');
+PEINTRES.claymore = (g, R, o) => { const m = o.m ? -1 : 1, on = o.k > 0, c = on ? '#64763f' : '#3a3f33'; pied(g, -3, 3, 0.6); [-2.2, 2.2].forEach(d => { poutre(g, d, PY(0, 2.6), d - 1, PY(1.2), 0.5, '#2b2e30'); poutre(g, d, PY(0, 2.6), d + 0.9, PY(1.4), 0.5, '#2b2e30'); }); const P = h => [[-4.4, PY(0, h)], [-2, PY(1, h)], [2, PY(1, h)], [4.4, PY(0, h)]], b = P(2.2), t = P(7.2), gr = g.createLinearGradient(-4.4, 0, 4.4, 0); gr.addColorStop(0, shade(c, m > 0 ? -18 : 26)); gr.addColorStop(0.5, shade(c, 14)); gr.addColorStop(1, shade(c, m > 0 ? 26 : -18)); g.fillStyle = gr; chemin(g, b.concat(t.slice().reverse())); g.fill(); g.strokeStyle = '#15180f'; g.lineWidth = 0.5; g.stroke(); chemin(g, t.concat([[4.1, PY(-1.3, 7.2)], [-4.1, PY(-1.3, 7.2)]])); g.fillStyle = shade(c, 34); g.fill(); g.stroke(); g.fillStyle = 'rgba(232,226,186,0.75)'; g.fillRect(-2.4, PY(1, 5.6), 4.8, 0.5); g.fillRect(-1.7, PY(1, 4.4), 3.4, 0.5); if (on) disque(g, 3.2, PY(-0.4, 7.9), 0.6, 0.5, '#ff4a32'); else trait(g, -3.4, PY(0.4, 6), 3.2, PY(0.4, 3.2), 'rgba(12,10,8,0.7)', 0.7); };
+// profondeur d'un zombie dans un fossé : p, et b, la ligne de la lèvre qui lui cache les jambes
+let FOSSES = [];
+function auFond(z) { for (const f of FOSSES) { const v = axePiege(f) === 'v', a = (v ? 13.4 : 18.2) - Math.abs(z.x - f.x), b = (v ? 16.6 : 13) - Math.abs(z.y - f.y); if (a > 0 && b > 0) { const e = Math.min(1, Math.min(a, b) / 5); return { p: e * e * (3 - 2 * e) * (z.r < 12 ? 7.5 : 4), b: PY(f.y + (v ? 16.6 : 13)) + 1.5 }; } } return null; }
+// fossé en feu : l'huile brûle au fond, les flammes dépassent
+function drawDitchFire(d) {
+  const t = performance.now() / 1000, v = axePiege(d) === 'v', w = v ? 11 : 15, x = d.x, y = d.y; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 + 0.1 * Math.sin(t * 9); ctx.drawImage(puff('#ff5a18'), x - w - 9, PY(y) - 15, w * 2 + 18, 30); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  [[-0.62, -7, 1], [0.1, -8, 1.25], [0.72, -6, 0.95], [-0.86, 1, 1.05], [-0.28, 2, 1.45], [0.36, 1, 1.2], [0.88, 3, 0.95]].forEach(([a, b, k], i) => flamme(x + a * w, y + b, -6, 5.4 * k, 17 * k, i * 1.7 + d.c));
+}
+// une langue de feu : trois formes emboîtées, ourlées, qui se détachent en haut
+function flamme(x, y, h0, l, h, ph) {
+  const t = performance.now() / 1000; [['#c8330e', 1, 1], ['#ff7a22', 0.72, 0.8], ['#ffd873', 0.4, 0.52]].forEach(([c, a, b], i) => { const s = Math.sin(t * (7 + i) + ph * 2.3), s2 = Math.sin(t * (10.5 + i * 2) + ph * 5.1), H = h * b * (0.9 + 0.16 * s2), w = l * a, y0 = PY(y, h0), bx = s * l * 0.26; ctx.fillStyle = c; ctx.globalAlpha = i ? 0.95 : 0.86; ctx.beginPath(); ctx.moveTo(x - w * 0.5, y0); ctx.bezierCurveTo(x - w * 0.72, y0 - H * 0.36, x - w * 0.12 + bx * 0.4, y0 - H * 0.5, x + bx, y0 - H); ctx.bezierCurveTo(x + w * 0.1 + bx * 0.6, y0 - H * 0.62, x + w * 0.78, y0 - H * 0.4, x + w * 0.5, y0); ctx.quadraticCurveTo(x, y0 + l * 0.22, x - w * 0.5, y0); ctx.fill(); });
+  ctx.globalAlpha = 1;
+}
+// image d'un piège pour les menus et l'arbre
+function icoPiege(g, tp, lv, S) {
+  const st = SET.style, th = THM; SET.style = 'realiste'; THM = DECORS.ville; try {
+    const k = S * 0.96 / 43, s = fabPoste(tp, lv, 'h', k), haut = [22, 27, 30][lv]; g.setTransform(1, 0, 0, 1, 0, 0); const gr = g.createRadialGradient(S / 2, S * 0.56, 4, S / 2, S * 0.56, S * 0.5); gr.addColorStop(0, 'rgba(110,100,84,0.55)'); gr.addColorStop(1, 'rgba(110,100,84,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); g.setTransform(k, 0, 0, k, S / 2, S * 0.56 - TOP * k); const c0 = CT; CT = g; [0, 1].forEach(q => poser(s, q, 0, 0)); if (tp === 'mine') CHAMP[lv].forEach(([a, b]) => { disque(g, a, PY(b, [1.6, 3.6, 2.6][lv]), 2.4, 2, 'rgba(255,70,45,0.3)'); disque(g, a, PY(b, [1.6, 3.6, 2.6][lv]), 0.9, 0.8, '#ff4a32'); }); if (tp === 'ditch' && lv === 2) [[-10, -5, 1], [0, -6, 1.3], [9, -4, 1.05], [-5, 3, 1.2], [6, 3, 1.1]].forEach(([a, b, q], i) => { [['#c8330e', 1, 1], ['#ff7a22', 0.72, 0.78], ['#ffd873', 0.4, 0.5]].forEach(([c, w, h]) => { const W = 5.4 * q * w, H = 16 * q * h, y0 = PY(b, -4); g.fillStyle = c; g.beginPath(); g.moveTo(a - W / 2, y0); g.bezierCurveTo(a - W * 0.7, y0 - H * 0.4, a, y0 - H * 0.5, a + (i % 2 ? 1 : -1), y0 - H); g.bezierCurveTo(a + W * 0.2, y0 - H * 0.6, a + W * 0.8, y0 - H * 0.4, a + W / 2, y0); g.fill(); }); }); poser(s, 2, 0, 0); CT = c0;
+  } finally { SET.style = st; THM = th; }
+}
+
+/* =========================================================
    NUIT ET FACTEURS HUMAINS (V2.7)
    Les vagues ont lieu la nuit, la construction le jour. Un tir peut partir à côté :
    obscurité de la cible, stress de l'équipe (zombies proches, bastion touché), fatigue
@@ -5411,34 +5434,6 @@ function dawn() {
   G.defs.forEach(d => { d.stress = 0; d.fat = (d.fat || 0) * 0.35; });
 }
 
-/* ---------- Couronne de barbelés (V2.5) ----------
-   Un carré qui suit le bord extérieur du fort : le bastion et ses 8 cases voisines (les nids d'angle et
-   les pièges collés au bastion sont à l'intérieur). Il croise les routes là où l'effet commence
-   (60 unités du centre, soit le rayon de ralentissement). Un rang de concertina par niveau. */
-function drawCrown() {
-  // une seule bande, posée sur la limite des cases (60 unités) : le niveau se lit à la densité des spires
-  const lv = G.mods.wire, h = T * 1.5, rc = 7, amp = 2.6 + lv * 0.5, pts = [];
-  const corner = (cx, cy, a0) => { for (let i = 0; i <= 6; i++) { const a = a0 + i / 6 * Math.PI / 2; pts.push([cx + Math.cos(a) * rc, cy + Math.sin(a) * rc]); } };
-  const seg = (x0, y0, x1, y1) => { const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 2.8)); for (let i = 1; i < n; i++) pts.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); };
-  const L = BX - h, R = BX + h, U = BY - h, D = BY + h;
-  corner(R - rc, D - rc, 0); seg(R - rc, D, L + rc, D); corner(L + rc, D - rc, Math.PI / 2); seg(L, D - rc, L, U + rc);
-  corner(L + rc, U + rc, Math.PI); seg(L + rc, U, R - rc, U); corner(R - rc, U + rc, Math.PI * 1.5); seg(R, U + rc, R, D - rc);
-  const strand = (phase, dy, col, w) => {
-    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
-    pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], nx = -(q[1] - p[1]), ny = q[0] - p[0], l = Math.hypot(nx, ny) || 1, o = ((i + phase) % 2 ? amp : -amp); const x = p[0] + nx / l * o, y = p[1] + ny / l * o + dy; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-    ctx.closePath(); ctx.stroke();
-  };
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  strand(0, 1.3, 'rgba(20,22,24,0.55)', 2.4);                       // ombre
-  for (let k = 0; k < lv; k++) strand(k, -k * 0.6, k === lv - 1 ? 'rgba(200,204,208,0.92)' : 'rgba(150,156,162,0.75)', 0.95);
-  // piquets aux angles et au milieu des côtés, jamais sur une route
-  ctx.fillStyle = '#5a4a32';
-  [[-1, -1], [1, -1], [-1, 1], [1, 1], [-1, 0], [0, -1], [0, 1], [1, 0]].forEach(([a, b]) => {
-    const x = BX + a * h, y = BY + b * h;
-    if (onPathCell(x + a * 2, y + b * 2) || onPathCell(x - a * 2, y - b * 2)) return;
-    ctx.fillRect(x - 1.6, y - 1.6, 3.2, 3.2);
-  });
-}
 const onPathCell = (x, y) => PATH_CELLS && PATH_CELLS.has(Math.floor(x / T) + ',' + Math.floor(y / T));
 
 /* ---------- Jauges : chaleur des mitrailleuses, réservoirs, chargeur de l'homme ---------- */
@@ -5568,7 +5563,7 @@ function drawBunker() {
     return;
   }
   const f = 23, H2 = HERO_H[lv], x0 = x - f, x1 = x + f, y0 = y - f, y1 = y + f;
-  if (G.mods.claymore) [[x - 28, y - 8], [x + 28, y - 8]].forEach(([cx, cy]) => { const on = G.ms.clayCd <= 0; ctx.fillStyle = on ? '#4f6236' : '#2c3324'; ctx.fillRect(cx - 3, PY(cy, 5), 6, 4); ctx.fillStyle = on ? '#6a8048' : '#3a4230'; ctx.fillRect(cx - 3, PY(cy, 5), 6, 1); ctx.strokeStyle = '#1a1c16'; ctx.lineWidth = 0.6; seg(cx - 2, PY(cy, 1), cx - 3, PY(cy)); seg(cx + 2, PY(cy, 1), cx + 3, PY(cy)); });
+  if (G.mods.claymore) [[x - 28, y - 9, true], [x + 28, y - 9, false], [x - 28, y + 13, true], [x + 28, y + 13, false]].forEach(([cx, cy, m]) => { const s = objet('claymore', { v: 0, m, n: 1, k: G.ms.clayCd <= 0 ? 1 : 0 }); ctx.drawImage(s.c, cx - s.l, PY(cy) - s.u, s.w, s.h); });
   if (G.night < 0.5) sunShadow(BX + 12, BY + 14, 26, H2 * 1.15); else if (G.wx.k === 'lune') sunShadow(BX + 12, BY + 14, 26, H2 * 1.15, 0.3 * G.wx.a);
   const bk = bunkerBody(lv);
   ctx.drawImage(bk.c, bk.L, bk.Tp, bk.w, bk.h);
@@ -5833,7 +5828,8 @@ function ombresZ() {
   }
 }
 function drawZombie(z, ghost) {
-  const Z = ZT[z.type], x = z.x, y = PY(z.y), face = Math.cos(z.ang) >= 0 ? 1 : -1;
+  const Z = ZT[z.type], fo = !ghost && FOSSES.length ? auFond(z) : null, x = z.x, y = PY(z.y) + (fo ? fo.p : 0), face = Math.cos(z.ang) >= 0 ? 1 : -1;
+  if (fo) { ctx.save(); ctx.beginPath(); ctx.rect(x - 90, fo.b - 200, 180, 200); ctx.clip(); }
   if (z.sv == null) z.sv = Math.floor(Math.random() * ZLOOK[z.type].length);
   const fr = ((Math.floor((z.walk || 0) * 2.2 / (Math.PI * 2) * ZFR) % ZFR) + ZFR) % ZFR;
   const roar = z.roarT > 0 ? Math.sin(Math.min(1, z.roarT / 1.1) * Math.PI) : 0;
@@ -5859,6 +5855,7 @@ function drawZombie(z, ghost) {
     // Abomination : repères des deux seuils où elle hurle
     if (Z.boss) { ctx.fillStyle = 'rgba(12,8,8,0.95)'; [0.33, 0.66].forEach(q => ctx.fillRect(x - bw / 2 + bw * q - 0.7, by - 0.5, 1.4, 4)); }
   }
+  if (fo) ctx.restore();
 }
 const shadeCache = {};
 function shade(hex, amt) {
@@ -6186,9 +6183,8 @@ function draw() {
     const a0 = p.pts[0], n0 = p.pts[1], l0 = Math.hypot(a0.x - n0.x, a0.y - n0.y) || 1;
     ctx.beginPath(); ctx.moveTo(a0.x + (a0.x - n0.x) / l0 * 300, a0.y + (a0.y - n0.y) / l0 * 300); p.pts.slice(0, -1).forEach(pt => ctx.lineTo(pt.x, pt.y)); ctx.stroke();
   });
-  G.defs.forEach(d => { if (DEF[d.type].place === 'path') drawTrap(d); });
+  const TR = G.defs.filter(d => DEF[d.type].place === 'path').sort((a, b) => a.y - b.y); FOSSES = TR.filter(d => d.type === 'ditch'); screenT(); TR.forEach(d => drawTrap(d)); if (G.mods.wire) drawCrown(); groundT();
   if (G.tac && G.mode === 'build') drawTactic();
-  if (G.mods.wire) drawCrown();
   for (const b of G.booms) { const k = b.t / b.life; ctx.fillStyle = `rgba(255,${Math.round(190 - 110 * k)},70,${0.45 * (1 - k)})`; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (0.4 + 0.7 * k), 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = `rgba(255,230,190,${0.55 * (1 - k) * (1 - k)})`; ctx.lineWidth = 2 * (1 - k) + 0.5; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (0.6 + 1.3 * k), 0, Math.PI * 2); ctx.stroke(); }
 
@@ -6199,7 +6195,8 @@ function draw() {
   DECOR.forEach(d => { if (d.kind !== 'rubble' && d.kind !== 'slab') list.push([d.y, () => drawDecor(d)]); });
   GATES.forEach(g => list.push([g.y + (g.vertical ? 0 : 19), () => drawGate(g)]));
   G.defs.forEach(d => { if (DEF[d.type].place === 'side') list.push([d.y, () => drawTower(d)]); });
-  G.defs.forEach(d => { if (d.type === 'ditch' && d.lv === 2) list.push([d.y + 12, () => drawDitchFire(d)]); });
+  TR.forEach(d => { if (d.type === 'ditch' && d.lv === 2) list.push([d.y + 9, () => drawDitchFire(d)]); list.push([d.y + (d.type === 'wire' ? 6 : 16), () => drawTrap(d, true)]); });
+  if (G.mods.wire) list.push([BY + 60, () => drawCrown(true)]);
   G.feux.forEach((f, i) => list.push([f.y + 3, () => drawFeu(f, i)]));
   list.push([BY + 23, drawBunker]);
   ombresZ();
@@ -6656,7 +6653,7 @@ requestAnimationFrame(frame);
 // Accès pour les tests automatisés
 window.__DB = {
   AL, alLv, alMul, alOn, alerte, repairRate, saveGame, bunkerHit, choisirStyle, STYLES, GEN, DECORS, DECOR_IDS, decorOf, habiller, DIMS, PEINTRES, fabObjet, drawDecor, DECOR, get THM() { return THM; }, mapOf, mapName, dailyMap, SABLE0, SADD, openPaths, nightOf, codeNet, codeHasard, pick, pickMap, recOf, shareText, lienRecu, miniSvg,
-  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, drawTower, drawTrap, drawHero, icon, ctx, PB: n => { PBUD = n; }, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, canChance, secondChance, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, MUS, PUPITRE, SYN, MIX, progCode, progLire, progResume, SPEC, buySpec, zPort, KMARK, guideStep, tactic, bestNest, flushKills, startDemo, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
+  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, drawTower, drawTrap, fabPoste, couronne, auFond, drawHero, icon, ctx, PB: n => { PBUD = n; }, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, canChance, secondChance, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, MUS, PUPITRE, SYN, MIX, progCode, progLire, progResume, SPEC, buySpec, zPort, KMARK, guideStep, tactic, bestNest, flushKills, startDemo, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
 };
 })();
 </script>

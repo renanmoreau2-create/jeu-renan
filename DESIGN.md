@@ -96,6 +96,13 @@ Grille de 9 × 13 cases, bunker au centre.
 - Le monde continue au-delà de la grille : façades en haut, toits en bas, arbres sur les côtés.
 - Lampadaires et portails refaits à la même échelle.
 
+### Pièges
+- **Trois couches**, comme les tours : ce qui est au sol, ce que la horde enjambe, et ce qui passe devant ses jambes. Le barrage se met en travers de la route, qu'elle soit horizontale ou verticale.
+- **Barbelés** : deux rouleaux rouillés, puis une pyramide sur piquets, puis du fil rasoir et des chevaux de frise. Ils frémissent quand la horde s'y accroche.
+- **Mines** : un petit champ balisé (ruban, pancarte), cinq mines à pression, puis cinq bondissantes à antennes, puis quatre antichars. Après l'explosion, un cratère fumant, et les mines sont reposées pendant le délai.
+- **Fossé** : une vraie profondeur, avec étais et paroi éclairée. Les zombies s'y enfoncent et la lèvre avant leur cache les jambes. Ensuite des pieux, puis de l'huile en feu alimentée par un fût. Rien ne change dans les règles : c'est du dessin.
+- **Couronne** : de vrais rouleaux autour du fort, le côté sud passe devant les jambes. **Claymores** en volume, tournées vers l'extérieur.
+
 ## 2 quatervicies. Changement V5.2 : tourelles, servants et armes (jeu 2D)
 
 **Demande de Renan** : « Je pense que tu pourrais aussi améliorer la qualité visuelle des tourelles aussi maintenant ».
