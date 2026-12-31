@@ -256,6 +256,23 @@ async def t_installation():
         ap = await J(page, "() => [__DB.META.ins, __DB.allSaves()[0].s.wave, __DB.META.kz.walker]"); ok(av == ap, f'progression transférée {ap}')
         await sans_erreur(err, 'installation')
 
+async def t_alerte():
+    """Niveau d'alerte : monte quand on domine, redescend quand on souffre, jamais en Cauchemar ; absent ailleurs ; payé et sauvegardé."""
+    async with page_jeu() as (page, err):
+        await bot(page)
+        r = await J(page, """() => { const D = __DB; D.META.guide = 1; D.newGame(null, 'normal'); const G = D.G; G.wave = 8; G.power = 1e6; const o = {};
+            D.alerte(0, 0.2); D.alerte(0, 0.2); o.n = D.alLv(); const b1 = D.hordeBudget(9); G.al = 0; const b0 = D.hordeBudget(9); o.k = b1 / b0; G.al = 6; G.power = 1e6; D.alerte(0.3, 0.6); o.dur = G.al; G.al = 6; G.power = 1; D.alerte(0, 0.1); o.faible = G.al; return o; }""")
+        ok(r['n'] >= 4 and r['k'] > 1.3, f"domination : alerte {r['n']}, hordes x{r['k']:.2f}"); ok(r['dur'] == 3.5 and r['faible'] == 5.5, 'le bastion souffre ou prend du retard : elle retombe')
+        r = await J(page, """() => { const D = __DB; D.newGame(null, 'cauchemar'); let G = D.G; G.wave = 8; G.power = 1e6; G.al = 6; D.alerte(0.9, 0.9); const c = G.al, rc = D.repairRate(); D.newGame(null, 'facile'); G = D.G; G.wave = 8; G.power = 1e6; D.alerte(0, 0.1); const f = G.al;
+            D.newGame(null, 'normal', { mission: { id: 'm1', ch: null } }); G = D.G; G.wave = 5; G.power = 1e6; D.alerte(0, 0.1); return [c, rc, f, G.al, D.alOn()]; }""")
+        ok(r[0] == 6 and r[1] < 1, 'Cauchemar : ne redescend jamais, réparations chères'); ok(r[2] == 0 and r[3] == 0 and not r[4], 'ni en Facile, ni en mission')
+        a = await J(page, """() => { const D = __DB; D.newGame(null, 'normal'); const G = D.G; for (let i = 0; i < 6; i++) { G.money += 3000; JOUEUR.acheter('equilibre'); JOUEUR.vague(); G.draft = null; } document.getElementById('overlay').classList.add('hide'); D.renderAll(); return [G.al, G.alMax, D.alLv()]; }""")
+        await page.wait_for_timeout(150); ok(a[2] >= 1 and str(a[2]) in await J(page, "() => document.getElementById('alBadge').innerText"), f'pastille : alerte {a[2]}')
+        await page.click('#hud .rw'); await page.wait_for_timeout(120); ok(f'Alerte {a[2]}' in await J(page, "() => document.getElementById('alTip').innerText"), 'explication au toucher')
+        await page.reload(); await page.wait_for_timeout(300); await J(page, "() => __DB.act('continue', { slot: 'libre' })"); b = await J(page, "() => [__DB.G.al, __DB.G.alMax]")
+        ok(abs(a[0] - b[0]) < 0.01 and a[1] == b[1], 'alerte gardée dans la sauvegarde')
+        await sans_erreur(err, 'alerte')
+
 async def t_missions():
     async with page_jeu() as (page, err):
         await bot(page)

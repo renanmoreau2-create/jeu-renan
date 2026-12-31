@@ -204,6 +204,13 @@
   #nightPill.mini .tx{display:none}
   #nightPill.calm{border-color:#3a3f42;color:#aab0a8}
   #nightTip{position:absolute;z-index:6;width:min(310px,calc(100vw - 16px));background:rgba(15,17,18,.97);border:1px solid var(--khaki2);border-radius:14px;padding:11px 12px;font-size:12.5px;box-shadow:0 8px 22px rgba(0,0,0,.6)}
+  #alTip{position:absolute;left:6px;top:8px;z-index:7;width:min(300px,calc(100vw - 16px));background:rgba(15,17,18,.97);border:1px solid var(--khaki2);border-radius:14px;padding:11px 12px;font-size:12.5px;box-shadow:0 8px 22px rgba(0,0,0,.6)}
+  #alTip.hide{display:none}
+  #alTip .tk{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:1px}
+  #alTip .tt{display:block;font-size:14px;color:var(--gold1);margin-bottom:5px}
+  .altb{height:6px;border-radius:3px;background:#2a2f33;overflow:hidden;margin-top:9px}
+  .altb i{display:block;height:100%;background:linear-gradient(90deg,#a8301d,#ef6a4e)}
+  #recap em.al{color:#f0a08a}#recap em.ok{color:#a9d68a}
   #nightTip .tk{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:1px}
   #nightTip .tt{display:block;font-size:14px;color:var(--gold1);margin-bottom:5px}
   #nightTip .sect{margin:10px 0 6px}
@@ -360,6 +367,13 @@
   #hud .rv{display:flex;flex-direction:column;line-height:1.05;min-width:0}
   #hud .rv small{font-size:8.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
   #hud .rv b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--txt)}
+  #hud .rw{position:relative;cursor:pointer}
+  #alBadge{position:absolute;left:-5px;top:-7px;z-index:2;display:flex;align-items:center;gap:1px;height:18px;padding:0 6px 0 4px;border-radius:9px;background:linear-gradient(180deg,#ef6a4e,#a8301d);border:1px solid #4a130b;color:#fff;font-size:11.500px;font-weight:800;font-style:normal;line-height:1;box-shadow:0 2px 5px rgba(0,0,0,.45)}
+  #alBadge.hide{display:none}
+  #alBadge svg{width:11px;height:11px}
+  #alBadge.up{animation:alup .7s ease-out 2}
+  @keyframes alup{0%{transform:scale(1)}35%{transform:scale(1.350)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){#alBadge.up{animation:none}}
   #hud .rw .ri{background:#3d1a13}
   #hud .rm .ri{background:#2f2914;color:var(--gold1)}
   #hud .rm b{color:var(--gold1)}
@@ -636,7 +650,7 @@
 <body>
 <div id="app">
   <header id="hud">
-    <div class="res rw"><span class="ri" id="icoWave"></span><span class="rv"><small>Vague</small><b id="hudWave">0</b></span></div>
+    <div class="res rw" data-act="alerte" role="button" tabindex="0" aria-label="Vague et niveau d'alerte"><i id="alBadge" class="hide"></i><span class="ri" id="icoWave"></span><span class="rv"><small>Vague</small><b id="hudWave">0</b></span></div>
     <div class="res rm"><span class="ri" id="icoMoney"></span><span class="rv"><small>Argent</small><b id="hudMoney">0</b></span></div>
     <div class="res rh" id="hpWrap"><span class="ri" id="icoHp"></span><span class="rv"><b id="hpText"></b><div id="hpBar"><div id="hpFill"></div></div></span></div>
     <button class="hbtn" id="btnSpeed" aria-label="Vitesse du jeu">x1</button>
@@ -652,6 +666,7 @@
     <div id="tacLeg" class="hide"></div>
     <button id="nightPill" class="hide" data-act="nights"></button>
     <div id="nightTip" class="hide"></div>
+    <div id="alTip" class="hide"></div>
     <div id="placeBar"><span id="placeTxt"></span><button class="btn" data-act="stopPlace">Terminer</button></div>
     <div id="slotMenu" class="sm hide"></div>
     <div id="weaponBar"></div>
@@ -1103,9 +1118,9 @@ const rewMult = w => eco(w) * PACE * (1 + 0.08 * (eff(w) - 1)) * (G ? DIFF[G.dif
    Victoire à la vague 25 (rythme ×1,6, voir eff), puis mode infini. */
 let VICTORY = 25;   // 25 en partie libre, la durée de la mission sinon
 const DIFF = {
-  facile:    { name: 'Facile',    hp: 0.35, dmg: 0.85, rew: 1.1,  ins: 0.5, desc: 'Hordes allégées, primes plus fortes. Pour découvrir le jeu.' },
-  normal:    { name: 'Normal',    hp: 0.72, dmg: 1,    rew: 1,    ins: 1,   desc: "L'équilibre prévu : la victoire se mérite." },
-  cauchemar: { name: 'Cauchemar', hp: 0.79, dmg: 1.2,  rew: 0.95, ins: 1.5, desc: 'Pour ceux qui ont déjà gagné en Normal.' },
+  facile:    { name: 'Facile',    hp: 0.35, dmg: 0.85, rew: 1.1,  ins: 0.5, rep: 2,   desc: 'Hordes allégées, primes plus fortes. Pour découvrir le jeu.' },
+  normal:    { name: 'Normal',    hp: 0.72, dmg: 1,    rew: 1,    ins: 1,   rep: 2,   desc: "Les hordes suivent votre niveau : dominez, et l'alerte monte, avec les insignes." },
+  cauchemar: { name: 'Cauchemar', hp: 0.79, dmg: 1.2,  rew: 0.95, ins: 1.5, rep: 0.8, desc: "L'alerte ne redescend jamais et les réparations coûtent cher. Peu en reviennent." },
 };
 const DIFF_ORDER = ['facile', 'normal', 'cauchemar'];
 
@@ -1161,7 +1176,7 @@ function modL(id) {
   return L;
 }
 const bonusCd = id => BONUS[id].levels[G.bonus[id] - 1].cd * (1 - 0.25 * cardN('radio'));
-const repairRate = () => cardN('macon') ? 4 : 2;
+const repairRate = () => DIFF[G.diff].rep * (cardN('macon') ? 2 : 1);      // PV rendus pour 1 d'argent
 
 /* =========================================================
    CHEMINS
@@ -1241,7 +1256,7 @@ function freshState() {
     speed: SET.vitesse, paused: false, tab: 'bastion', panelOpen: false, placing: null, selected: null, focus: null, gateTip: null,
     unlocked: {}, defTech: { wire: 0, mine: 0, ditch: 0, mgnest: 0, sniper: 0, mortar: 0, flamer: 0 },
     bonus: { superTir: 0, arty: 0, repair: 0 }, bcd: { superTir: 0, arty: 0, repair: 0 }, superT: 0, superMult: 1, aim: null, wst: {}, heroIdle: 0,
-    pressure: 1, hpScale: 1, power: 0, waveDmg: 0, budget: 0, depthSum: 0, depthN: 0, lastDepth: 0, pMax: 1, treeOpen: false, treeSel: null, treePaused: false, tv: { x: 0, y: 0, s: 1 }, tvInit: false, treeSeen: {},
+    pressure: 1, al: 0, alMax: 0, alTip: false, hpScale: 1, power: 0, waveDmg: 0, budget: 0, depthSum: 0, depthN: 0, lastDepth: 0, pMax: 1, treeOpen: false, treeSel: null, treePaused: false, tv: { x: 0, y: 0, s: 1 }, tvInit: false, treeSeen: {},
     shake: 0, time: 0, best: loadBest(), dirtyPanel: true, lastMoney: -1,
     diff: 'normal', won: false, next: null, waveFrom: 1, prime: 0, report: null, hp0: 0, defNo: {},
     cards: {}, draft: null, draftsDue: 0, nextDraft: DRAFT_EVERY, rerolls: 0, insRun: 0, slotMenu: null,
@@ -1546,7 +1561,31 @@ function firepower() {
 // Budget de PV de la horde proportionnel à la puissance de feu (exposant beta < 1 :
 // investir rend toujours plus fort), plus une lente montée dans le temps (gamma)
 // et la pression ajustée selon les résultats de la vague précédente.
-const DIR = { K: 14, beta: 0.9, gamma: 0.05, ramp: 0.2, pMin: 0.85, pMax: 1.15 };
+const DIR = { K: 14, beta: 0.9, gamma: 0.05, ramp: 0.2, pMin: 0.85, pMax: 1 };
+/* Niveau d'alerte (V5.0) : un bastion qui domine ses nuits attire du monde.
+   G.al monte quand les zombies meurent loin du bastion, redescend quand le bastion souffre.
+   vise : profondeur moyenne (part de route parcourue avant de mourir) où il se stabilise ; monte : vitesse ;
+   hp : PV des hordes en plus par niveau ; doux, dur : pertes qui le font baisser un peu, puis nettement.
+   Partie libre seulement : les missions (étoiles) et le défi du jour (score comparable) gardent une difficulté fixe. */
+const AL = {
+  normal:    { vise: 0.44, monte: 1.8, seuil: 0.98, max: 18, hp: 0.10, doux: 0.06, dur: 0.20, baisse: 1 },
+  cauchemar: { vise: 0.46, monte: 1.8, seuil: 0.70, max: 20, hp: 0.085, doux: 0.15, dur: 0.40, baisse: 0 },
+};
+const alOn = () => !!AL[G.diff] && !G.daily && !G.mission && !G.demo;
+const alLv = () => Math.floor(G.al + 1e-6);
+const alMul = () => alOn() ? 1 + AL[G.diff].hp * alLv() : 1;
+// après une vague : rend la variation du niveau affiché
+function alerte(lost, depth) {
+  if (!alOn()) return 0;
+  const A = AL[G.diff], a0 = alLv(), k = (A.vise - depth) / 0.12;
+  // un joueur sous le repère de puissance n'attire personne : l'alerte ne monte qu'au-dessus du seuil, à plein 0,25 plus haut
+  const r = G.power / (advisedPower(G.wave) / Math.pow(alMul(), 1 / DIR.beta)), g = clamp((r - A.seuil) / 0.25, 0, 1);
+  let d = lost >= A.dur ? -2.5 : lost >= A.doux ? -1 : k > 0 ? Math.min(1.5, k) * A.monte * g : Math.max(-0.75, k * 0.75);
+  if (d >= 0 && r < A.seuil) d = -0.5;      // le bruit retombe si le bastion prend du retard
+  if (d < 0) d *= A.baisse;
+  G.al = clamp(G.al + d, 0, A.max); G.alMax = Math.max(G.alMax, alLv());
+  return alLv() - a0;
+}
 // Puissance de feu de référence : celle d'un joueur appliqué à la vague w, mesurée par simulation.
 // La horde suit cette courbe fixe : un joueur qui fait mieux que la référence prend l'avantage.
 const refPower = w => 85 + 5.5 * w * w;
@@ -1555,11 +1594,11 @@ function hordeBudget(w) {
   const e = eff(w);
   // NIGHT_K : les tirs ratés de nuit (15 à 30 %) sont compensés par des hordes un peu moins résistantes
   const th = nightOf(w).horde;
-  return NIGHT_K * shape(w) * (th ? HORDES[th].b : 1) * lateMult(w) * DIR.K * Math.pow(refPower(e), DIR.beta) * (1 + DIR.gamma * (e - 1)) * (1 + DIR.ramp * Math.max(0, e - 10)) * hpMul() * G.mz.horde * G.pressure;
+  return NIGHT_K * shape(w) * (th ? HORDES[th].b : 1) * lateMult(w) * DIR.K * Math.pow(refPower(e), DIR.beta) * (1 + DIR.gamma * (e - 1)) * (1 + DIR.ramp * Math.max(0, e - 10)) * hpMul() * G.mz.horde * G.pressure * alMul();
 }
 // Puissance repère affichée au joueur pour la difficulté choisie
 // repère affiché : 0,8 depuis la V2.2 (chargeurs, surchauffe et réservoirs comptés dans la puissance de feu)
-const advisedPower = w => 0.8 * refPower(eff(w)) * Math.pow(hpMul() * G.mz.horde * lateMult(w) * shape(w) / DIFF.cauchemar.hp, 1 / DIR.beta);
+const advisedPower = w => 0.8 * refPower(eff(w)) * Math.pow(hpMul() * G.mz.horde * lateMult(w) * shape(w) * alMul() / DIFF.cauchemar.hp, 1 / DIR.beta);
 const bunkerMax = () => Math.round(BUNKER_LV[G.bunkerLv].hp * (1 + 0.2 * cardN('sacs')) * (1 + 0.1 * perk('reserve')) * G.mz.hp);
 const bunkerArmor = () => BUNKER_LV[G.bunkerLv].armor + 2 * cardN('blind');
 
@@ -1618,6 +1657,8 @@ const earlyPrime = () => Math.round(eco(G.wave + 1) * (50 + 15 * eff(G.wave + 1)
 const canEarly = () => G.mode === 'wave' && !G.queue.length && !G.paused && (G.won || G.wave < VICTORY);
 // message différé : ignoré si la vague est finie entre-temps
 const later = (ms, fn) => { const g = G, w = G.wave; setTimeout(() => { if (G === g && G.mode === 'wave' && G.wave === w) fn(); }, ms); };
+// message différé dans la journée qui suit une vague
+const later2 = (ms, fn) => { const g = G; setTimeout(() => { if (G === g && G.mode === 'build') fn(); }, ms); };
 function statSources() {
   const out = [{ name: "L'homme", st: G.st.hero }];
   G.defs.forEach(d => out.push({ name: defLabel(d), st: d.st, def: d }));
@@ -1627,6 +1668,8 @@ function statSources() {
   return out;
 }
 const defLabel = d => `${DEF[d.type].name} ${d.no}`;
+const alPct = n => Math.round((AL[G.diff] ? AL[G.diff].hp : 0) * n * 100);
+const alLine = () => `hordes +${alPct(alLv())} % de PV, insignes +${10 * alLv()} %`;
 function startWave() {
   if (G.mode === 'wave') { if (canEarly()) launchWave(true); return; }
   if (G.mode !== 'build') return;
@@ -1660,7 +1703,7 @@ function launchWave(early) {
   G.budget = hordeBudget(G.wave); G.hpScale = G.budget / Math.max(1, baseSum);
   setNight(G.wave);
   G.waveCount += G.queue.length; G.spawnT = early ? 0.5 : 2;
-  G.mode = 'wave'; G.gateTip = null; G.nightTip = false; G.panelOpen = false;
+  G.mode = 'wave'; G.gateTip = null; G.nightTip = false; G.alTip = false; G.panelOpen = false;
   G.next = buildWave(G.wave + 1);
   const np = PATHS.find(p => p.opens === G.wave && G.wave > 1);
   const S0 = waveSummary(q, G.wave);
@@ -1668,7 +1711,7 @@ function launchWave(early) {
   const NN = nightOf(G.wave), nn = nightName(NN);
   if (nn) later(2500, () => toast(`${nn}. ${NN.meteo ? cap1(METEO[NN.meteo].bad) + ' ; ' + METEO[NN.meteo].good + '.' : cap1(HORDES[NN.horde].d)}`, 4600));
   banner(early ? `Vague ${G.wave} appelée` : `Vague ${G.wave}`,
-    `${early ? 'Pas de repos pour les équipes · ' : nn ? nn + ' · ' : 'La nuit tombe · '}${q.length} zombies · ${S0.paths.length > 1 ? 'routes' : 'route'} ${S0.paths.join(', ')}` + (np ? ` · la route ${np.name} s'ouvre` : '') + (S0.boss ? ' · Abomination' : '') + (G.wave === VICTORY && !G.won ? ' · dernière avant la victoire' : ''), true, 2300);
+    `${early ? 'Pas de repos pour les équipes · ' : nn ? nn + ' · ' : 'La nuit tombe · '}${q.length} zombies · ${S0.paths.length > 1 ? 'routes' : 'route'} ${S0.paths.join(', ')}` + (np ? ` · la route ${np.name} s'ouvre` : '') + (S0.boss ? ' · Abomination' : '') + (alOn() && alLv() ? ` · alerte ${alLv()}` : '') + (G.wave === VICTORY && !G.won ? ' · dernière avant la victoire' : ''), true, 2300);
   const fresh = Object.keys(ZTIP).filter(k => zFrom(k) === G.wave);
   const t0 = nn ? 7300 : 2600;
   fresh.forEach((k, i) => later(t0 + i * 4200, () => toast(`Nouveau : ${ZT[k].name}, ${ZTIP[k]}`, 4000)));
@@ -1686,16 +1729,18 @@ function endWave() {
   // le directeur mesure jusqu'où les zombies sont arrivés avant de mourir et ajuste la horde suivante
   const lost = G.waveDmg / bunkerMax(), depth = G.depthN ? G.depthSum / G.depthN : 0.5;
   // objectif : quelques dégâts réguliers (3 à 15 % par vague) plutôt que zéro puis l'effondrement
-  // correction légère (plus ou moins 15 % au total) : la courbe fixe reste la règle
+  // aide légère aux joueurs qui souffrent (jusqu'à -15 %) ; vers le haut, c'est le niveau d'alerte qui agit
   let f = 1;
   if (lost > 0.3) f = 0.93;
   else if (lost > 0.15) f = 0.97;
   else if (lost < 0.02 && depth < 0.55) f = 1.03;
   G.pressure = clamp(G.pressure * f, DIR.pMin, DIR.pMax); G.lastDepth = depth;
+  const alDone = alOn() ? alLv() : 0, dAl = alerte(lost, depth);      // les insignes sont payés au niveau de la vague tenue
   // bilan de la vague
   const src = statSources().filter(x => x.st.wd > 0).sort((a, b) => b.st.wd - a.st.wd);
   const tot = src.reduce((a, x) => a + x.st.wd, 0) || 1;
-  G.report = { from: G.waveFrom, to: G.wave, bonus, prime: G.prime, kills: G.killed, miss: G.shotW ? Math.round(G.missW / G.shotW * 100) : 0, lost: Math.round(Math.max(0, G.hp0 - G.hp) / bunkerMax() * 100),
+  if (dAl > 0 && !META.alh) { META.alh = 1; later2(5600, () => toast(`Vous dominez la nuit, et le bruit attire du monde. Alerte ${alLv()} : ${alLine()}. Touchez le compteur de vagues pour en savoir plus.`, 6500)); }
+  G.report = { from: G.waveFrom, to: G.wave, bonus, al: dAl, prime: G.prime, kills: G.killed, miss: G.shotW ? Math.round(G.missW / G.shotW * 100) : 0, lost: Math.round(Math.max(0, G.hp0 - G.hp) / bunkerMax() * 100),
     rows: src.slice(0, 7).map(x => ({ name: x.name, k: x.st.wk, pct: Math.round(x.st.wd / tot * 100), def: x.def ? G.defs.indexOf(x.def) : -1, lv: x.def ? x.def.lv + 1 : 0 })) };
   G.prime = 0;
   G.superT = 0; G.aim = null;
@@ -1708,7 +1753,7 @@ function endWave() {
   if (!G.won && G.wave >= VICTORY) { G.won = true; victory = true; }
   recordBest();
   // insignes permanents : selon les vagues tenues et la difficulté
-  const ins = DIFF[G.diff].ins * (1 + 0.25 * G.menace) * (PACE * (G.wave - G.waveFrom + 1) + (victory && !G.mission ? 16 : 0));
+  const ins = DIFF[G.diff].ins * (1 + 0.25 * G.menace) * (1 + 0.1 * alDone) * (PACE * (G.wave - G.waveFrom + 1) + (victory && !G.mission ? 16 : 0));
   META.ins += ins; G.insRun += ins; saveMeta(); flushKills();
   G.trk.streak = G.waveDmg > 0.5 ? 0 : G.trk.streak + (G.wave - G.waveFrom + 1);
   if (G.trk.streak >= 8) completeGoal('perfect8');
@@ -2400,9 +2445,10 @@ function recordBest() {
   const r = G.best[G.diff];
   if (G.wave > r.w) r.w = G.wave;
   if (G.won) { r.won = true; r.m = Math.max(r.m || 0, G.menace); }
+  r.al = Math.max(r.al || 0, G.alMax);
   try { localStorage.setItem(BKEY2, JSON.stringify(G.best)); } catch (e) {}
 }
-const recText = b => DIFF_ORDER.filter(k => b[k].w > 0).map(k => `${DIFF[k].name} : vague ${b[k].w}${b[k].won ? ' (victoire' + (b[k].m ? ', Menace ' + b[k].m : '') + ')' : ''}`).join(' · ');
+const recText = b => DIFF_ORDER.filter(k => b[k].w > 0).map(k => `${DIFF[k].name} : vague ${b[k].w}${[b[k].won && 'victoire', b[k].m && 'Menace ' + b[k].m, b[k].al && 'alerte ' + b[k].al].filter(Boolean).map((x, i, L) => (i ? ', ' : ' (') + x + (i === L.length - 1 ? ')' : '')).join('')}`).join(' · ');
 // fin de mission : étoiles (PV perdus sur toute la mission), défis, récompenses ; la sauvegarde est effacée
 const starsOf = frac => frac <= 0.2 ? 3 : frac <= 0.6 ? 2 : 1;
 function missionWon() {
@@ -2489,7 +2535,7 @@ const dropSave = k => { try { localStorage.removeItem(SAVE_KEYS[k]); } catch (e)
 const allSaves = () => Object.keys(SAVE_KEYS).map(k => ({ k, s: readSave(k) })).filter(x => x.s).sort((a, b) => (b.s.t || 0) - (a.s.t || 0));
 const saveLabel = ({ k, s }) => k === 'mission' ? `Mission ${(MIS(s.mission.id) || {}).n || ''} · vague ${s.wave + 1}` : k === 'defi' ? `Défi du jour · vague ${s.wave + 1}` : `Partie libre · vague ${s.wave + 1} · ${DIFF[s.diff || 'normal'].name}`;
 const saveData = () => ({ v:6, chance:G.chance || 0, t:Date.now(), wave:G.wave, money:G.money, bunkerLv:G.bunkerLv, hp:G.hp, mods:G.mods, modKit:G.modKit, light:G.light, crew:G.crew, seed:G.seed,
-      weapons:G.weapons, equipped:G.equipped, unlocked:G.unlocked, defTech:G.defTech, bonus:G.bonus, pressure:G.pressure,
+      weapons:G.weapons, equipped:G.equipped, unlocked:G.unlocked, defTech:G.defTech, bonus:G.bonus, pressure:G.pressure, al:Math.round(G.al * 100) / 100, alMax:G.alMax,
       diff:G.diff, won:G.won, st:G.st, defNo:G.defNo, menace:G.menace, daily:G.daily, trk:G.trk, draftN:G.draftN, prevBest:G.prevBest, mission:G.mission, dmgTot:G.dmgTot || 0, cards:G.cards, draft:G.draft, draftsDue:G.draftsDue, nextDraft:G.nextDraft, rerolls:G.rerolls, insRun:G.insRun,
       defs:G.defs.map(d => ({ type:d.type, c:d.c, r:d.r, lv:d.lv, spent:d.spent, st:d.st, no:d.no, tgt:d.tgt, kit:d.kit || 0, spec:d.spec || null, fat:d.fat || 0, now:d.now || 0 })) });
 function saveGame() {
@@ -2519,7 +2565,7 @@ function newGame(fromSave, diff, opts) {
     WEAPONS.forEach(w => { if (d.weapons[w.id]) G.weapons[w.id] = d.weapons[w.id]; });
     G.equipped = G.weapons[d.equipped] && G.weapons[d.equipped].owned ? d.equipped : 'glock';
     G.unlocked = d.unlocked || {}; G.defTech = Object.assign(G.defTech, d.defTech || {}); G.bonus = Object.assign(G.bonus, d.bonus || {});
-    G.pressure = clamp(d.pressure || 1, DIR.pMin, DIR.pMax); G.won = !!d.won;
+    G.pressure = clamp(d.pressure || 1, DIR.pMin, DIR.pMax); G.al = +d.al || 0; G.alMax = +d.alMax || 0; G.won = !!d.won;
     if (d.st) Object.keys(G.st).forEach(k => { if (d.st[k]) G.st[k] = Object.assign(newSt(), d.st[k]); });
     d.defs.forEach(x => { const mv = CUR_MAP === 'carrefour' && TRAP_MOVED[x.c + ',' + x.r]; if (mv && DEF[x.type].place === 'path' && !d.defs.some(y => y.c === mv[0] && y.r === mv[1])) { x.c = mv[0]; x.r = mv[1]; }
       if (G.unlocked[x.type]) { const dd = addDef(x.type, x.c, x.r, x.lv || 0, x.spent); if (x.st) dd.st = Object.assign(newSt(), x.st); if (x.no) dd.no = x.no; if (x.tgt && TGT[x.tgt]) dd.tgt = x.tgt; if (x.kit) dd.kit = 1; if (x.spec && SPEC[x.type] && SPEC[x.type].v[x.spec]) dd.spec = x.spec; if (x.fat) dd.fat = x.fat; if (x.now) dd.now = x.now; } });
@@ -2702,7 +2748,8 @@ function act(a, ds) {
     case 'tac': G.tac = !G.tac; G.slotMenu = null; G.selected = null; G.nightTip = false; G.gateTip = null; break;
     case 'guideOff': META.guide = 1; saveMeta(); GUIDE.t = 0; guideTick(1); return;
     case 'guideOn': META.guide = 0; GUIDE.vu = 0; saveMeta(); { const b = document.querySelector('#overlay [data-act=guideOn]'); if (b) { b.textContent = 'Le guide reviendra à votre prochaine partie'; b.disabled = true; } } return;
-    case 'nights': G.nightTip = !G.nightTip; G.gateTip = null; G.slotMenu = null; G.wpOpen = false; renderAll(); return;
+    case 'alerte': G.alTip = !G.alTip; G.nightTip = false; G.gateTip = null; G.slotMenu = null; G.wpOpen = false; renderAll(); return;
+    case 'nights': G.nightTip = !G.nightTip; G.alTip = false; G.gateTip = null; G.slotMenu = null; G.wpOpen = false; renderAll(); return;
     case 'startWave': G.gateTip = null; startWave(); return;
     case 'reroll': if (G.draft && G.rerolls > 0) { G.rerolls--; makeDraft(true); saveGame(); } return;
     case 'hq': showOverlay('hq'); return;
@@ -2779,6 +2826,7 @@ function onTap(wx, wy, sx, sy) {
   if (G.panelOpen) { if (G.tab === 'def') G.selected = null; G.panelOpen = false; renderAll(); return; }
   if (G.gateTip !== null) { G.gateTip = null; renderGates(); return; }
   if (G.nightTip) { G.nightTip = false; renderNight(); return; }
+  if (G.alTip) { G.alTip = false; renderAlTip(); return; }
   const prev = G.slotMenu;
   if (prev) {
     if (prev.def) G.selected = null;
@@ -2823,10 +2871,11 @@ function banner(title, sub, red, ms) {
 }
 function renderRecap() {
   const el = $('recap'), R = G.report;
-  if (!(G.mode === 'build' && R && !G.treeOpen && !G.panelOpen && !G.slotMenu && !G.wpOpen && !G.nightTip)) { el.classList.add('hide'); return; }
+  if (!(G.mode === 'build' && R && !G.treeOpen && !G.panelOpen && !G.slotMenu && !G.wpOpen && !G.nightTip && !G.alTip)) { el.classList.add('hide'); return; }
   const w = G.wave + 1; G.power = firepower(); const weak = G.next && G.power < advisedPower(w) * 0.8;
   el.innerHTML = `<span class="rc ${R.lost > 0 ? 'hit' : ''}">${R.lost > 0 ? ICO.hit : ICO.check}</span><div class="rt"><b>Vague ${R.to} repoussée</b><span>${fmt(R.kills)} abattus · ${R.lost > 0 ? 'bastion -' + R.lost + ' %' : 'bastion intact'} · +${fmt(R.bonus + (R.prime || 0))}</span>` +
-    (weak ? `<em>Puissance sous le repère pour la vague ${w}</em>` : '') + `</div><button class="btn buy" data-act="openReport">Bilan</button>${XBTN('closeReport')}`;
+    (R.al ? `<em class="${R.al > 0 ? 'al' : 'ok'}">Alerte ${alLv()} (${R.al > 0 ? '+' : ''}${R.al}) : ${alLv() ? `hordes +${alPct(alLv())}\u00a0%` : 'hordes normales'}</em>` : '') +
+    (weak && !(R.al > 0) ? `<em>Puissance sous le repère pour la vague ${w}</em>` : '') + `</div><button class="btn buy" data-act="openReport">Bilan</button>${XBTN('closeReport')}`;
   el.classList.remove('hide');
 }
 // Entrées des routes : nombre de zombies de la prochaine vague par route (Kingdom Rush)
@@ -2879,6 +2928,17 @@ function nightStrip(w0) {
     L.push(`<div class="nc ${w === w0 ? 'on' : ''}"><small>${w}</small><span class="ic">${nIcons(n)}</span><span class="ex">${b ? `<i class="bo" title="Abomination">${SKULL}</i>` : ''}${np ? `<i class="ro" title="Nouvelle route">${NICO.route}</i>` : ''}${dr ? `<i class="ca" title="Carte à l'aube">${NICO.carte}</i>` : ''}</span></div>`);
   }
   return `<div class="nstrip">${L.join('')}</div><div class="nleg"><span><i class="bo">${SKULL}</i>Abomination</span><span><i class="ro">${NICO.route}</i>nouvelle route</span><span><i class="ca">${NICO.carte}</i>carte à l'aube</span></div>`;
+}
+function renderAlTip() {
+  const t = $('alTip'); if (!G.alTip || !(G.mode === 'build' || G.mode === 'wave') || G.treeOpen || G.panelOpen) { G.alTip = false; t.classList.add('hide'); return; }
+  const n = alLv(), C = G.diff === 'cauchemar';
+  t.innerHTML = alOn() ? `<small class="tk">Niveau d'alerte</small><b class="tt">${n ? 'Alerte ' + n : 'Aucune alerte'}</b>` +
+      (n ? `<div class="ne bad">PV des hordes +${alPct(n)}\u00a0%</div><div class="ne pay">insignes +${10 * n}\u00a0%</div>` : '') +
+      `<div class="ne">Elle monte quand votre puissance dépasse le repère et que les zombies tombent loin du bastion.</div>` +
+      `<div class="ne">${C ? 'En Cauchemar, elle ne redescend jamais.' : 'Elle redescend quand le bastion perd des PV.'}</div>` +
+      (n >= AL[G.diff].max ? '<div class="note">Niveau maximal.</div>' : `<div class="altb"><i style="width:${Math.round((G.al - n) * 100)}%"></i></div><div class="note">vers l'alerte ${n + 1}</div>`)
+    : `<small class="tk">Niveau d'alerte</small><b class="tt">Difficulté fixe</b><div class="ne">${G.diff === 'facile' && !G.mission && !G.daily ? "En Facile, les hordes ne s'adaptent pas à votre niveau." : 'En mission et au défi du jour, tout le monde affronte les mêmes hordes.'}</div>`;
+  t.classList.remove('hide');
 }
 // médaillon à droite de la rose des vents : la nuit qui vient (le jour) ou la nuit en cours
 function renderNight() {
@@ -3077,6 +3137,7 @@ function nextWaveCard() {
   return `<div class="sect">Prochaine vague · ${w}${w === VICTORY && !G.won ? ' · la dernière avant la victoire' : ''}</div><div class="card"><div class="zl">${S.types.map(([k, n]) => zChip(k, n)).join('')}</div>` +
     `<div class="note">${S.total} zombies · ${S.paths.length > 1 ? 'routes' : 'route'} ${S.paths.join(', ')}${S.fresh.length ? ' · nouveau : ' + S.fresh.join(', ') : ''}</div>` +
     (nn ? `<div class="nrow" style="--c:${nCol(N)}"><span class="ic">${nIcons(N)}</span><div><b>${nn}</b>${nightLines(N)}</div></div>` : '') +
+    (alOn() && alLv() ? `<div class="ne bad" style="margin:0 0 8px">Alerte ${alLv()} : ${nbsp(alLine())}.</div>` : '') +
     `<div class="pmeter"><i style="width:${Math.min(100, k / 1.4 * 100)}%;background:linear-gradient(90deg,${col}99,${col})"></i><span class="mk" style="left:${100 / 1.4}%"></span></div>` +
     `<div class="plab"><span>Puissance de feu <b style="color:${col}">${fmt(G.power)}</b></span><span>repère ${DIFF[G.diff].name} <b>${fmt(A)}</b></span></div>` +
     (k < 0.8 ? `<div class="note" style="color:#f0a08a;margin-top:6px">Nettement sous le repère : une horde peut percer d'un coup. Renforcez tours, pièges et bastion.</div>` : '') + '</div>' +
@@ -3254,15 +3315,17 @@ function renderButtons() {
 
   $('weaponBar').classList.toggle('hide', G.panelOpen || !(G.mode === 'build' || G.mode === 'wave'));
 }
-function renderAll() { renderTac(); renderNight(); renderGates(); renderRecap(); renderTreeBadge(); renderSlotMenu(); renderBonusBar(true); renderPanel(); renderTree(); renderWeaponBar(); renderWaveBtn(); renderPlaceBar(); renderButtons(); hud(true); requestAnimationFrame(fit); }
+function renderAll() { renderTac(); renderAlTip(); renderNight(); renderGates(); renderRecap(); renderTreeBadge(); renderSlotMenu(); renderBonusBar(true); renderPanel(); renderTree(); renderWeaponBar(); renderWaveBtn(); renderPlaceBar(); renderButtons(); hud(true); requestAnimationFrame(fit); }
 
 let hudCache = '';
 function hud(force) {
   const max = bunkerMax();
-  const key = G.wave + '|' + Math.floor(G.money) + '|' + Math.ceil(G.hp) + '|' + G.mode + '|' + (G.queue.length + G.zombies.length) + '|' + G.queue.length + '|' + G.paused;
+  const key = G.wave + '|' + Math.floor(G.money) + '|' + Math.ceil(G.hp) + '|' + G.mode + '|' + (G.queue.length + G.zombies.length) + '|' + G.queue.length + '|' + G.paused + '|' + alLv() + G.diff;
   if (!force && key === hudCache) return;
   hudCache = key;
   $('hudWave').textContent = G.won || G.mode === 'title' ? G.wave : `${G.wave}/${VICTORY}`;
+  const ab = $('alBadge'), an = alOn() ? alLv() : 0;
+  if (ab.dataset.n !== String(an)) { const up = an > (+ab.dataset.n || 0); ab.dataset.n = an; ab.classList.toggle('hide', !an); ab.innerHTML = AICO.alerte + an; ab.classList.remove('up'); if (up) { void ab.offsetWidth; ab.classList.add('up'); } }
   $('hudMoney').textContent = fmt(G.money);
   $('hpFill').style.width = clamp(G.hp / max * 100, 0, 100) + '%';
   $('hpText').textContent = fmt(Math.ceil(G.hp));
@@ -3286,6 +3349,7 @@ function hudFrame() {
 
 // pictogrammes de l'accueil et de l'aide
 const AICO = {
+  alerte: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.200 6 2.200l4 4M2 10.200l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   camp: sv24('<path d="M6 21V3.500M6 4.500h11l-2.600 4 2.600 4H6" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>'),
   libre: sv24('<path d="M7.500 8a4 4 0 1 0 0 8c3.200 0 5.800-8 9-8a4 4 0 1 1 0 8c-3.200 0-5.800-8-9-8z" fill="none" stroke="currentColor" stroke-width="2.300"/>'),
   jour: sv24('<rect x="4" y="5.500" width="16" height="14.500" rx="2.500" fill="none" stroke="currentColor" stroke-width="2.100"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4" stroke="currentColor" stroke-width="2.100" stroke-linecap="round"/><circle cx="12" cy="15" r="1.800" fill="currentColor"/>'),
@@ -3305,7 +3369,7 @@ function showOverlay(kind) {
   OVK = kind; document.body.classList.toggle('accueil', G.mode === 'title');
   const o = $('overlay'), saves = allSaves(), sv = k => (saves.find(x => x.k === k) || {}).s, best = G ? G.best : loadBest(), rt = recText(best);
   let h = '<div class="ov">';
-  const insLine = () => `<div class="rec">Insignes gagnés : <span class="ins">+${fmt(G.insRun)}</span> · en réserve : ${fmt(META.ins)}. À dépenser au Quartier général.</div>`;
+  const insLine = () => `<div class="rec">Insignes gagnés : <span class="ins">+${fmt(G.insRun)}</span> · en réserve : ${fmt(META.ins)}. À dépenser au Quartier général.</div>` + (G.alMax ? `<div class="rec">Alerte la plus haute : <b>${G.alMax}</b>${best[G.diff] && best[G.diff].al > G.alMax ? ` · votre record : ${best[G.diff].al}` : ' · votre record'}</div>` : '');
   if (kind === 'draft') {
     h += `<h2 style="color:var(--khaki)">Ravitaillement</h2><div class="sub">Vague ${G.wave} tenue. Choisissez une carte, valable pour toute la partie.</div>` +
       G.draft.map(id => { const C = CARDS[id], n = cardN(id); return `<button class="dcard" style="--c:${CAT_COL[C.cat]}" data-act="card" data-id="${id}"><span class="dk">${C.cat}</span><b>${C.name}</b><div class="dd">${cardDesc(id)}</div>${n && id !== 'ravit' ? `<div class="ds">Déjà prise ${n} fois · maximum ${C.max}</div>` : ''}</button>`; }).join('') +
@@ -3414,6 +3478,7 @@ function showOverlay(kind) {
       aideRow(AICO.defis, "L'homme", 'Il tire seul. Touchez un zombie pour en faire sa cible.') +
       aideRow(NICO.calme, 'La nuit', 'Dans le noir, les tirs ratent plus souvent. Protégez les lampes, montez l\'éclairage.') +
       aideRow(NICO.orage, 'Les nuits particulières', 'Le médaillon en haut à gauche annonce la météo et les hordes à venir.') +
+      aideRow('<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.200 6 2.200l4 4M2 10.200l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/></svg>', "L'alerte", 'Dominez une nuit, et les suivantes seront plus dures mais plus payantes. Partie libre seulement.') +
       aideRow(NICO.carte, 'Ravitaillement', `Toutes les ${DRAFT_EVERY} vagues, une carte au choix, valable toute la partie.`) +
       aideRow(AICO.qg, 'Insignes', 'Chaque nuit tenue en rapporte. Ils achètent des avantages permanents au Quartier général.') +
       (META.guide ? `<button class="big alt" data-act="guideOn">Revoir le guide pas à pas</button>` : '') +
@@ -5395,7 +5460,7 @@ panel.addEventListener('click', e => { const b = e.target.closest('[data-act]');
 $('weaponBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('placeBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('slotMenu').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); });
-['gates', 'gateTip', 'recap', 'pauseBar', 'nightPill', 'nightTip', 'tacBtn', 'guide'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); }));
+['gates', 'gateTip', 'recap', 'pauseBar', 'nightPill', 'nightTip', 'tacBtn', 'guide', 'hud', 'alTip'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); }));
 $('bonusBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('overlay').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 // curseurs des réglages
@@ -5451,6 +5516,7 @@ requestAnimationFrame(frame);
 
 // Accès pour les tests automatisés
 window.__DB = {
+  AL, alLv, alMul, alOn, alerte, repairRate,
   get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, canChance, secondChance, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, SYN, MIX, progCode, progLire, progResume, SPEC, buySpec, zPort, KMARK, guideStep, tactic, bestNest, flushKills, startDemo, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
 };
 })();
