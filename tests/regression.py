@@ -138,6 +138,29 @@ async def t_nuits():
             await J(page, "(k) => { const G = __DB.G; G.wx = { k, a: 1 }; G.wet = G.snow = 0.7; G.night = 1; G.flashL = 1.4; G.bolts = [{ x: 100, y: 200, t: 0, life: 0.45, s: 5 }]; G.rings = [{ x: 100, y: 200, t: 0.1, life: 0.8, r: 100 }]; __DB.draw(); }", k)
         await sans_erreur(err, 'nuits')
 
+async def t_son():
+    """Fabrication des sons après le premier appui, ambiances, voix libérées, volumes."""
+    async with page_jeu() as (page, err):
+        ok(await J(page, "() => __DB.SND.ctx === null"), 'aucun son avant le premier appui')
+        await page.click('#overlay [data-act=reglages]'); await page.wait_for_timeout(100)
+        for _ in range(60):
+            if await J(page, "() => __DB.SYN.LISTE.every(([n, k]) => (__DB.SND.buf[n] || []).length === k)"): break
+            await page.wait_for_timeout(200)
+        r = await J(page, "() => { const S = __DB.SND, L = __DB.SYN.LISTE; return [S.ctx && S.ctx.state, L.filter(([n, k]) => (S.buf[n] || []).length !== k).map(q => q[0]), L.filter(([n]) => !__DB.MIX[n]).map(q => q[0])]; }")
+        ok(r[0] == 'running' and not r[1], f'tous les sons fabriqués {r}'); ok(not r[2], 'chaque son a son volume')
+        await bot(page)
+        await J(page, "() => { __DB.newGame(null, 'normal'); JOUEUR.acheter('equilibre'); __DB.G.nplan[1] = { meteo: 'pluie' }; __DB.startWave(); __DB.G.speed = 3; }"); await page.wait_for_timeout(3500)
+        l = await J(page, "() => Object.keys(__DB.SND.lits).sort()")
+        ok('litPluie' in l and 'litNuit' in l, f'ambiances de la nuit de pluie {l}')
+        inconnus = await J(page, "() => { const S = __DB.SND, vus = new Set(), p = S.play; const src = document.documentElement.innerHTML; for (const m of src.matchAll(/SND\\.play\\((?:[^()]*\\? )?'([a-zA-Z]+)'(?: : '([a-zA-Z]+)')?/g)) { vus.add(m[1]); if (m[2]) vus.add(m[2]); } return [...vus].filter(k => k !== 'feu' && !__DB.MIX[k]); }")
+        ok(not inconnus, f'aucun son inconnu demandé {inconnus}')
+        await J(page, "() => { __DB.G.zombies = []; __DB.G.queue = []; __DB.G.mode = 'build'; __DB.SND.buf.x = null; }"); await page.wait_for_timeout(6500)
+        r = await J(page, "() => [__DB.SND.voix, Object.keys(__DB.SND.lits)]")
+        ok(r[0] == 0 and 'litPluie' not in r[1], f'voix libérées, ambiance de pluie coupée {r}')
+        await J(page, "() => { __DB.SET.sfx = 0; __DB.SET.amb = 0; __DB.SND.level(); }")
+        ok(await J(page, "() => __DB.SND.fx.gain.value === 0 && __DB.SND.am.gain.value === 0"), 'volumes à zéro')
+        await sans_erreur(err, 'son')
+
 async def t_missions():
     async with page_jeu() as (page, err):
         await bot(page)

@@ -645,7 +645,7 @@ function completeGoal(id) {
   if (META.done[id]) return;
   const g = GOALS.find(x => x.id === id); if (!g) return;
   META.done[id] = true; META.ins += g.ins; if (G) G.insRun += g.ins; saveMeta();
-  setTimeout(() => toast(`Défi réussi : ${g.name}. +${g.ins} insignes`, 3800), 400);
+  setTimeout(() => { toast(`Défi réussi : ${g.name}. +${g.ins} insignes`, 3800); SND.play('carte', null, { v: 1.12 }); }, 400);
 }
 const PERKS = {
   tresor:   { name: 'Trésor de guerre', desc: r => `+${100 * r} d'argent au départ`, cost: [4, 8, 14] },
@@ -699,27 +699,27 @@ let CUR_MAP = null;
 
 // Armes de l'homme (ordre de progression)
 const WEAPONS = [
-  { id:'glock',  name:'Pistolet 9 mm',           short:'Pistolet',   kind:'bullet',   dmg:10,  rate:2.5, range:115, pierce:1, ap:0,    cost:0,     snd:'shot',
+  { id:'glock',  name:'Pistolet 9 mm',           short:'Pistolet',   kind:'bullet',   dmg:10,  rate:2.5, range:115, pierce:1, ap:0,    cost:0,     snd:'pistolet',
     note:"Arme de poing réglementaire, 17 coups." },
-  { id:'mp5',    name:'Pistolet-mitrailleur 9 mm', short:'PM 9 mm',        kind:'bullet',   dmg:7,   rate:8,   range:115, pierce:1, ap:0,    cost:350,   snd:'shot',
+  { id:'mp5',    name:'Pistolet-mitrailleur 9 mm', short:'PM 9 mm',        kind:'bullet',   dmg:7,   rate:8,   range:115, pierce:1, ap:0,    cost:350,   snd:'pm',
     note:"Pistolet-mitrailleur 9 mm des unités d'intervention." },
-  { id:'benelli',name:'Fusil de combat calibre 12', short:'Fusil à pompe', kind:'shotgun',  dmg:9,   rate:1.5, range:110, pellets:6, spread:0.5, ap:0, cost:650, snd:'shotgun',
+  { id:'benelli',name:'Fusil de combat calibre 12', short:'Fusil à pompe', kind:'shotgun',  dmg:9,   rate:1.5, range:110, pellets:6, spread:0.5, ap:0, cost:650, snd:'pompe',
     note:"Fusil de combat semi-automatique, 7 cartouches." },
-  { id:'hk416',  name:"Fusil d'assaut 5,56 mm",   short:"Fusil d'assaut",     kind:'bullet',   dmg:16,  rate:6,   range:160, pierce:1, ap:0.1,  cost:1200,  snd:'shot',
+  { id:'hk416',  name:"Fusil d'assaut 5,56 mm",   short:"Fusil d'assaut",     kind:'bullet',   dmg:16,  rate:6,   range:160, pierce:1, ap:0.1,  cost:1200,  snd:'fusil',
     note:"Fusil d'assaut réglementaire des unités de combat." },
-  { id:'scar',   name:'Fusil de précision 7,62 mm', short:'Fusil 7,62',     kind:'bullet',   dmg:55,  rate:1.7, range:190, pierce:2, ap:0.3,  cost:2000,  snd:'heavy',
+  { id:'scar',   name:'Fusil de précision 7,62 mm', short:'Fusil 7,62',     kind:'bullet',   dmg:55,  rate:1.7, range:190, pierce:2, ap:0.3,  cost:2000,  snd:'lourd',
     note:"Fusil de précision semi-automatique 7,62 mm." },
-  { id:'minimi', name:'Mitrailleuse légère 5,56 mm', short:'Mitr. légère',     kind:'bullet',   dmg:15,  rate:12,  range:165, pierce:1, ap:0.1,  cost:3000,  snd:'shot',
+  { id:'minimi', name:'Mitrailleuse légère 5,56 mm', short:'Mitr. légère',     kind:'bullet',   dmg:15,  rate:12,  range:165, pierce:1, ap:0.1,  cost:3000,  snd:'mitr',
     note:"Mitrailleuse légère 5,56 mm." },
-  { id:'m32',    name:'Lance-grenades 40 mm',      short:'Lance-grenades',        kind:'explosive',dmg:70,  rate:1.5, range:170, radius:42, speed:260, ap:0.3, cost:4200, snd:'thump',
+  { id:'m32',    name:'Lance-grenades 40 mm',      short:'Lance-grenades',        kind:'explosive',dmg:70,  rate:1.5, range:170, radius:42, speed:260, ap:0.3, cost:4200, snd:'tube',
     note:"Lance-grenades revolver 40 mm à 6 coups." },
-  { id:'hecate', name:'Fusil anti-matériel 12,7 mm', short:'Anti-matériel',  kind:'bullet',   dmg:340, rate:0.75,range:220, pierce:4, ap:0.85, cost:6500,  snd:'heavy',
+  { id:'hecate', name:'Fusil anti-matériel 12,7 mm', short:'Anti-matériel',  kind:'bullet',   dmg:340, rate:0.75,range:220, pierce:4, ap:0.85, cost:6500,  snd:'precision',
     note:"Fusil anti-matériel 12,7 mm de l'armée française." },
-  { id:'m2flame',name:'Lance-flammes dorsal',      short:'Lance-flammes', kind:'flame', dmg:9,   rate:15,  range:70,  cone:0.42, burn:22, ap:1, cost:8500, snd:'flame',
+  { id:'m2flame',name:'Lance-flammes dorsal',      short:'Lance-flammes', kind:'flame', dmg:9,   rate:15,  range:70,  cone:0.42, burn:22, ap:1, cost:8500, snd:'feu',
     note:"Lance-flammes dorsal, portée efficace d'environ 20 m." },
-  { id:'carlg',  name:'Canon sans recul 84 mm',    short:'Sans recul',kind:'explosive',dmg:300, rate:0.55,range:190, radius:65, speed:330, ap:0.5, cost:12000, snd:'boom',
+  { id:'carlg',  name:'Canon sans recul 84 mm',    short:'Sans recul',kind:'explosive',dmg:300, rate:0.55,range:190, radius:65, speed:330, ap:0.5, cost:12000, snd:'roquette',
     note:"Arme multirôle sans recul de 84 mm." },
-  { id:'shmel',  name:'Lance-roquettes thermobarique', short:'Thermobarique',      kind:'explosive',dmg:760, rate:0.32,range:200, radius:105,speed:230, ap:0.6, burn:60, cost:17000, snd:'boom',
+  { id:'shmel',  name:'Lance-roquettes thermobarique', short:'Thermobarique',      kind:'explosive',dmg:760, rate:0.32,range:200, radius:105,speed:230, ap:0.6, burn:60, cost:17000, snd:'roquette',
     note:"Lance-roquettes thermobarique portable : l'arme finale." },
 ];
 const WBY = Object.fromEntries(WEAPONS.map(w => [w.id, w]));
@@ -1116,56 +1116,228 @@ function freshState() {
 }
 
 /* =========================================================
-   SON (WebAudio synthétisé, aucun fichier)
+   SON (V4.0) : tout est synthétisé au premier appui, aucun fichier à télécharger.
+   SYN fabrique les échantillons (calcul pur) ; SND les joue : bus effets et ambiance, compresseur,
+   position gauche-droite, hauteur variée, nombre de voix limité.
    ========================================================= */
-const SP = {
-  shot:   { ft:'highpass', f:1300, v:0.22, d:0.06, gap:0.05 },
-  heavy:  { ft:'lowpass',  f:1600, v:0.5,  d:0.22, gap:0.09, tone:130 },
-  shotgun:{ ft:'lowpass',  f:2400, v:0.45, d:0.15, gap:0.08 },
-  thump:  { ft:'lowpass',  f:900,  v:0.35, d:0.12, gap:0.08, tone:220 },
-  boom:   { ft:'lowpass',  f:420,  v:0.85, d:0.65, gap:0.09, tone:85 },
-  flame:  { ft:'bandpass', f:650,  v:0.16, d:0.14, gap:0.11 },
-  glass:  { ft:'highpass', f:4200, v:0.25, d:0.18, gap:0.1 },
-  roar:   { ft:'lowpass',  f:320,  v:0.8,  d:1.1,  gap:0.6,  tone:70 },
-  thunder:{ ft:'lowpass',  f:240,  v:0.8,  d:1.4,  gap:0.6,  tone:48 },
-  thud:   { ft:'lowpass',  f:280,  v:0.4,  d:0.16, gap:0.3,  tone:65 },
-  click:  { ft:'highpass', f:3200, v:0.1,  d:0.03, gap:0.03 },
-  horn:   { ft:'bandpass', f:500,  v:0.15, d:0.7,  gap:0.5,  tone:210, sq:true },
+const SYN = (() => {
+  const SR = 32000, SB = 22050, TAU = Math.PI * 2;
+  let sr = SR, seed = 1;
+  const rn = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const nz = () => rn() * 2 - 1, ex = (t, d) => t < 0 ? 0 : Math.exp(-t * 6.9 / d);
+  const env = (t, a, d) => t < a ? t / a : Math.exp(-(t - a) * 6.9 / d);
+  const gen = (s, fn) => { const x = new Float32Array(Math.round(s * sr)); for (let i = 0; i < x.length; i++) x[i] = fn(i / sr, i); return x; };
+  const noise = (s, a, d) => gen(s, t => nz() * env(t, a, d));
+  // oscillateur : f nombre ou fonction du temps ; forme sinus, scie ou carré adouci
+  const osc = (s, f, a, d, form) => { let p = rn(); const F = typeof f === 'function' ? f : () => f; return gen(s, t => { p += F(t) / sr; p -= Math.floor(p); const v = form === 'saw' ? p * 2 - 1 : form === 'sq' ? Math.tanh(Math.sin(p * TAU) * 6) : Math.sin(p * TAU); return v * env(t, a, d); }); };
+  // filtre biquad en place ; f peut varier dans le temps (recalculé toutes les 32 valeurs)
+  function filt(x, type, f, q) {
+    q = q || 0.8; const F = typeof f === 'function' ? f : null; let b0 = 0, b1 = 0, b2 = 0, a1 = 0, a2 = 0, x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    const set = fr => { const w = TAU * Math.min(sr * 0.47, Math.max(12, fr)) / sr, c = Math.cos(w), al = Math.sin(w) / (2 * q), a0 = 1 + al;
+      if (type === 'lp') { b0 = (1 - c) / 2; b1 = 1 - c; b2 = b0; } else if (type === 'hp') { b0 = (1 + c) / 2; b1 = -(1 + c); b2 = b0; } else { b0 = al; b1 = 0; b2 = -al; }
+      b0 /= a0; b1 /= a0; b2 /= a0; a1 = -2 * c / a0; a2 = (1 - al) / a0; };
+    if (!F) set(f);
+    for (let i = 0; i < x.length; i++) { if (F && (i & 31) === 0) set(F(i / sr)); const v = x[i], y = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; x[i] = y; }
+    return x;
+  }
+  const mix = (a, b, t, g, wrap) => { let o = Math.round((t || 0) * sr); g = g == null ? 1 : g; for (let i = 0; i < b.length; i++) { let k = i + o; if (k >= a.length) { if (!wrap) break; k %= a.length; } a[k] += b[i] * g; } return a; };
+  const sat = (x, d) => { for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] * d); return x; };
+  const norm = (x, p) => { let m = 1e-6; for (const v of x) if (Math.abs(v) > m) m = Math.abs(v); const k = (p || 0.9) / m; for (let i = 0; i < x.length; i++) x[i] *= k; const n = Math.min(x.length, Math.round(0.006 * sr)); for (let i = 0; i < n; i++) x[x.length - 1 - i] *= i / n; return x; };
+  // boucle sans raccord : la fin se fond dans le début
+  const loop = (x, s) => { const n = Math.round(s * sr), L = x.length - n, o = x.slice(0, L); for (let i = 0; i < n; i++) { const k = i / n; o[i] = x[i] * Math.sqrt(k) + x[L + i] * Math.sqrt(1 - k); } return o; };
+  const silence = s => new Float32Array(Math.round(s * sr));
+  const tick = (f, d, q) => filt(noise(d * 3, 0.0003, d), 'bp', f, q || 1.5);
+
+  /* ---------- armes ---------- */
+  function shot(o) {
+    const x = silence(o.len);
+    mix(x, filt(noise(o.len, 0.0004, o.ck), 'hp', o.hp), 0, 1);
+    mix(x, filt(noise(o.len, 0.0006, o.bl), 'lp', o.lp), 0, 1.5);
+    mix(x, osc(o.len, t => o.f1 + (o.f0 - o.f1) * Math.exp(-t * 55), 0.001, o.th), 0, o.tg);
+    mix(x, filt(noise(o.len, 0.014, o.tl), 'lp', o.tf), 0.012, o.tk);
+    (o.ec || []).forEach(([t, g]) => mix(x, filt(noise(0.35, 0.01, 0.3), 'lp', 900), t, g));
+    if (o.me) { mix(x, tick(2600, 0.012, 4), 0.045, 0.5); mix(x, tick(3700, 0.01, 5), 0.075, 0.35); }
+    return sat(norm(x, 1), o.dr);
+  }
+  const SHOT = {
+    pistolet: { len: 0.32, ck: 0.05, hp: 1700, bl: 0.075, lp: 3600, f0: 260, f1: 100, th: 0.07, tg: 0.8, tl: 0.26, tf: 1500, tk: 0.35, dr: 1.9 },
+    pm:       { len: 0.2,  ck: 0.035, hp: 2100, bl: 0.05, lp: 3000, f0: 220, f1: 115, th: 0.05, tg: 0.6, tl: 0.15, tf: 1400, tk: 0.22, dr: 1.6, me: 1 },
+    pompe:    { len: 0.7,  ck: 0.06, hp: 1100, bl: 0.2,  lp: 2500, f0: 170, f1: 52,  th: 0.2,  tg: 1.3, tl: 0.55, tf: 1000, tk: 0.5, dr: 2.4 },
+    fusil:    { len: 0.42, ck: 0.055, hp: 2300, bl: 0.09, lp: 4800, f0: 250, f1: 82, th: 0.09, tg: 0.9, tl: 0.36, tf: 1700, tk: 0.4, dr: 2.1 },
+    lourd:    { len: 0.7,  ck: 0.06, hp: 1900, bl: 0.13, lp: 4000, f0: 210, f1: 60, th: 0.15, tg: 1.1, tl: 0.6, tf: 1400, tk: 0.5, dr: 2.4, ec: [[0.19, 0.18]] },
+    mitr:     { len: 0.3,  ck: 0.04, hp: 1500, bl: 0.085, lp: 3300, f0: 185, f1: 72, th: 0.09, tg: 1.1, tl: 0.24, tf: 1100, tk: 0.32, dr: 2.1, me: 1 },
+    precision:{ len: 1.5,  ck: 0.07, hp: 1900, bl: 0.17, lp: 3900, f0: 180, f1: 46, th: 0.22, tg: 1.2, tl: 1.3, tf: 1200, tk: 0.55, dr: 2.6, ec: [[0.21, 0.3], [0.44, 0.17]] },
+  };
+  const tube = () => { const x = silence(0.4); mix(x, osc(0.4, t => 105 + 170 * Math.exp(-t * 26), 0.002, 0.18), 0, 1); mix(x, filt(noise(0.4, 0.001, 0.11), 'bp', 760, 0.7), 0, 3.4); mix(x, filt(noise(0.4, 0.01, 0.3), 'lp', 700), 0.01, 0.3); return sat(norm(x, 1), 1.6); };
+  const mortier = () => { const x = silence(0.8); mix(x, osc(0.8, t => 70 + 110 * Math.exp(-t * 20), 0.002, 0.3), 0, 1.1); mix(x, osc(0.5, 305, 0.001, 0.24), 0, 0.5); mix(x, filt(noise(0.8, 0.001, 0.16), 'bp', 620, 0.6), 0, 2.6); mix(x, filt(noise(0.8, 0.02, 0.7), 'lp', 420), 0.02, 0.5); return sat(norm(x, 1), 2.2); };
+  const roquette = () => { const x = silence(1.1); mix(x, filt(noise(1.1, 0.03, 0.95), 'bp', t => 420 + 1900 * Math.exp(-Math.pow((t - 0.22) / 0.2, 2)), 0.7), 0, 2.4); mix(x, osc(0.5, t => 46 + 50 * Math.exp(-t * 14), 0.003, 0.3), 0, 0.9); mix(x, filt(noise(1, 0.02, 0.8), 'hp', 3200), 0, 0.25); return sat(norm(x, 1), 1.8); };
+  const boum = v => { const L = v === 'mine' ? 1.3 : 2.2, k = v === 'mine' ? 1.35 : 1, x = silence(L);
+    mix(x, filt(noise(0.3, 0.0004, 0.05), 'hp', 900 * k), 0, 0.9);
+    mix(x, filt(noise(L, 0.003, 0.75 / k), 'lp', t => 110 + 2500 * k * Math.exp(-t * 7), 0.9), 0, 1.9);
+    mix(x, osc(L, t => (30 + 58 * Math.exp(-t * 7)) * k, 0.004, 0.75 / k), 0, 0.95);
+    mix(x, filt(noise(L, 0.004, 0.5 / k), 'bp', t => 330 + 900 * k * Math.exp(-t * 5), 0.6), 0, 2.6);
+    mix(x, filt(noise(L, 0.05, 1.5 / k), 'bp', 420, 0.7), 0.03, 0.9);
+    mix(x, filt(noise(L, 0.05, 1.7 / k), 'lp', 190), 0, 1.0);
+    for (let i = 0; i < 20; i++) { const t = 0.14 + rn() * rn() * (L - 0.4); mix(x, tick(700 + rn() * 2600, 0.008 + rn() * 0.02, 2), t, (0.08 + rn() * 0.34) * (1 - t / L)); }
+    return sat(norm(x, 1), 2.4); };
+  /* ---------- zombies ---------- */
+  const VOY = [[[720, 1150, 2500], [450, 820, 2400]], [[560, 900, 2350], [320, 680, 2200]], [[660, 1500, 2450], [500, 960, 2300]], [[400, 760, 2100], [620, 1080, 2400]]];
+  // plainte : cordes vocales irrégulières et souffle, passés dans trois résonances qui glissent d'une voyelle à l'autre
+  function rale(o) {
+    const L = o.len, x = silence(L); let ph = 0, j = 0, ph2 = 0; const A = o.a || 0.13, Rl = o.r || 0.38, am = 21 + rn() * 12;
+    const src = gen(L, t => { j += (nz() * 0.05 - j * 0.02); const f = o.f(t / L) * (1 + j) * (1 + 0.012 * Math.sin(TAU * 5.5 * t)); ph += f / sr; ph -= Math.floor(ph); ph2 += f / 2 / sr; ph2 -= Math.floor(ph2);
+      const e = t < A ? t / A : t > L - Rl ? Math.max(0, (L - t) / Rl) : 1; return ((ph * 2 - 1) * 0.8 + (ph2 * 2 - 1) * (o.sub || 0.25) + nz() * (o.br || 0.35)) * e * (1 - (o.gr || 0.4) * (0.5 + 0.5 * Math.sin(TAU * am * t + 3 * j))); });
+    const V = o.v, gs = [1, 0.62, 0.22];
+    for (let i = 0; i < 3; i++) mix(x, filt(src.slice(), 'bp', t => V[0][i] + (V[1][i] - V[0][i]) * Math.min(1, t / L * 1.3), o.q || 5.5), 0, gs[i]);
+    return filt(x, 'lp', o.lp || 3200);
+  }
+  const plainte = i => { const f0 = [92, 74, 118, 104, 82, 132][i % 6], up = i % 2; return sat(norm(rale({ len: 0.95 + (i % 3) * 0.28, f: k => f0 * (1 + (up ? 0.22 : 0.12) * Math.sin(Math.PI * k) - 0.18 * k), v: VOY[i % 4], gr: 0.35 + 0.1 * (i % 3) }), 1), 1.7); };
+  const cri = () => { const x = rale({ len: 1.15, f: k => k < 0.22 ? 430 + 2500 * k : 980 - 560 * (k - 0.22), v: [[1050, 2150, 3300], [820, 1700, 3000]], q: 4, br: 0.55, gr: 0.3, a: 0.05, r: 0.45, lp: 5200 }); return sat(norm(x, 1), 1.3); };
+  const rugit = () => { const x = rale({ len: 2.1, f: k => 72 - 30 * k + 14 * Math.sin(Math.PI * k), v: [[330, 760, 1500], [250, 560, 1250]], q: 3, br: 0.7, sub: 0.9, gr: 0.6, a: 0.07, r: 0.9, lp: 3000 }); norm(x, 1); mix(x, filt(noise(2.1, 0.06, 1.8), 'bp', 210, 0.7), 0, 1.6); return sat(norm(x, 1), 2.6); };
+  const chair = i => { const x = silence(0.2); let a = 1; mix(x, filt(gen(0.2, t => { if (rn() < 0.02) a = 0.3 + rn(); return nz() * a * env(t, 0.002, 0.13); }), 'bp', t => 1300 - 4200 * t + i * 160, 1.2), 0, 1.7); mix(x, osc(0.2, t => 62 + 90 * Math.exp(-t * 40), 0.001, 0.07), 0, 0.5); return sat(norm(x, 1), 1.5); };
+  /* ---------- bastion, tours, terrain ---------- */
+  const coup = i => { const x = silence(0.34); mix(x, filt(noise(0.34, 0.001, 0.12), 'bp', 420 - i * 70, 0.7), 0, 3); mix(x, osc(0.34, t => 82 + 90 * Math.exp(-t * 30), 0.001, 0.13), 0, 0.8); mix(x, tick(1250 + i * 300, 0.024, 1.4), 0.002, 1.2); return sat(norm(x, 1), 2.4); };
+  const pas = () => { const x = silence(0.42); mix(x, osc(0.42, t => 52 + 60 * Math.exp(-t * 18), 0.003, 0.2), 0, 1); mix(x, filt(noise(0.42, 0.002, 0.15), 'bp', 330, 0.7), 0, 3); for (let i = 0; i < 6; i++) mix(x, tick(900 + rn() * 1800, 0.01, 2), 0.02 + rn() * 0.16, 0.12 + rn() * 0.14); return sat(norm(x, 1), 2.6); };
+  const verre = () => { const x = silence(0.8); mix(x, filt(noise(0.2, 0.0005, 0.05), 'hp', 4800), 0, 0.8); for (let i = 0; i < 16; i++) { const f = 2600 + rn() * 5200, d = 0.05 + rn() * 0.24; mix(x, osc(d * 1.4, f, 0.0008, d), rn() * rn() * 0.3, 0.1 + rn() * 0.2); } return norm(x, 1); };
+  const tonnerre = i => { const L = 4.6, x = silence(L); for (let k = 0; k < 9; k++) mix(x, filt(noise(0.2, 0.0006, 0.04 + rn() * 0.05), 'hp', 700 + rn() * 900), rn() * 0.26, 0.4 + rn() * 0.6); mix(x, filt(noise(L, 0.01, 1.5), 'lp', t => 130 + 2600 * Math.exp(-t * 3.2)), 0.02, 1.5); let a = 0.5, tg = 0.5; mix(x, filt(gen(L, t => { if (rn() < 0.0006) tg = 0.2 + rn() * 0.9; a += (tg - a) * 0.0009; return nz() * a * env(t, 0.12, 5.2); }), 'lp', 170 + i * 30), 0.05, 3); let c = 0.5, u = 0.5; mix(x, filt(gen(L, t => { if (rn() < 0.0007) u = 0.15 + rn(); c += (u - c) * 0.0012; return nz() * c * env(t, 0.08, 4.6); }), 'bp', 380 + i * 60, 0.6), 0.04, 3.4); return sat(norm(x, 1), 2.6); };
+  const recharge = () => { const x = silence(0.95); mix(x, tick(2700, 0.012, 3), 0, 0.7); mix(x, tick(900, 0.03, 2), 0.004, 0.6); mix(x, filt(noise(0.14, 0.04, 0.1), 'bp', 3000, 1), 0.1, 0.18); mix(x, tick(1500, 0.026, 1.6), 0.42, 2.2); mix(x, osc(0.08, 260, 0.001, 0.04), 0.42, 0.3); mix(x, tick(3300, 0.016, 3), 0.64, 1.8); mix(x, tick(2100, 0.024, 2), 0.75, 2.2); mix(x, osc(0.06, 300, 0.001, 0.03), 0.75, 0.2); return sat(norm(x, 1), 1.4); };
+  const vapeur = () => { const x = silence(1.3); let a = 1; mix(x, filt(gen(1.3, t => { if (rn() < 0.004) a = 0.65 + rn() * 0.5; return nz() * a * env(t, 0.03, 1.2); }), 'hp', 3000), 0, 1); mix(x, tick(1800, 0.03, 3), 0, 0.7); return norm(x, 1); };
+  const acide = () => { const x = silence(0.6); let a = 1; mix(x, filt(gen(0.6, t => { if (rn() < 0.02) a = 0.2 + rn(); return nz() * a * env(t, 0.004, 0.5); }), 'hp', 3600), 0, 0.8); mix(x, filt(noise(0.2, 0.002, 0.08), 'bp', 700, 1), 0, 1.4); return norm(x, 1); };
+  const fusee = () => { const x = silence(1.4); mix(x, filt(noise(0.95, 0.02, 0.8), 'bp', t => 900 + 1900 * t, 2.4), 0, 1.5); mix(x, osc(0.9, t => 680 + 1200 * t, 0.05, 0.8), 0, 0.14); mix(x, filt(noise(0.4, 0.001, 0.09), 'lp', 2400), 0.86, 1.4); mix(x, filt(noise(0.5, 0.02, 0.45), 'hp', 4200), 0.88, 0.25); return sat(norm(x, 1), 1.3); };
+  const obus = () => { const x = silence(1.35); mix(x, gen(1.35, (() => { let p = 0; return t => { p += (560 + 1500 * Math.exp(-t * 1.5)) / sr; return Math.sin(p * TAU) * Math.min(1, t / 0.4) * (t > 1.2 ? (1.35 - t) / 0.15 : 1); }; })()), 0, 0.3); mix(x, filt(gen(1.35, t => nz() * Math.min(1, t / 0.7)), 'bp', t => 700 + 1700 * Math.exp(-t * 1.5), 1.4), 0, 0.8); [0, 0.13, 0.27].forEach(t => mix(x, filt(noise(0.3, 0.004, 0.22), 'lp', 230), t, 1.6)); return norm(x, 1); };
+  /* ---------- interface ---------- */
+  const touche = () => { const x = silence(0.07); mix(x, osc(0.07, t => 620 + 420 * Math.exp(-t * 90), 0.0008, 0.04), 0, 0.7); mix(x, tick(2600, 0.008, 1.5), 0, 0.5); return norm(x, 1); };
+  const piece = () => { const x = silence(0.42); [[1318.5, 0], [1975.5, 0.065]].forEach(([f, t]) => { mix(x, osc(0.34, f, 0.001, 0.3), t, 0.55); mix(x, osc(0.24, f * 2.76, 0.001, 0.09), t, 0.2); }); mix(x, tick(4200, 0.008, 3), 0, 0.5); return norm(x, 1); };
+  const pose = () => { const x = silence(0.62); [[0, 1], [0.13, 0.85]].forEach(([t, g]) => { mix(x, osc(0.2, q => 165 + 170 * Math.exp(-q * 45), 0.001, 0.07), t, g * 0.8); mix(x, tick(1250, 0.03, 1.4), t, g * 2.2); }); mix(x, filt(noise(0.34, 0.004, 0.2), 'bp', 900, 0.6), 0.26, 2.2); mix(x, osc(0.2, 92, 0.002, 0.12), 0.26, 0.7); return sat(norm(x, 1), 1.5); };
+  const progres = () => { const x = silence(0.7); for (let i = 0; i < 5; i++) mix(x, tick(2300 + i * 260, 0.012, 3), i * 0.042, 0.45); [[659.3, 0.2], [987.8, 0.3]].forEach(([f, t]) => { mix(x, osc(0.4, f, 0.003, 0.34), t, 0.5); mix(x, osc(0.4, f * 2, 0.003, 0.16), t, 0.16); }); return norm(x, 1); };
+  const refus = () => { const x = silence(0.26); [0, 0.11].forEach(t => mix(x, filt(osc(0.1, 208, 0.004, 0.16, 'sq'), 'lp', 2400), t, 0.8)); return norm(x, 1); };
+  const carte = () => { const x = silence(0.8); mix(x, filt(noise(0.24, 0.05, 0.2), 'bp', t => 1900 + 15000 * t, 1.1), 0, 1.1); [[783.99, 0.12], [1174.7, 0.2], [1568, 0.28]].forEach(([f, t]) => mix(x, osc(0.5, f, 0.004, 0.42), t, 0.3)); return norm(x, 1); };
+  /* ---------- moments ---------- */
+  const sirene = court => { const L = court ? 1.7 : 4.8, x = silence(L), top = court ? 1.0 : 2.7; let p = 0;
+    const f = t => 170 + 340 * (t < top ? 1 - Math.exp(-t * (court ? 4 : 1.7)) : (1 - Math.exp(-top * (court ? 4 : 1.7))) * Math.exp(-(t - top) * (court ? 2.6 : 0.9)));
+    const s = gen(L, t => { p += f(t) / sr; p -= Math.floor(p); return ((p * 2 - 1) * 0.55 + Math.tanh(Math.sin(p * TAU) * 3) * 0.6) * Math.min(1, t / 0.2) * (t > L - 0.9 ? (L - t) / 0.9 : 1); });
+    filt(s, 'lp', 1500); filt(s, 'hp', 180); mix(x, s, 0, 1); [[0.19, 0.3], [0.41, 0.2], [0.66, 0.12]].forEach(([t, g]) => mix(x, filt(s.slice(), 'lp', 850), t, g)); return norm(x, 1); };
+  const oiseau = (x, t0, g) => { for (let i = 0; i < 3; i++) { let p = 0; const b = 3000 + rn() * 1500, d = rn() * 1400 - 500; mix(x, gen(0.075, t => { p += (b + d * t / 0.075 + 260 * Math.sin(TAU * 38 * t)) / sr; return Math.sin(p * TAU) * Math.sin(Math.PI * t / 0.075); }), t0 + i * (0.1 + rn() * 0.05), g); } };
+  const aube = () => { const L = 5.2, x = silence(L); [[220, 0, 0.5], [277.18, 0.25, 0.4], [329.63, 0.5, 0.42], [440, 0.8, 0.3], [110, 0, 0.5]].forEach(([f, t, g]) => { [0.997, 1.003].forEach(k => { let p = 0; const w = f * k / sr, D = L - t; mix(x, gen(D, q => { p += w; const e = Math.min(1, q / 1.1) * (1 - q / D), a = p * TAU; return (Math.sin(a) + 0.3 * Math.sin(2 * a) + 0.12 * Math.sin(3 * a)) * e; }), t, g * 0.5); }); }); oiseau(x, 1.1, 0.12); oiseau(x, 1.75, 0.08); oiseau(x, 2.9, 0.1); return norm(x, 1); };
+  const cuivre = (f, d, a) => { const s = osc(d, t => f * (1 + 0.004 * Math.sin(TAU * 5 * t)), 0.001, 99, 'saw'); const e = gen(d, t => Math.min(1, t / (a || 0.05)) * (t > d - 0.25 ? Math.max(0, (d - t) / 0.25) : 1)); for (let i = 0; i < s.length; i++) s[i] *= e[i]; return filt(s, 'lp', t => 500 + 1500 * Math.min(1, t / 0.12) * Math.exp(-t * 0.7), 0.9); };
+  const victoire = () => { const L = 5, x = silence(L); [[196, 0, 0.26], [261.63, 0.28, 0.26], [329.63, 0.56, 0.26]].forEach(([f, t, d]) => mix(x, cuivre(f, d + 0.1), t, 0.8)); [130.81, 196, 261.63, 329.63, 392].forEach(f => mix(x, cuivre(f, 3.6, 0.04), 0.86, 0.5)); [0.86, 1.5, 1.66].forEach((t, i) => mix(x, osc(0.8, q => 58 + 30 * Math.exp(-q * 20), 0.002, 0.6), t, i ? 0.6 : 1.1)); mix(x, filt(noise(3, 0.01, 2.4), 'hp', 5000), 0.86, 0.18); return sat(norm(x, 1), 1.2); };
+  const defaite = () => { const L = 5, x = silence(L); mix(x, osc(2, t => 30 + 40 * Math.exp(-t * 8), 0.004, 1.4), 0, 1.2); [[146.83, 0.1], [138.59, 1.0], [130.81, 1.9], [123.47, 2.8]].forEach(([f, t], i) => { const d = i === 3 ? 2.1 : 1.05; mix(x, cuivre(f, d, 0.16), t, 0.7); mix(x, cuivre(f * 1.189, d, 0.2), t, 0.45); mix(x, cuivre(f / 2, d, 0.16), t, 0.4); mix(x, cuivre(f * 2, d, 0.3), t, 0.3); }); return sat(norm(x, 1), 1.2); };
+  const coeur = () => { const x = silence(0.55); [[0, 1, 64], [0.19, 0.75, 54]].forEach(([t, g, f]) => { mix(x, osc(0.3, q => f * 1.05 + f * 1.1 * Math.exp(-q * 26), 0.004, 0.16), t, g); mix(x, osc(0.2, q => f * 3.1 + f * 2.4 * Math.exp(-q * 30), 0.004, 0.1), t, g * 0.55); mix(x, filt(noise(0.14, 0.003, 0.07), 'bp', 420, 0.8), t, g * 1.8); }); return sat(norm(x, 1), 3.2); };
+  const adrenaline = () => { const x = silence(1.2); mix(x, filt(gen(1.2, t => nz() * Math.min(1, t / 0.7) * ex(t - 0.75, 0.35 * 2)), 'bp', t => 300 + 2600 * Math.min(1, t / 0.75), 1.6), 0, 1.4); mix(x, osc(1.2, t => 90 + 120 * Math.min(1, t / 0.75), 0.4, 1.1, 'saw'), 0, 0.2); mix(x, coeur(), 0.72, 1.1); return sat(norm(x, 1), 1.4); };
+
+  /* ---------- ambiances en boucle (22 kHz) ---------- */
+  const vent = (L, f, q, dep, n) => { const T = L; return filt(gen(L + 0.6, t => nz()), 'bp', t => f * (1 + dep * Math.sin(TAU * n * t / T) + dep * 0.5 * Math.sin(TAU * (n + 2) * t / T + 1.3)), q); };
+  const houle = (x, L, n, d) => { for (let i = 0; i < x.length; i++) { const t = i / sr; x[i] *= 1 - d + d * (0.5 + 0.5 * Math.sin(TAU * n * t / L + 0.7)); } return x; };
+  function litNuit() { const L = 12, x = loop(houle(vent(L, 330, 0.8, 0.25, 2), L, 3, 0.6), 0.6); norm(x, 0.55); [[54.997, 0.16], [82.5, 0.09], [109.75, 0.045]].forEach(([f, g]) => { const F = Math.round(f * L) / L; mix(x, gen(L, t => Math.sin(TAU * F * t) * (0.7 + 0.3 * Math.sin(TAU * t / L * 2))), 0, g); });
+    [2.2, 7.9].forEach((t, i) => { const r = filt(plainte(i * 3 + 1), 'lp', 600); mix(x, r, t, 0.16, true); }); return norm(x, 0.8); }
+  function litJour() { const L = 14, x = loop(houle(vent(L, 520, 0.6, 0.2, 2), L, 2, 0.5), 0.6); norm(x, 0.34); [1.4, 5.1, 9.8, 12.1].forEach(t => oiseau(x, t, 0.05 + rn() * 0.04));
+    [3.6, 3.95, 8.3, 8.62, 8.96].forEach((t, i) => mix(x, filt(rale({ len: 0.24, f: k => 540 - 130 * k, v: [[1150, 1900, 2900], [900, 1600, 2600]], q: 3, br: 0.8, gr: 0.7, a: 0.02, r: 0.12, lp: 3600 }), 'hp', 500), t, i < 2 ? 0.16 : 0.1, true)); return norm(x, 0.7); }
+  function litPluie() { const L = 6, x = loop(filt(filt(gen(L + 0.5, nz), 'hp', 700), 'lp', 6500), 0.5); norm(x, 0.42); for (let i = 0; i < 330; i++) mix(x, tick(1500 + rn() * 5000, 0.004 + rn() * 0.012, 3), rn() * L, 0.1 + rn() * 0.45, true); mix(x, loop(filt(gen(L + 0.5, nz), 'lp', 260), 0.5), 0, 0.4); return norm(x, 0.8); }
+  function litGel() { const L = 10, x = loop(houle(vent(L, 680, 13, 0.24, 1), L, 2, 0.75), 0.6); norm(x, 0.42); mix(x, norm(loop(houle(vent(L, 1290, 16, 0.16, 2), L, 3, 0.85), 0.6), 1), 0, 0.13); mix(x, norm(loop(vent(L, 260, 0.7, 0.2, 2), 0.6), 1), 0, 0.26); return norm(x, 0.7); }
+  function litBrume() { const L = 14, x = norm(loop(vent(L, 210, 0.7, 0.15, 2), 0.6), 0.3); let p = 0; const c = gen(3.2, t => { p += (138 - 3 * Math.min(1, t)) / sr; p -= Math.floor(p); return (p * 2 - 1) * Math.min(1, t / 0.5) * (t > 2 ? Math.max(0, (3.2 - t) / 1.2) : 1); }); filt(c, 'lp', 760); mix(x, c, 2, 0.42, true); mix(x, filt(c.slice(), 'lp', 420), 2.6, 0.35, true); return norm(x, 0.7); }
+  function litLune() { const L = 16, x = norm(loop(houle(vent(L, 300, 0.7, 0.2, 2), L, 2, 0.5), 0.6), 0.22);
+    const hurl = (t0, f, g) => { let p = 0; const h = gen(3, t => { const k = t / 3, fr = f * (k < 0.16 ? 0.72 + 1.75 * k : k < 0.7 ? 1 - 0.05 * (k - 0.16) : 0.973 - 0.75 * (k - 0.7)) * (1 + 0.008 * Math.sin(TAU * 5.2 * t)); p += fr / sr; return (Math.sin(p * TAU) + 0.28 * Math.sin(p * TAU * 2) + 0.1 * Math.sin(p * TAU * 3)) * Math.min(1, t / 0.35) * Math.max(0, 1 - Math.max(0, k - 0.6) / 0.4); }); filt(h, 'lp', 1300); mix(x, h, t0, g, true); mix(x, filt(h.slice(), 'lp', 700), t0 + 0.32, g * 0.45, true); };
+    hurl(2, 520, 0.3); hurl(4.4, 610, 0.16); hurl(10.8, 470, 0.2); return norm(x, 0.7); }
+  // la horde : trente plaintes mêlées ; son volume suit le nombre de zombies
+  function litHorde() { const L = 9, x = silence(L), P = [0, 1, 2, 3, 4, 5].map(plainte); for (let i = 0; i < 34; i++) { const s = P[i % 6], k = 0.7 + rn() * 0.5, y = new Float32Array(Math.floor(s.length / k)); for (let j = 0; j < y.length; j++) { const q = j * k, a = Math.floor(q); y[j] = s[a] + ((s[a + 1] || 0) - s[a]) * (q - a); } mix(x, filt(y, 'lp', 700 + rn() * 1400), (i + rn()) / 34 * L, 0.25 + rn() * 0.6, true); } return norm(x, 0.85); }
+  const litFeu = () => { const L = 2.4, x = loop(filt(gen(L + 0.4, nz), 'lp', t => 620 + 160 * Math.sin(TAU * 3 * t / L)), 0.4); norm(x, 0.6); mix(x, norm(loop(filt(gen(L + 0.4, nz), 'bp', 1500, 0.7), 0.4), 1), 0, 0.2); for (let i = 0; i < 60; i++) mix(x, tick(900 + rn() * 2600, 0.006 + rn() * 0.02, 2), rn() * L, 0.1 + rn() * 0.4, true); return norm(x, 0.85); };
+
+  // liste : nom → [nombre de variantes, fabrique, fréquence d'échantillonnage]. L'ordre est celui de la fabrication.
+  const LISTE = [
+    ['touche', 1, touche], ['piece', 1, piece], ['pose', 1, pose], ['refus', 1, refus], ['progres', 1, progres],
+    ['pistolet', 2, () => shot(SHOT.pistolet)], ['mitr', 3, () => shot(SHOT.mitr)], ['sirene', 1, () => sirene(false)], ['chair', 3, chair], ['plainte', 6, plainte], ['coup', 2, coup],
+    ['litJour', 1, litJour, SB], ['litNuit', 1, litNuit, SB], ['litHorde', 1, litHorde, SB],
+    ['pm', 2, () => shot(SHOT.pm)], ['fusil', 2, () => shot(SHOT.fusil)], ['precision', 2, () => shot(SHOT.precision)], ['boum', 3, () => boum()], ['mine', 2, () => boum('mine')], ['recharge', 1, recharge], ['aube', 1, aube], ['mortier', 1, mortier], ['litFeu', 1, litFeu, SB],
+    ['pompe', 1, () => shot(SHOT.pompe)], ['lourd', 2, () => shot(SHOT.lourd)], ['tube', 1, tube], ['roquette', 1, roquette], ['cri', 2, cri], ['pas', 1, pas], ['verre', 2, verre], ['vapeur', 1, vapeur], ['acide', 1, acide], ['carte', 1, carte], ['alarme', 1, () => sirene(true)], ['coeur', 1, coeur], ['rugit', 1, rugit],
+    ['tonnerre', 2, tonnerre], ['litPluie', 1, litPluie, SB], ['litGel', 1, litGel, SB], ['litBrume', 1, litBrume, SB], ['litLune', 1, litLune, SB], ['fusee', 1, fusee], ['obus', 1, obus], ['adrenaline', 1, adrenaline], ['victoire', 1, victoire], ['defaite', 1, defaite],
+  ];
+  const fabrique = (nom, i) => { const L = LISTE.find(q => q[0] === nom); sr = L[3] || SR; seed = 1000 + LISTE.indexOf(L) * 97 + i * 13; const lit = nom.startsWith('lit'), x = L[2](i); return { sr, data: norm(lit ? x : filt(x, 'hp', 32, 0.7), lit ? 0.8 : 0.92) }; };
+  return { LISTE, fabrique };
+})();
+/* volume, écart minimal entre deux déclenchements (s), priorité, variation de hauteur */
+const MIX = {
+  touche: [0.178, 0.03, 2, 0.04], piece: [0.136, 0.06, 2, 0.02], pose: [0.266, 0.1, 2, 0.05], refus: [0.155, 0.15, 2, 0],
+  progres: [0.174, 0.15, 2, 0.01], carte: [0.166, 0.2, 2, 0.01], pistolet: [0.324, 0.06, 1, 0.06], pm: [0.305, 0.05, 1, 0.06],
+  mitr: [0.186, 0.045, 0, 0.09], fusil: [0.269, 0.055, 1, 0.06], lourd: [0.363, 0.08, 1, 0.06], pompe: [0.351, 0.1, 1, 0.05],
+  precision: [0.380, 0.09, 1, 0.06], tube: [0.376, 0.08, 1, 0.06], roquette: [0.254, 0.09, 1, 0.08], mortier: [0.272, 0.09, 1, 0.08],
+  boum: [0.646, 0.07, 2, 0.08], mine: [0.452, 0.06, 1, 0.1], chair: [0.115, 0.05, 0, 0.16], plainte: [0.176, 0.2, 1, 0.07], cri: [0.176, 1.4, 2, 0.06],
+  rugit: [0.653, 0.6, 2, 0.03], coup: [0.389, 0.13, 2, 0.1], pas: [0.245, 0.2, 1, 0.07], verre: [0.216, 0.07, 1, 0.1], tonnerre: [0.525, 0.8, 2, 0.08],
+  recharge: [0.351, 0.25, 1, 0.05], vapeur: [0.079, 0.3, 0, 0.12], acide: [0.160, 0.15, 1, 0.12], sirene: [0.164, 1, 2, 0], alarme: [0.158, 1, 2, 0],
+  aube: [0.188, 1, 2, 0], coeur: [0.359, 0.3, 2, 0.02], fusee: [0.237, 0.5, 1, 0.05], obus: [0.221, 0.5, 2, 0.03], adrenaline: [0.309, 0.5, 2, 0],
+  victoire: [0.473, 1, 2, 0], defaite: [0.562, 1, 2, 0], litJour: [0.075], litNuit: [0.112], litPluie: [0.120], litGel: [0.111], litBrume: [0.112],
+  litLune: [0.114], litHorde: [0.305], litFeu: [0.260],
 };
 const SND = {
-  ctx: null, noise: null, master: null, last: {},
-  level() { if (this.master) this.master.gain.value = 0.45 * SET.sfx / 100; },
-  init() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      this.ctx = new AC();
-      const len = this.ctx.sampleRate; const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-      const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      this.noise = buf; this.master = this.ctx.createGain(); this.level(); this.master.connect(this.ctx.destination);
-    } catch (e) { this.ctx = null; }
+  ctx: null, buf: {}, last: {}, lits: {}, voix: 0, feu: 0, tp: 2, ts: 0, tc: 1, th: 0, near: 0, tn: 0, clk: null,
+  now() { return this.clk ? this.clk() : this.ctx.currentTime; },
+  level() { if (!this.ctx) return; const k = v => Math.pow(v / 100, 1.5); this.fx.gain.value = k(SET.sfx); this.am.gain.value = k(SET.amb); },
+  // iPhone : par défaut le son suit le bouton silencieux ; l'option « même en silencieux » passe en mode lecture
+  mode() { try { if (navigator.audioSession) navigator.audioSession.type = SET.silencieux ? 'playback' : 'ambient'; } catch (e) { /* réglage absent */ } },
+  cable(c) {
+    const cp = c.createDynamicsCompressor(); cp.threshold.value = -15; cp.knee.value = 12; cp.ratio.value = 5; cp.attack.value = 0.004; cp.release.value = 0.22;
+    this.fx = c.createGain(); this.am = c.createGain(); this.out = c.createGain(); this.out.gain.value = 1.3;
+    this.fx.connect(cp); this.am.connect(cp); cp.connect(this.out); this.out.connect(c.destination); this.level();
   },
-  play(kind) {
-    if (!SET.sfx || !this.ctx) return;
-    const P = SP[kind]; if (!P) return;
-    const now = this.ctx.currentTime;
-    if (this.last[kind] && now - this.last[kind] < P.gap) return;
-    this.last[kind] = now;
-    try {
-      const src = this.ctx.createBufferSource(); src.buffer = this.noise;
-      const f = this.ctx.createBiquadFilter(); f.type = P.ft; f.frequency.value = P.f;
-      const g = this.ctx.createGain(); g.gain.setValueAtTime(P.v, now); g.gain.exponentialRampToValueAtTime(0.001, now + P.d);
-      src.connect(f); f.connect(g); g.connect(this.master);
-      src.start(now, Math.random() * 0.4); src.stop(now + P.d + 0.03);
-      if (P.tone) {
-        const o = this.ctx.createOscillator(); o.type = P.sq ? 'square' : 'sine';
-        o.frequency.setValueAtTime(P.tone, now);
-        if (!P.sq) o.frequency.exponentialRampToValueAtTime(P.tone * 0.35, now + P.d);
-        const og = this.ctx.createGain(); og.gain.setValueAtTime(P.v * (P.sq ? 0.5 : 0.8), now); og.gain.exponentialRampToValueAtTime(0.001, now + P.d);
-        o.connect(og); og.connect(this.master); o.start(now); o.stop(now + P.d + 0.03);
-      }
-    } catch (e) { /* ignore */ }
-  }
+  init() {
+    if (this.ctx) { this.reveil(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { this.mode(); this.ctx = new AC(); this.cable(this.ctx); this.fabriquer(); } catch (e) { this.ctx = null; }
+  },
+  reveil() { const c = this.ctx; if (c && !this.clk && c.state !== 'running' && !document.hidden) { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } },
+  veille() { const c = this.ctx; if (c && !this.clk && c.state === 'running') { const p = c.suspend(); if (p && p.catch) p.catch(() => {}); } },
+  // un échantillon par tranche de temps : la fabrication ne bloque jamais l'image
+  fabriquer() {
+    const todo = []; SYN.LISTE.forEach(([n, k]) => { for (let i = 0; i < k; i++) todo.push([n, i]); });
+    const suite = () => { const q = todo.shift(); if (!q || !this.ctx) return; this.ajouter(q[0], q[1]); setTimeout(suite, 12); };
+    suite();
+  },
+  ajouter(n, i) { const r = SYN.fabrique(n, i), b = this.ctx.createBuffer(1, r.data.length, r.sr); b.getChannelData(0).set(r.data); (this.buf[n] = this.buf[n] || [])[i] = b; },
+  // x : position sur la carte (gauche-droite) ; o.g volume, o.v vitesse de lecture (hauteur)
+  play(kind, x, o) {
+    if (kind === 'feu') { this.feu = 0.22; return; }
+    const c = this.ctx, M = MIX[kind], B = this.buf[kind];
+    if (!c || !M || !B || !SET.sfx || (!this.clk && c.state !== 'running')) return;
+    const t = this.now(); if (this.last[kind] != null && t - this.last[kind] < M[1]) return;
+    if (this.voix >= (M[2] === 0 ? 18 : M[2] === 1 ? 26 : 36)) return;
+    this.last[kind] = t;
+    const s = c.createBufferSource(), g = c.createGain(); let out = g;
+    s.buffer = B[Math.floor(Math.random() * B.length)]; s.playbackRate.value = (o && o.v || 1) * (1 + (Math.random() - 0.5) * 2 * M[3]);
+    g.gain.value = M[0] * (o && o.g || 1) * (0.9 + Math.random() * 0.2); s.connect(g);
+    if (x != null && c.createStereoPanner) { out = c.createStereoPanner(); out.pan.value = clamp((x / W - 0.5) * 1.5, -0.75, 0.75); g.connect(out); }
+    out.connect(this.fx); this.voix++; s.onended = () => { this.voix--; out.disconnect(); };
+    s.start(t);
+    if (this.clk) { this.fin = this.fin || []; this.fin.push(t + s.buffer.duration / s.playbackRate.value); }
+  },
+  // ambiance en boucle, en fondu vers le volume demandé ; coupée après cinq secondes de silence
+  lit(n, v) {
+    let L = this.lits[n]; const c = this.ctx, t = this.now(), but = v * MIX[n][0];
+    if (!L) {
+      if (v <= 0 || !this.buf[n]) return;
+      const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.buf[n][0]; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(n === 'litFeu' ? this.fx : this.am);
+      s.start(t, Math.random() * s.buffer.duration); L = this.lits[n] = { s, g, v: 0, z: 0 };
+    }
+    if (Math.abs(but - L.v) > MIX[n][0] * 0.04 || (but === 0 && L.v !== 0)) { L.v = but; L.g.gain.setTargetAtTime(but, t, n === 'litFeu' ? 0.06 : 0.8); }
+    if (but > 0) L.z = 0; else if (!L.z) L.z = t; else if (t - L.z > 5) { L.s.stop(t); L.g.disconnect(); delete this.lits[n]; }
+  },
+  // appelé à chaque image : ambiance selon l'heure et la météo, horde, pas lourds, cris, battement de cœur
+  tick(dt) {
+    const c = this.ctx; if (!c || !G || (!this.clk && c.state !== 'running')) return;
+    if (this.clk && this.fin) { const t = this.now(); this.voix = this.fin.filter(f => f > t).length; }
+    const w = G.mode === 'wave', act = w && !G.paused, k = w ? G.nt.meteo : null, d = G.paused ? 0.4 : 1, Z = w ? G.zombies : [], n = Z.length;
+    if ((this.tn -= dt) <= 0) { this.tn = 0.4; let q = 0; for (const z of Z) if (!z.dead) q = Math.max(q, z.atBase ? 1 : z.d / z.path.total); this.near = q; }
+    if (act) this.feu -= dt; else this.feu = 0;
+    this.lit('litJour', G.mode === 'build' ? d : 0);
+    this.lit('litNuit', w ? (k ? 0.45 : 1) * d : G.mode === 'build' ? 0 : 0.8);
+    this.lit('litPluie', k === 'pluie' || k === 'orage' ? d : 0);
+    this.lit('litGel', k === 'gel' ? d : 0); this.lit('litBrume', k === 'brume' ? d : 0); this.lit('litLune', k === 'lune' ? d : 0);
+    this.lit('litHorde', w && n ? (1 - Math.exp(-n / 26)) * (0.4 + 0.6 * this.near) * d : 0);
+    this.lit('litFeu', this.feu > 0 ? 1 : 0);
+    if (!act) return;
+    if ((this.tp -= dt) <= 0) { this.tp = clamp(3.6 - n / 24, 0.6, 3.6) * (0.6 + Math.random() * 0.8); const z = Z[Math.floor(Math.random() * n)]; if (z && !z.dead) this.play('plainte', z.x, { v: { brute: 0.72, boss: 0.55, runner: 1.22, bloater: 0.82, crawler: 1.08 }[z.type] || 1, g: z.type === 'boss' ? 1.7 : 1 }); }
+    if ((this.ts -= dt) <= 0) { const z = Z.find(q => !q.dead && q.type === 'boss') || Z.find(q => !q.dead && q.type === 'brute'); if (z) { const b = z.type === 'boss'; this.play('pas', z.x, { g: b ? 1.35 : 0.8, v: b ? 0.82 : 1 }); this.ts = b ? 0.66 : 0.5; } }
+    if ((this.tc -= dt) <= 0) { const z = Z.find(q => !q.dead && q.type === 'screamer'); if (z) { this.play('cri', z.x); this.tc = 4.5 + Math.random() * 3.5; } }
+    const hp = G.hp / bunkerMax(); if (hp < 0.35 && (this.th -= dt) <= 0) { this.play('coeur'); this.th = hp < 0.15 ? 0.62 : 0.95; }
+  },
 };
 
 /* =========================================================
@@ -1361,7 +1533,7 @@ function launchWave(early) {
   const t0 = nn ? 7300 : 2600;
   fresh.forEach((k, i) => later(t0 + i * 4200, () => toast(`Nouveau : ${ZT[k].name}, ${ZTIP[k]}`, 4000)));
   if (bossCount(G.wave)) later(t0 + fresh.length * 4200, () => toast(META.roar ? 'Une Abomination approche. Concentrez tout sur elle.' : "Une Abomination approche. Blessée, elle hurle : lampes brisées, équipes sonnées.", 3800));
-  SND.play('horn');
+  SND.play(G.wave === 1 || G.wave === VICTORY || bossCount(G.wave) ? 'sirene' : 'alarme');
   G.panelOpen = false;
   renderAll();
 }
@@ -1422,6 +1594,7 @@ function endWave() {
   G.panelOpen = false; G.selected = null; G.slotMenu = null;
   if (!(victory && G.mission)) saveGame();
   renderAll();
+  SND.play(victory ? 'victoire' : 'aube');
   if (victory) setTimeout(() => showOverlay(G.mission ? 'mwin' : 'victory'), 700);
   else if (G.draft) showOverlay('draft');
 }
@@ -1440,7 +1613,7 @@ function pickCard(id) {
   if (id === 'ravit') { const a = ravitAmount(); G.money += a; msg = `+${fmt(a)} d'argent`; }
   G.cards[id] = cardN(id) + 1; EFF = {}; G.draftN++;
   if (id === 'sacs') G.hp += bunkerMax() - oldMax;
-  toast(`${CARDS[id].name} : ${msg}`, 2200);
+  toast(`${CARDS[id].name} : ${msg}`, 2200); SND.play('carte');
   G.draft = null; G.draftsDue = Math.max(0, G.draftsDue - 1);
   if (G.draftsDue > 0) makeDraft(false);
   saveGame();
@@ -1455,7 +1628,7 @@ function pickCard(id) {
    horde proche enragée 5 s. Au dernier tiers, elle hurle encore et son ventre lâche des Rampants. */
 function bossRoar(z, k) {
   z.ph = k; z.stun = 1.1; z.roarT = 1.1;
-  G.rings.push({ x: z.x, y: z.y, t: 0, life: 0.8, r: 125 }); G.shake = Math.min(9, G.shake + 5); SND.play('roar', z.x);
+  G.rings.push({ x: z.x, y: z.y, t: 0, life: 0.8, r: 125 }); G.shake = Math.min(9, G.shake + 5); SND.play('rugit', z.x);
   LAMPS.forEach(l => { if (!l.broken && Math.hypot(l.x - z.x, l.y - z.y) < 105) breakLamp(l); });
   G.defs.forEach(d => { if (DEF[d.type].place === 'side' && Math.hypot(d.x - z.x, d.y - z.y) < 125) d.stress = Math.min(1, d.stress + 0.4 * (1 - 0.4 * cardN('calme'))); });
   if (Math.hypot(BX - z.x, BY - z.y) < 150) G.crew.stress = Math.min(1, G.crew.stress + 0.25);
@@ -1471,7 +1644,7 @@ function lightning() {
   const x = z ? z.x : 20 + rand() * (W - 40), y = z ? z.y : 20 + rand() * (H - 40);
   G.bolts.push({ x, y, t: 0, life: 0.45, s: Math.floor(rand() * 1e6) });
   if (z) { SRC = G.st.foudre; explode(x, y, 34, 42 * G.hpScale, 1, 0, true); SRC = null; } else scorch(x, y, 14);
-  SND.play('thunder', x);
+  SND.play('tonnerre', x);
 }
 function spawnZombie(type, pi, d0) {
   const Z = ZT[type], w = G.wave, p = PATHS[pi];
@@ -1500,10 +1673,11 @@ function setBurn(z, dps, t) { z.burnDps = Math.max(z.burnDps, dps); z.burnT = t 
 
 function kill(z, reward) {
   if (z.dead) return;
+  const Z0 = ZT[z.type];
   z.dead = true;
   if (!z.counted) { z.counted = true; G.depthSum += Math.min(1, z.d / z.path.total); G.depthN++; }
   if (reward) { G.money += z.reward; if (z.reward >= 100) gainText(z.x, z.y - 10, z.reward); }
-  G.killed++;
+  G.killed++; SND.play('chair', z.x, { v: clamp(9 / z.r, 0.5, 1.4), g: Z0.boss ? 3 : 1 });
   if (z.type === 'boss' && reward && SRC && (SRC === G.st.flame || (SRC === G.st.hero && WBY[G.equipped].kind === 'flame') || G.defs.some(d => d.type === 'flamer' && d.st === SRC))) completeGoal('boss_flame');
   if (G.focus === z) G.focus = null;
   const Z = ZT[z.type];
@@ -1511,7 +1685,7 @@ function kill(z, reward) {
   if (!Z.boom) { corpse(z.x, z.y, z.r, Z.color); if (FALLS.length < 60) FALLS.push({ x: z.x, y: z.y, type: z.type, sv: z.sv || 0, face: Math.cos(z.ang) >= 0 ? 1 : -1, k: z.r / Z.r, t0: G.time }); }
   if (Z.boom && reward) {
     // un bouffi abattu explose au milieu des siens
-    explode(z.x, z.y, 48, 50 * G.hpScale, 0.5, 0, true);
+    explode(z.x, z.y, 48, 50 * G.hpScale, 0.5, 0, true); SND.play('mine', z.x, { v: 0.8, g: 0.4 }); SND.play('acide', z.x);
   }
 }
 
@@ -1521,7 +1695,7 @@ function bunkerHit(dmg, z) {
   G.dmgTot = (G.dmgTot || 0) + eff;
   G.crew.stress = Math.min(1, G.crew.stress + 0.03);
   if (z) { const B = G.breach; B.path[z.path.idx] = (B.path[z.path.idx] || 0) + eff; B.type[z.type] = (B.type[z.type] || 0) + eff; }
-  SND.play('thud');
+  if (z && z.type === 'spitter') SND.play('acide', z.x); SND.play('coup', z ? z.x : BX);
   if (G.hp <= 0) { G.hp = 0; gameOver(); }
 }
 
@@ -1581,7 +1755,7 @@ function updateZombies(dt) {
       z.atkT -= dt;
       if (z.atkT <= 0) {
         if (Z.boom) {
-          explodeFx(z.x, z.y, 40); SND.play('boom');
+          explodeFx(z.x, z.y, 40); SND.play('mine', z.x, { v: 0.85 });
           bunkerHit(Z.boom * dmgMult(G.wave), z); kill(z, false);
           if (G.mode !== 'wave') return;
         } else if (Z.spit) {
@@ -1652,7 +1826,7 @@ function explode(x, y, r, dmg, ap, burn, small) {
     if (d <= r + z.r) { hurt(z, dmg * (1 - 0.5 * Math.min(1, d / r)), ap); if (burn && !z.dead) setBurn(z, burn, 3); }
   }
   explodeFx(x, y, r, burn);
-  if (!small) { G.shake = Math.min(9, G.shake + r / 25); SND.play('boom'); }
+  if (!small) { G.shake = Math.min(9, G.shake + r / 25); SND.play(r < 46 ? 'mine' : 'boum', x, { v: clamp(Math.sqrt((r < 46 ? 42 : 62) / r), 0.72, 1.25), g: clamp(r / (r < 46 ? 42 : 62), 0.75, 1.3) }); }
   scorch(x, y, r * 0.55);
 }
 function predict(z, t) {
@@ -1675,9 +1849,10 @@ function heroFire(dt) {
   const s = ws(G.equipped), A = heroAmmo(G.equipped, s);
   G.heroCd -= dt; if (G.flash > 0) G.flash -= dt;
   if (A.rl > 0) {               // rechargement en cours : l'homme ne tire pas
-    A.rl -= dt;
+    const r0 = A.rl; A.rl -= dt;
+    if (r0 > 0.8 && A.rl <= 0.8 || (r0 <= 0.8 && r0 === s.reload)) SND.play(s.kind === 'flame' ? 'vapeur' : 'recharge', BX);
     if (A.rl > 0) { if (G.heroCd < 0) G.heroCd = 0; return; }
-    A.rl = 0; A.n = s.mag; SND.play('click');
+    A.rl = 0; A.n = s.mag;
   }
   let t = null;
   if (G.focus && !G.focus.dead && Math.hypot(G.focus.x - BX, G.focus.y - BY) <= s.range + G.focus.r) t = G.focus;
@@ -1713,7 +1888,7 @@ function fireWeapon(s, t) {
     cone(BX, BY, a, s.range, s.cone, s.dmg, s.burn);
     flameFx(BX, BY, a, s.range, s.cone, heroH() - 4);
   }
-  SND.play(s.snd);
+  SND.play(s.snd, BX);
 }
 
 function updateDefs(dt) {
@@ -1732,8 +1907,8 @@ function updateDefs(dt) {
         d.shotT = G.time;
         hitscan(d.x, d.y, aimAng(d.x, d.y, d.ang, t, d, d.type === 'sniper' ? 0.02 : 0.03), rg, L.dmg, L.pierce || 1, L.ap || 0, d.type === 'sniper' ? '#f6efd0' : '#ffd98a', d.type === 'sniper' ? 1.8 : 1.1, d.type === 'sniper' ? 33 + d.lv * 5 : 11);
         d.cd += 1 / L.rate; if (d.cd < 0) d.cd = 0;
-        d.flash = 0.05; SND.play(d.type === 'sniper' ? 'heavy' : 'shot');
-        if (gunShot(d, (d.type === 'mgnest' ? G.nt.mod.heat : 1) / gunCap(d), gunDown(d))) SND.play('click');
+        d.flash = 0.05; if (d.type === 'sniper') SND.play('precision', d.x, { g: 0.6 }); else SND.play('mitr', d.x);
+        if (gunShot(d, (d.type === 'mgnest' ? G.nt.mod.heat : 1) / gunCap(d), gunDown(d))) SND.play(d.type === 'mgnest' ? 'vapeur' : 'recharge', d.x, { g: 0.6 });
       }
     } else if (d.type === 'mortar') {
       if (d.cd > 0) continue;
@@ -1741,13 +1916,13 @@ function updateDefs(dt) {
       if (!t) continue;
       const p = aimPt(predict(t, 1.15), t, d, L.r); d.shotT = G.time;
       G.projs.push({ type:'shell', sx:d.x, sy:d.y, tx:p.x + (rand() - 0.5) * 8, ty:p.y + (rand() - 0.5) * 8, t:0, dur:1.15, dmg:L.dmg, r:L.r, ap:0.4, burn:0, h0: 22, h1: 0, src: d.st });
-      d.flash = 0.08; d.cd = 1 / L.rate; d.ang = Math.atan2(p.y - d.y, p.x - d.x); SND.play('thump');
+      d.flash = 0.08; d.cd = 1 / L.rate; d.ang = Math.atan2(p.y - d.y, p.x - d.x); SND.play('mortier', d.x);
     } else if (d.type === 'flamer') {
       if (!gunReady(d, dt, 1 / (gunDown(d) * 2))) { d.on = 0; continue; }   // réservoir en cours de remplissage
       const t = pickTarget(d.x, d.y, L.range, 0, d.tgt);
       if (!t) { d.on = 0; continue; }
       d.ang = Math.atan2(t.y - d.y, t.x - d.x); d.on = 0.15;
-      if (d.cd <= 0) { d.shotT = G.time; cone(d.x, d.y, d.ang, L.range, 0.45, L.dps * 0.1, L.burn); flameFx(d.x, d.y, d.ang, L.range, 0.45, 9); d.cd = 0.1; SND.play('flame'); gunShot(d, 0.1 / gunCap(d), gunDown(d)); }
+      if (d.cd <= 0) { d.shotT = G.time; cone(d.x, d.y, d.ang, L.range, 0.45, L.dps * 0.1, L.burn); flameFx(d.x, d.y, d.ang, L.range, 0.45, 9); d.cd = 0.1; SND.play('feu'); gunShot(d, 0.1 / gunCap(d), gunDown(d)); }
     }
   }
   SRC = null;
@@ -1769,7 +1944,7 @@ function updateModules(dt) {
           if (d <= L.r + z.r && angDiff(Math.atan2(dy, dx), a) <= 0.55 + Math.atan(z.r / Math.max(d, 1))) { SRC = G.st.claymore; hurt(z, L.dmg, 0.6); SRC = null; }
         }
         for (let i = 0; i < 26; i++) { const aa = a + (rand() - 0.5) * 1.1, sp = 250 + rand() * 200; part(BX, BY, Math.cos(aa) * sp, Math.sin(aa) * sp, 0.25, '#e8dcb0', 1.6, 'spark', 4); }
-        S.clayCd = L.cd; S.clayFlash = 0.15; S.clayAng = a; G.shake = Math.min(8, G.shake + 3); SND.play('boom');
+        S.clayCd = L.cd; S.clayFlash = 0.15; S.clayAng = a; G.shake = Math.min(8, G.shake + 3); SND.play('mine', BX, { v: 1.15, g: 1.1 });
       }
     }
   }
@@ -1779,7 +1954,7 @@ function updateModules(dt) {
     const rg = L.range * G.nt.mod.range, t = gunReady(S.mgG, dt, GUN.mgnest.cool) ? pickTarget(BX, BY, rg) : null;
     if (t) {
       S.mgAng = Math.atan2(t.y - (BY - 10), t.x - (BX + 10));
-      if (S.mgCd <= 0) { SRC = G.st.mg; hitscan(BX + 13, BY + 9, aimAng(BX + 13, BY + 9, S.mgAng, t, G.crew), rg, L.dmg, 1, L.ap, '#ffd98a', 1.4, roofH() + 6); SRC = null; S.mgCd += 1 / L.rate; if (S.mgCd < 0) S.mgCd = 0; SND.play('shot'); if (gunShot(S.mgG, G.nt.mod.heat / modCap('mg'), modDown('mg'))) SND.play('click'); }
+      if (S.mgCd <= 0) { SRC = G.st.mg; hitscan(BX + 13, BY + 9, aimAng(BX + 13, BY + 9, S.mgAng, t, G.crew), rg, L.dmg, 1, L.ap, '#ffd98a', 1.4, roofH() + 6); SRC = null; S.mgCd += 1 / L.rate; if (S.mgCd < 0) S.mgCd = 0; SND.play('mitr', BX); if (gunShot(S.mgG, G.nt.mod.heat / modCap('mg'), modDown('mg'))) SND.play('vapeur', BX); }
     } else if (S.mgCd < 0) S.mgCd = 0;
   }
   if (M.flame) {
@@ -1788,7 +1963,7 @@ function updateModules(dt) {
     const t = gunReady(S.flG, dt, 1 / (modDown('flame') * 2)) ? pickTarget(BX, BY, L.range) : null;
     if (t) {
       S.flameAng = Math.atan2(t.y - BY, t.x - BX); S.flameOn = 0.15;
-      if (S.flameT <= 0) { SRC = G.st.flame; cone(BX, BY, S.flameAng, L.range, 0.5, L.dps * 0.1, L.burn); SRC = null; flameFx(BX, BY + 20, S.flameAng, L.range, 0.5, Math.max(8, roofH() * 0.45)); S.flameT = 0.1; SND.play('flame'); gunShot(S.flG, 0.1 / modCap('flame'), modDown('flame')); }
+      if (S.flameT <= 0) { SRC = G.st.flame; cone(BX, BY, S.flameAng, L.range, 0.5, L.dps * 0.1, L.burn); SRC = null; flameFx(BX, BY + 20, S.flameAng, L.range, 0.5, Math.max(8, roofH() * 0.45)); S.flameT = 0.1; SND.play('feu'); gunShot(S.flG, 0.1 / modCap('flame'), modDown('flame')); }
     }
   }
   if (M.rockets) {
@@ -1802,7 +1977,7 @@ function updateModules(dt) {
           const z = inR[i % inR.length], p = aimPt(predict(z, 0.6), z, G.crew, L.radius);
           G.projs.push({ type:'rocket', sx:BX + 12, sy:BY + 12, tx:p.x + (rand() - 0.5) * 14, ty:p.y + (rand() - 0.5) * 14, t:-i * 0.09, dur:0.6, dmg:L.dmg, r:L.radius, ap:0.4, burn:0, h0: roofH() + 8, h1: 2, src: G.st.rockets });
         }
-        S.rocketCd = L.cd;
+        S.rocketCd = L.cd; SND.play('roquette', BX, { g: 0.8 });
       }
     }
   }
@@ -1903,8 +2078,8 @@ function useBonus(id) {
   if (id === 'repair' && G.hp >= bunkerMax() - 0.5) { toast('Bastion à pleins PV : réparation inutile.', 1500); return; }
   const L = BONUS[id].levels[G.bonus[id] - 1];
   if (id === 'arty') { G.aim = G.aim === 'arty' ? null : 'arty'; if (G.aim) toast('Touchez la zone à pilonner.', 2200); return; }
-  if (id === 'superTir') { G.superT = L.dur; G.superMult = L.mult; toast(`Super tir : dégâts x${L.mult}`, 1300); SND.play('horn'); }
-  if (id === 'repair') { G.trk.repaired = true; const add = bunkerMax() * L.pct; G.hp = Math.min(bunkerMax(), G.hp + add); floatText(BX, BY - 20, '+' + fmt(add) + ' PV'); SND.play('click'); }
+  if (id === 'superTir') { G.superT = L.dur; G.superMult = L.mult; toast(`Super tir : dégâts x${L.mult}`, 1300); SND.play('adrenaline'); }
+  if (id === 'repair') { G.trk.repaired = true; const add = bunkerMax() * L.pct; G.hp = Math.min(bunkerMax(), G.hp + add); floatText(BX, BY - 20, '+' + fmt(add) + ' PV'); SND.play('pose', BX); }
   G.bcd[id] = bonusCd(id);
 }
 function artyStrike(x, y) {
@@ -1913,7 +2088,7 @@ function artyStrike(x, y) {
     const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * 46, tx = x + Math.cos(a) * r, ty = y + Math.sin(a) * r;
     G.projs.push({ type: 'shell', sx: tx, sy: ty, tx, ty, t: -0.4 - i * 0.14, dur: 0.7, dmg: L.dmg * 30 * G.hpScale, r: 36, ap: 0.5, burn: 0, h0: 240, h1: 0, src: G.st.arty });
   }
-  G.bcd.arty = bonusCd('arty'); G.aim = null; SND.play('horn');
+  G.bcd.arty = bonusCd('arty'); G.aim = null; SND.play('obus', x);
 }
 
 function gameOver() {
@@ -1924,7 +2099,7 @@ function gameOver() {
   if (G.daily) { recordDaily(); completeGoal('daily'); }
   recordBest();
   dropSave(slotOf(G));
-  explodeFx(BX, BY, 70, true); G.shake = 10; SND.play('boom');
+  explodeFx(BX, BY, 70, true); G.shake = 10; SND.play('boum', BX, { v: 0.75, g: 1.3 }); SND.play('defaite');
   setTimeout(() => showOverlay('over'), 900);
   renderAll();
 }
@@ -2026,6 +2201,7 @@ function buyNode(id) {
   else if (n.kind === 'bonus') { G.bonus[n.ref] = 1; }
   else if (n.kind === 'bunker') { const old = bunkerMax(); G.bunkerLv = n.ref; G.hp += bunkerMax() - old; }
   else G.mods[n.ref] = 1;
+  SND.play('progres');
   const opened = TREE.filter(x => nodeAvailable(x) && nodeReqs(x).some(([p]) => p === id));
   toast(`Débloqué : ${nodeName(n)}.` + (opened.length ? ` Ouvre : ${opened.map(shortName).join(', ')}.` : ''), 3200);
   return true;
@@ -2034,6 +2210,7 @@ function upgradeInst(d) {
   if (!d || d.lv >= 2 || d.lv >= G.defTech[d.type]) return false;
   const c = DEF[d.type].levels[d.lv + 1].cost;
   if (!spend(c)) return false;
+  SND.play('progres', d.x);
   d.lv++; d.spent += c; if (G.mode === 'build') d.now = (d.now || 0) + c;
   toast(`${DEF[d.type].levels[d.lv].n} : cette défense est améliorée.`, 2000);
   return true;
@@ -2224,6 +2401,7 @@ const freshDef = d => (d.now || 0) >= d.spent;
 function sellSelected() {
   const d = G.selected; if (!d) return;
   const v = sellValue(d);
+  SND.play('piece', d.x, { v: 0.8 });
   G.money += v; G.defs = G.defs.filter(x => x !== d); G.defMap.delete(d.c + ',' + d.r); G.selected = null;
   toast(`${freshDef(d) ? 'Pose annulée' : 'Défense vendue'} : +${fmt(v)}`, 1300);
 }
@@ -2245,7 +2423,7 @@ function buildAt(type, c, r) {
   if (!G.unlocked[type] || !canPlace(type, c, r)) return false;
   const cost = placeCost(type);
   if (!spend(cost)) return false;
-  addDef(type, c, r, 0, cost); SND.play('click');
+  addDef(type, c, r, 0, cost); SND.play('pose', c * T + T / 2);
   toast(`${DEF[type].levels[0].n} en place.`, 1300);
   if (G.mode === 'build') saveGame();
   return true;
@@ -2291,7 +2469,7 @@ function canPlace(type, c, r) {
   const onPath = PATH_CELLS.has(k);
   return DEF[type].place === 'path' ? TRAP_SET.has(k) : SLOT_SET.has(k);
 }
-function spend(n) { if (G.money < n) { toast('Pas assez d\'argent.'); return false; } G.money -= n; return true; }
+function spend(n) { if (G.money < n) { toast('Pas assez d\'argent.'); SND.play('refus'); return false; } G.money -= n; SND.play('piece'); return true; }
 
 const TREE_LOCK_MSG = "L'arbre s'ouvre entre deux vagues. Pendant l'assaut, achetez sur la carte ce qui est déjà débloqué.";
 function openTree(sel) {
@@ -2307,25 +2485,25 @@ function closeTree() {
 }
 
 function act(a, ds) {
-  SND.init(); SND.play('click');
+  SND.init(); SND.play('touche');
   switch (a) {
     case 'equip': if (G.weapons[ds.id].owned) { G.equipped = ds.id; G.heroCd = Math.min(G.heroCd, 0.2); } G.wpOpen = false; break;
     case 'wpToggle': G.wpOpen = !G.wpOpen; G.slotMenu = null; G.selected = null; break;
     case 'node': buyNode(ds.id); break;
-    case 'upW': { const w = WBY[ds.id], b = +ds.b, st = G.weapons[w.id]; if (rootOwned() && st.owned && !st.up[b] && spend(upCost(w, b))) st.up[b] = 1; break; }
+    case 'upW': { const w = WBY[ds.id], b = +ds.b, st = G.weapons[w.id]; if (rootOwned() && st.owned && !st.up[b] && spend(upCost(w, b))) { st.up[b] = 1; SND.play('progres'); } break; }
     case 'upInst': upgradeInst(G.selected); break;
     case 'upB': { const lv = G.bonus[ds.id]; if (lv >= 1 && lv < 3 && spend(BONUS[ds.id].levels[lv].cost)) G.bonus[ds.id]++; break; }
     case 'useBonus': useBonus(ds.id); renderBonusBar(true); return;
     case 'modUp': { const m = MODULES[ds.id], lv = G.mods[ds.id]; if (lv >= 1 && lv < 3 && spend(m.levels[lv].cost)) G.mods[ds.id]++; break; }
-    case 'repair': { const k = repairRate(), miss = bunkerMax() - G.hp, cost = Math.ceil(miss / k), pay = Math.min(cost, Math.floor(G.money)); if (pay > 0) { G.trk.repaired = true; G.money -= pay; G.hp = Math.min(bunkerMax(), G.hp + pay * k); } break; }
+    case 'repair': { const k = repairRate(), miss = bunkerMax() - G.hp, cost = Math.ceil(miss / k), pay = Math.min(cost, Math.floor(G.money)); if (pay > 0) { G.trk.repaired = true; G.money -= pay; G.hp = Math.min(bunkerMax(), G.hp + pay * k); SND.play('pose', BX); } break; }
     case 'card': pickCard(ds.id); return;
     case 'build': { const S = G.slotMenu; if (!S || S.def) break; if (S.pick !== ds.type) { S.pick = ds.type; break; } if (buildAt(ds.type, S.c, S.r)) G.slotMenu = null; break; }
     case 'closeSlot': if (G.slotMenu && G.slotMenu.def) G.selected = null; G.slotMenu = null; break;
     case 'dUp': { const S = G.slotMenu; if (!S || !S.def) break; if (S.pick !== 'up') { S.pick = 'up'; break; } upgradeInst(G.selected); S.pick = null; break; }
     case 'dSell': { const S = G.slotMenu; if (!S || !S.def) break; if (S.pick !== 'sell') { S.pick = 'sell'; break; } sellSelected(); G.slotMenu = null; break; }
-    case 'dKit': { const S = G.slotMenu, d = G.selected; if (!S || !S.def || !d || !GUN[d.type] || d.kit) break; if (S.pick !== 'kit') { S.pick = 'kit'; break; } if (spend(GUN[d.type].kitCost)) { d.kit = 1; d.spent += GUN[d.type].kitCost; if (G.mode === 'build') d.now = (d.now || 0) + GUN[d.type].kitCost; SND.play('click'); toast(`${GUN[d.type].kit} : ${defLabel(d)}.`, 1500); if (G.mode === 'build') saveGame(); } S.pick = null; break; }
-    case 'lightUp': { if (G.light >= 3) break; const c = LIGHT_LV[G.light].cost; if (spend(c)) { G.light++; lightDirty = true; SND.play('click'); toast(`${LIGHT_LV[G.light - 1].n} : ${LIGHT_LV[G.light - 1].d}.`, 2600); if (G.mode === 'build') saveGame(); } break; }
-    case 'modKit': { const id = ds.id, K = GUN[MOD_GUN[id]]; if (!K || !G.mods[id] || G.modKit[id]) break; if (spend(K.kitCost)) { G.modKit[id] = 1; SND.play('click'); toast(`${K.kit} : ${MODULES[id].name}.`, 1500); if (G.mode === 'build') saveGame(); } break; }
+    case 'dKit': { const S = G.slotMenu, d = G.selected; if (!S || !S.def || !d || !GUN[d.type] || d.kit) break; if (S.pick !== 'kit') { S.pick = 'kit'; break; } if (spend(GUN[d.type].kitCost)) { d.kit = 1; d.spent += GUN[d.type].kitCost; if (G.mode === 'build') d.now = (d.now || 0) + GUN[d.type].kitCost; SND.play('touche'); toast(`${GUN[d.type].kit} : ${defLabel(d)}.`, 1500); if (G.mode === 'build') saveGame(); } S.pick = null; break; }
+    case 'lightUp': { if (G.light >= 3) break; const c = LIGHT_LV[G.light].cost; if (spend(c)) { G.light++; lightDirty = true; SND.play('progres'); toast(`${LIGHT_LV[G.light - 1].n} : ${LIGHT_LV[G.light - 1].d}.`, 2600); if (G.mode === 'build') saveGame(); } break; }
+    case 'modKit': { const id = ds.id, K = GUN[MOD_GUN[id]]; if (!K || !G.mods[id] || G.modKit[id]) break; if (spend(K.kitCost)) { G.modKit[id] = 1; SND.play('touche'); toast(`${K.kit} : ${MODULES[id].name}.`, 1500); if (G.mode === 'build') saveGame(); } break; }
     case 'dTgt': { const d = G.selected; if (d && G.slotMenu) { const ks = Object.keys(TGT); d.tgt = ks[(ks.indexOf(d.tgt) + 1) % ks.length]; G.slotMenu.pick = null; } break; }
     case 'dInfo': G.slotMenu = null; G.tab = 'def'; G.panelOpen = true; break;
     case 'closeSheet': if (G.tab === 'def') G.selected = null; G.panelOpen = false; break;
@@ -2366,6 +2544,7 @@ function act(a, ds) {
     case 'continue': { const s = readSave(ds.slot || 'libre'); if (s) newGame(s); else showOverlay('title'); return; }
     case 'menu': if (G.mode === 'wave') G.paused = true; showOverlay('pause'); renderButtons(); return;
     case 'reglages': showOverlay('reglages'); return;
+    case 'muet': SET.silencieux = !SET.silencieux; saveSet(); SND.mode(); showOverlay('reglages'); return;
     case 'fx': SET.effets = SET.effets ? 0 : 1; saveSet(); applySet(); showOverlay('reglages'); return;
     case 'quit': toTitle(); return;
     case 'restart': if (!confirmTwice('restart', 'Confirmer ?')) return; act('replay', {}); return;
@@ -2409,7 +2588,7 @@ function onTap(wx, wy, sx, sy) {
     if (canPlace(G.placing, c, r)) {
       const cost = placeCost(G.placing);
       if (spend(cost)) {
-        addDef(G.placing, c, r, 0, cost); SND.play('click');
+        addDef(G.placing, c, r, 0, cost); SND.play('pose', c * T + T / 2);
         if (G.money < placeCost(G.placing)) { G.placing = null; G.panelOpen = G.mode === 'build'; toast('Fonds épuisés pour cette défense.', 1500); }
         if (G.mode === 'build') saveGame();
       }
@@ -2914,7 +3093,8 @@ function showOverlay(kind) {
   } else if (kind === 'reglages') {
     const sl = (id, lab, v) => `<label class="slid"><span>${lab}</span><input type="range" min="0" max="100" step="5" value="${v}" data-set="${id}" aria-label="${lab}"><b>${v ? v + ' %' : 'coupé'}</b></label>`;
     h += `<h2 style="color:var(--khaki)">Réglages</h2><div class="sub">Gardés sur cet appareil.</div>` +
-      sl('sfx', 'Effets sonores', SET.sfx) +
+      sl('sfx', 'Effets sonores', SET.sfx) + sl('amb', 'Ambiance', SET.amb) +
+      (navigator.audioSession ? `<button class="big alt" data-act="muet">Son en mode silencieux : ${SET.silencieux ? 'oui' : 'non'}</button>` : '') +
       `<button class="big alt" data-act="fx">Effets visuels : ${SET.effets ? 'complets' : 'réduits'}</button>` +
       `<div class="rec">Effets réduits : ni brume, ni cendres. À essayer si l'image saccade ou si le téléphone chauffe.</div>` +
       `<button class="big" data-act="back" data-to="${G.mode === 'title' ? 'title' : 'pause'}">Retour</button>`;
@@ -3798,7 +3978,7 @@ function updateLamps(dt) {
   }
 }
 function breakLamp(l) {
-  l.broken = true; lightDirty = true; SND.play('glass', l.x);
+  l.broken = true; lightDirty = true; SND.play('verre', l.x);
   for (let i = 0; i < 10; i++) part(l.x + l.dc * 11, l.y + l.dr * 11, (rand() - 0.5) * 60, (rand() - 0.5) * 60, 0.5, '#ffe3a0', 1.6, 'spark', 30);
 }
 // fusées éclairantes (éclairage niveau 3)
@@ -3813,7 +3993,7 @@ function updateFlares(dt) {
   live.sort((a, b) => Math.hypot(a.x - BX, a.y - BY) - Math.hypot(b.x - BX, b.y - BY));
   const z = live[Math.min(live.length - 1, 2)];
   G.flares.push({ x: z.x, y: z.y, r: 120, t: 0, life: 8 });
-  G.flareT = 15; SND.play('thump');
+  G.flareT = 15; SND.play('fusee', z.x);
 }
 function nightTick(dt) {
   if (G.flashL > 0) G.flashL -= dt;
@@ -4685,6 +4865,7 @@ function frame(now) {
   tickWeather(dt);
   G.defs.forEach(d => { if (d.flash > 0) d.flash -= dt; if (d.on > 0) d.on -= dt; });
   draw();
+  SND.tick(dt);
   hudFrame();
   requestAnimationFrame(frame);
 }
@@ -4745,7 +4926,7 @@ $('overlay').addEventListener('click', e => { const b = e.target.closest('[data-
 $('overlay').addEventListener('input', e => {
   const i = e.target.closest('input[data-set]'); if (!i) return;
   SET[i.dataset.set] = +i.value; saveSet(); i.parentNode.querySelector('b').textContent = +i.value ? i.value + ' %' : 'coupé';
-  SND.init(); SND.level(); if (i.dataset.set === 'sfx') SND.play('click');
+  SND.init(); SND.level(); if (i.dataset.set === 'sfx') SND.play('touche');
 });
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
   SND.init();
@@ -4776,6 +4957,8 @@ $('btnPause').addEventListener('click', () => {
 });
 window.addEventListener('resize', fit);
 if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
+document.addEventListener('visibilitychange', () => { if (document.hidden) SND.veille(); else SND.reveil(); });
+['touchend', 'click', 'keydown'].forEach(e => document.addEventListener(e, () => SND.init(), { capture: true, passive: true }));
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.mode === 'wave' && !G.paused) { G.paused = true; renderButtons(); } });
 
 /* =========================================================
@@ -4791,7 +4974,7 @@ requestAnimationFrame(frame);
 
 // Accès pour les tests automatisés
 window.__DB = {
-  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
+  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, SYN, MIX, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
 };
 })();
 </script>
