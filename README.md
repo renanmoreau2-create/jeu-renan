@@ -23,7 +23,9 @@ Tower defense post-apocalyptique pour téléphone, en vue 3/4 de nuit : un homme
 - Vue tactique avant la nuit : ce que les tours couvrent, ce qui sera dans le noir.
 - Une seconde chance par partie : reprendre à l'aube avec l'argent gagné (sauf en Cauchemar et au défi du jour).
 - Un bestiaire avec portraits, faiblesses et paliers.
-- Du son entièrement synthétisé, avec une ambiance par météo et une horde qui gronde de plus en plus fort.
+- Un thème musical original, « Les deux soupirs » : calme le jour, tendu la nuit, où les instruments entrent un par un à mesure que la horde approche.
+- Du son entièrement synthétisé, avec une ambiance par météo et une horde qui gronde de plus en plus fort. Volumes séparés pour les effets, la musique et l'ambiance ; le jeu s'entend même quand l'iPhone est en mode silencieux (réglable).
+- Trois styles visuels : réaliste, encre (roman graphique), thermique (caméra infrarouge).
 - Réalisme des armes : chargeurs et rechargement pour l'homme et les tireurs d'élite, surchauffe des mitrailleuses, réservoirs des lance-flammes, mêmes règles pour les armes du bastion, avec jauges sur la carte.
 - L'arbre s'ouvre entre deux vagues ; pendant l'assaut, on achète sur la carte ce qui est déjà débloqué.
 - Toutes les 3 vagues, une carte de ravitaillement parmi 3. Entre les parties, des insignes à dépenser au Quartier général.

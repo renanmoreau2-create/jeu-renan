@@ -1,4 +1,4 @@
-# DERNIER BASTION — document de conception (V5.0)
+# DERNIER BASTION — document de conception (V5.1)
 
 Tower defense post-apocalyptique. Un homme seul tient un bastion central contre des hordes de zombies qui arrivent par plusieurs chemins. Toute la progression passe par **un arbre d'évolution unique** : armes de l'homme, tours, pièges et bunker.
 
@@ -75,6 +75,44 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Fin de partie** : entre les vagues 30 et 70 selon le profil et la composition des hordes, avec une médiane d'environ 50.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
+
+## 2 tervicies. Changement V5.1 : son, musique, zombies, styles visuels, menu (jeu 2D)
+
+**Retours de Renan** : « Je n'ai pas d'effets sonores. Et si tu peux encore augmenter le réalisme ou l'effet post apocalyptique zombies. La beauté des zombies, ou alors aller sur quelque chose de plus créatif et unique dans le style ? », « Il faudrait aussi un bouton pour revenir au menu principal dans toutes les fenêtres », puis « En fond plutôt qu'un fond qui ressemble à du bruit, trouve […] une musique répétitive mais qui colle à la thématique ».
+
+### Son
+- **Cause la plus probable du silence** : le jeu respectait le mode silencieux de l'iPhone, souvent actif en permanence. Il sort désormais en « lecture », avec un réglage pour revenir à l'ancien comportement (et laisser jouer sa propre musique).
+- Volume relevé d'environ 6 dB (compresseur puis limiteur), harmoniques ajoutées aux sons graves, qu'un haut-parleur de téléphone ne rend presque pas.
+- Les voix se comptent d'après leur heure de fin : Safari oublie parfois de signaler la fin d'un son, et le jeu pouvait finir muet.
+
+### Musique : « Les deux soupirs »
+Thème original, sans fichier audio : douze instruments synthétisés au démarrage et un séquenceur qui joue en direct.
+
+- **L'idée** : une basse qui descend (ré, do, si bémol, la, sol, fa, mi bémol, la), et sur chaque accord une note qui retombe d'un demi-ton ou d'un ton. C'est le vieux principe du lamento : il boucle sans lasser, parce que la fin ramène au début.
+- **Le jour** (66 à la noire) : corde pincée double, archets, piano, lame de scie chantante. Quatre habillages qui se relaient ; chaque journée commence par un autre.
+- **La nuit** (92 à la noire) : la même harmonie en boucle serrée. Les pupitres entrent un par un avec le danger, mesuré de 0 à 1 (nombre de zombies, distance au bastion, Abomination, bastion blessé, numéro de vague) : piano, aiguille, basse, archets piqués, chant grave, tambours, bidon de métal, archets aigus, cuivres.
+- **Les transitions** : la musique s'efface devant la sirène, l'aube, la victoire et la défaite, puis reprend. En pause, elle baisse de moitié.
+- **Les nappes de vent** du jour et de la nuit sont supprimées. Le jour, un corbeau ou un oiseau de temps en temps. Pluie, givre et horde restent, moins fort.
+- **Mesures** (réglage par défaut) : jour et nuit calme -21 LUFS, nuit pleine -18 ; une vraie vague 10 avec ses tirs monte à -12,5 : la musique passe 7 à 8 dB sous les effets. Justesse des instruments : moins de 10 centièmes de demi-ton d'écart.
+
+### Zombies
+Squelettes articulés, une vingtaine de tenues, membres arrachés, sang, ombres portées par les lampes, liseré de lumière, yeux qui luisent dans le noir. Effets coupés avec « Effets visuels : réduits ».
+
+### Styles visuels
+Trois rendus au choix (Réglages, Style visuel), avec les mêmes règles et la même lumière.
+
+| Style | Parti pris | Ce qu'il apporte | Sa limite |
+|---|---|---|---|
+| Réaliste | couleurs, lampes chaudes, brume | ambiance, détails des tenues | proche d'autres jeux du genre |
+| Encre | roman graphique : six valeurs, hachures dans l'ombre, sang et feu seuls en couleur | identité forte, routes très lisibles | types de zombies moins distincts, faute de couleurs |
+| Thermique | caméra infrarouge : corps blancs, sol froid, relevés à l'écran | la horde se voit même hors des lampes | la nuit y perd de sa peur |
+
+Le sol, le bastion et les zombies sont retraités point par point une seule fois ; toutes les autres couleurs passent par un filtre au moment du dessin. Coût mesuré : le même que le style réaliste, à 5 % près.
+
+### Menu
+Un bouton « maison » dans toutes les fenêtres et dans l'arbre. En plein assaut, il demande un second appui.
+
+---
 
 ## 2 duovicies. Changement V5.0 : niveau d'alerte, cartes à code, bac à sable, décors (jeu 2D)
 

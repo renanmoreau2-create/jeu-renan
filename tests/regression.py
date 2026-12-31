@@ -146,12 +146,12 @@ async def t_son():
         for _ in range(60):
             if await J(page, "() => __DB.SYN.LISTE.every(([n, k]) => (__DB.SND.buf[n] || []).length === k)"): break
             await page.wait_for_timeout(200)
-        r = await J(page, "() => { const S = __DB.SND, L = __DB.SYN.LISTE; return [S.ctx && S.ctx.state, L.filter(([n, k]) => (S.buf[n] || []).length !== k).map(q => q[0]), L.filter(([n]) => !__DB.MIX[n]).map(q => q[0])]; }")
+        r = await J(page, "() => { const S = __DB.SND, L = __DB.SYN.LISTE; return [S.ctx && S.ctx.state, L.filter(([n, k]) => (S.buf[n] || []).length !== k).map(q => q[0]), L.filter(([n]) => !__DB.MIX[n] && !__DB.PUPITRE[n]).map(q => q[0])]; }")
         ok(r[0] == 'running' and not r[1], f'tous les sons fabriqués {r}'); ok(not r[2], 'chaque son a son volume')
         await bot(page)
         await J(page, "() => { __DB.newGame(null, 'normal'); JOUEUR.acheter('equilibre'); __DB.G.nplan[1] = { meteo: 'pluie' }; __DB.startWave(); __DB.G.speed = 3; }"); await page.wait_for_timeout(3500)
         l = await J(page, "() => Object.keys(__DB.SND.lits).sort()")
-        ok('litPluie' in l and 'litNuit' in l, f'ambiances de la nuit de pluie {l}')
+        ok('litPluie' in l and 'litNuit' not in l, f'pluie de la nuit, plus de souffle en boucle {l}')
         inconnus = await J(page, "() => { const S = __DB.SND, vus = new Set(), p = S.play; const src = document.documentElement.innerHTML; for (const m of src.matchAll(/SND\\.play\\((?:[^()]*\\? )?'([a-zA-Z]+)'(?: : '([a-zA-Z]+)')?/g)) { vus.add(m[1]); if (m[2]) vus.add(m[2]); } return [...vus].filter(k => k !== 'feu' && !__DB.MIX[k]); }")
         ok(not inconnus, f'aucun son inconnu demandé {inconnus}')
         await J(page, "() => { __DB.G.zombies = []; __DB.G.queue = []; __DB.G.mode = 'build'; __DB.SND.buf.x = null; }"); await page.wait_for_timeout(6500)
@@ -172,6 +172,42 @@ async def t_son():
         await page.tap('#overlay .hp'); await page.wait_for_timeout(100); ok(await J(page, "() => __DB.SND.fx.gain.value") > 0.9, 'puis remis')
         r = await J(page, "() => { const S = __DB.SND; for (let i = 0; i < 90; i++) S.fins.push(S.now() + 0.05); const plein = S.voix; return new Promise(ok => setTimeout(() => ok([plein, S.voix]), 300)); }"); ok(r[0] >= 90 and r[1] < 5, f'voix jamais bloquées {r}')
         await sans_erreur(err, 'son iPhone')
+
+async def t_musique():
+    """Thème du jour et de la nuit : départ, passage de l'un à l'autre, montée avec le danger, réglage à part, coupure."""
+    async with page_jeu() as (page, err):
+        await J(page, "() => localStorage.setItem('dernierBastion.reglages.v1', JSON.stringify({ sfx: 60, amb: 40, v51: 1 }))"); await page.reload(); await page.wait_for_timeout(300)
+        ok(await J(page, "() => [__DB.SET.sfx, __DB.SET.amb, __DB.SET.mus].join()") == '60,40,70', 'réglages déjà enregistrés gardés, musique à son volume par défaut')
+        await J(page, "() => { const M = __DB.MUS, n = M.note; window.NOTES = []; M.note = function (k, m, t, g) { if (g > 0) NOTES.push([k, m, +t.toFixed(3)]); return n.apply(this, arguments); }; }")
+        await page.click('#overlay [data-act=reglages]')
+        for _ in range(80):
+            if await J(page, "() => __DB.SYN.LISTE.every(([n, k]) => (__DB.SND.buf[n] || []).length === k)"): break
+            await page.wait_for_timeout(200)
+        await page.wait_for_timeout(1500); r = await J(page, "() => [__DB.MUS.veut, NOTES.filter(q => q[0] === 'mPince').length, NOTES.some(q => q[0] === 'mPique')]"); ok(r[0] == 'jour' and r[1] >= 3 and not r[2], f"thème du jour dès l'accueil {r}")
+        await bot(page); await J(page, "() => { __DB.META.guide = 1; __DB.newGame(null, 'normal'); JOUEUR.acheter('equilibre'); NOTES.length = 0; __DB.startWave(); }"); await page.wait_for_timeout(4200)
+        r = await J(page, "() => [__DB.MUS.veut, NOTES.some(q => q[0] === 'mPiano'), NOTES.some(q => q[0] === 'mPince' && q[2] > __DB.SND.now())]"); ok(r == ['nuit', True, False], f'nuit : la corde se tait, la boucle commence {r}')
+        await J(page, "() => { NOTES.length = 0; __DB.MUS.danger = () => 1; __DB.MUS.T = 1; }"); await page.wait_for_timeout(3600)
+        r = await J(page, "() => [...new Set(NOTES.map(q => q[0]))].sort()"); ok(all(k in r for k in ('mPique', 'mBasse', 'mPeau', 'mBidon', 'mFremir')), f'danger au maximum : tous les pupitres {r}')
+        r = await J(page, "() => { const S = [...new Set(NOTES.filter(q => q[0] === 'mPique').map(q => q[2]))].sort((a, b) => a - b), d = S.slice(1).map((v, i) => v - S[i]).filter(v => v > 0.05); return [d.length, Math.max(...d)]; }"); ok(r[0] > 10 and r[1] < 0.36, f'boucle régulière, sans trou {r}')
+        await J(page, "() => { __DB.SET.mus = 0; __DB.SND.level(); }"); await page.wait_for_timeout(700); r = await J(page, "() => { NOTES.length = 0; return [__DB.SND.mu.gain.value, __DB.MUS.sec === null]; }"); await page.wait_for_timeout(500); ok(r == [0, True] and await J(page, "() => NOTES.length") == 0, 'musique à zéro : plus aucune note, le reste du son continue')
+        await sans_erreur(err, 'musique')
+
+async def t_styles():
+    """Styles visuels : changement, mémoire, cinq décors, météos, jour et nuit, retour exact au réaliste."""
+    async with page_jeu(w=390, h=760) as (page, err):
+        await bot(page); await J(page, "() => { __DB.META.guide = 1; __DB.newGame(null, 'normal'); JOUEUR.acheter('equilibre'); }"); await page.wait_for_timeout(4500)      # l'aube finie, la lumière ne bouge plus
+        pix = "() => { const c = document.querySelector('canvas'), g = c.getContext('2d'), D = g.getImageData(0, 0, c.width, c.height).data; let n = 0, col = 0, r = 0; for (let i = 0; i < D.length; i += 404) { n++; const m = Math.max(D[i], D[i + 1], D[i + 2]), k = m - Math.min(D[i], D[i + 1], D[i + 2]); if (k > 34) col++; r += m; } return [+(col / n).toFixed(3), Math.round(r / n)]; }"
+        res = {}
+        for st in ('realiste', 'encre', 'thermique', 'realiste'):
+            await J(page, f"() => __DB.choisirStyle('{st}')"); await page.wait_for_timeout(350); res.setdefault(st, []).append(await J(page, pix))
+        ok(res['encre'][0][0] < res['realiste'][0][0] * 0.5 and res['thermique'][0][0] < 0.03, f'couleurs retirées {res}'); a, b = res['realiste']; ok(abs(a[0] - b[0]) < 0.03 and abs(a[1] - b[1]) <= 3, f'retour au réaliste {a} {b}')
+        for st in ('encre', 'thermique'):
+            for d in ('ville', 'neige', 'desert', 'foret', 'friche'):
+                for m in ('pluie', 'gel', 'brume', 'lune'):
+                    await J(page, "([d, st, m]) => { const D = __DB; D.newGame(null, 'normal'); D.habiller(d); D.choisirStyle(st); D.G.nplan[1] = { meteo: m }; D.G.next = D.buildWave(1); D.startWave(); for (let i = 0; i < 260; i++) D.update(1 / 30); D.renderAll(); }", [d, st, m]); await page.wait_for_timeout(60)
+        await sans_erreur(err, 'deux styles, cinq décors, quatre météos')
+        await J(page, "() => __DB.choisirStyle('encre')"); await page.reload(); await page.wait_for_timeout(400); ok(await J(page, "() => __DB.SET.style") == 'encre', 'style gardé après rechargement')
+        await page.click('#overlay [data-act=reglages]'); await page.click('#overlay [data-act=style][data-k=realiste]'); await page.wait_for_timeout(200); ok(await J(page, "() => __DB.SET.style") == 'realiste', 'choix du style dans les réglages'); await sans_erreur(err, 'styles')
 
 async def t_guide():
     """Nouveau joueur : de l'accueil à la première nuit, en suivant uniquement l'anneau du guide."""

@@ -768,7 +768,7 @@ if (META.guide == null && (META.ins > 0 || Object.keys(META.camp).length || loca
 const perk = id => (G && G.daily) ? 0 : (META.perks[id] || 0);
 /* Réglages de l'appareil (V4.0) : gardés d'une partie à l'autre, séparés de la progression */
 const SETK = 'dernierBastion.reglages.v1';
-const SET = { sfx: 100, amb: 80, son: true, silencieux: true, vitesse: 1, effets: 1 };
+const SET = { sfx: 100, amb: 80, mus: 70, son: true, silencieux: true, vitesse: 1, effets: 1, style: 'realiste' };
 try { Object.assign(SET, JSON.parse(localStorage.getItem(SETK) || '{}')); } catch (e) {}
 // V5.1 : le jeu respectait le mode silencieux de l'iPhone, souvent actif en permanence, donc beaucoup de parties sans aucun son. Le son sort désormais par défaut.
 if (!SET.v51) { SET.v51 = 1; SET.silencieux = true; if (SET.sfx === 80) SET.sfx = 100; if (SET.amb === 60) SET.amb = 80; }
@@ -1633,34 +1633,74 @@ const SYN = (() => {
   /* ---------- ambiances en boucle (22 kHz) ---------- */
   const vent = (L, f, q, dep, n) => { const T = L; return filt(gen(L + 0.6, t => nz()), 'bp', t => f * (1 + dep * Math.sin(TAU * n * t / T) + dep * 0.5 * Math.sin(TAU * (n + 2) * t / T + 1.3)), q); };
   const houle = (x, L, n, d) => { for (let i = 0; i < x.length; i++) { const t = i / sr; x[i] *= 1 - d + d * (0.5 + 0.5 * Math.sin(TAU * n * t / L + 0.7)); } return x; };
-  function litNuit() { const L = 12, x = loop(houle(vent(L, 330, 0.8, 0.25, 2), L, 3, 0.6), 0.6); norm(x, 0.55); [[54.997, 0.16], [82.5, 0.09], [109.75, 0.045]].forEach(([f, g]) => { const F = Math.round(f * L) / L; mix(x, gen(L, t => Math.sin(TAU * F * t) * (0.7 + 0.3 * Math.sin(TAU * t / L * 2))), 0, g); });
-    [2.2, 7.9].forEach((t, i) => { const r = filt(plainte(i * 3 + 1), 'lp', 600); mix(x, r, t, 0.16, true); }); return norm(x, 0.8); }
-  function litJour() { const L = 14, x = loop(houle(vent(L, 520, 0.6, 0.2, 2), L, 2, 0.5), 0.6); norm(x, 0.34); [1.4, 5.1, 9.8, 12.1].forEach(t => oiseau(x, t, 0.05 + rn() * 0.04));
-    [3.6, 3.95, 8.3, 8.62, 8.96].forEach((t, i) => mix(x, filt(rale({ len: 0.24, f: k => 540 - 130 * k, v: [[1150, 1900, 2900], [900, 1600, 2600]], q: 3, br: 0.8, gr: 0.7, a: 0.02, r: 0.12, lp: 3600 }), 'hp', 500), t, i < 2 ? 0.16 : 0.1, true)); return norm(x, 0.7); }
   function litPluie() { const L = 6, x = loop(filt(filt(gen(L + 0.5, nz), 'hp', 700), 'lp', 6500), 0.5); norm(x, 0.42); for (let i = 0; i < 330; i++) mix(x, tick(1500 + rn() * 5000, 0.004 + rn() * 0.012, 3), rn() * L, 0.1 + rn() * 0.45, true); mix(x, loop(filt(gen(L + 0.5, nz), 'lp', 260), 0.5), 0, 0.4); return norm(x, 0.8); }
   function litGel() { const L = 10, x = loop(houle(vent(L, 680, 13, 0.24, 1), L, 2, 0.75), 0.6); norm(x, 0.42); mix(x, norm(loop(houle(vent(L, 1290, 16, 0.16, 2), L, 3, 0.85), 0.6), 1), 0, 0.13); mix(x, norm(loop(vent(L, 260, 0.7, 0.2, 2), 0.6), 1), 0, 0.26); return norm(x, 0.7); }
-  function litBrume() { const L = 14, x = norm(loop(vent(L, 210, 0.7, 0.15, 2), 0.6), 0.3); let p = 0; const c = gen(3.2, t => { p += (138 - 3 * Math.min(1, t)) / sr; p -= Math.floor(p); return (p * 2 - 1) * Math.min(1, t / 0.5) * (t > 2 ? Math.max(0, (3.2 - t) / 1.2) : 1); }); filt(c, 'lp', 760); mix(x, c, 2, 0.42, true); mix(x, filt(c.slice(), 'lp', 420), 2.6, 0.35, true); return norm(x, 0.7); }
-  function litLune() { const L = 16, x = norm(loop(houle(vent(L, 300, 0.7, 0.2, 2), L, 2, 0.5), 0.6), 0.22);
+  function litBrume() { const L = 14, x = silence(L); let p = 0; const c = gen(3.2, t => { p += (138 - 3 * Math.min(1, t)) / sr; p -= Math.floor(p); return (p * 2 - 1) * Math.min(1, t / 0.5) * (t > 2 ? Math.max(0, (3.2 - t) / 1.2) : 1); }); filt(c, 'lp', 760); mix(x, c, 2, 0.42, true); mix(x, filt(c.slice(), 'lp', 420), 2.6, 0.35, true); return norm(x, 0.7); }
+  function litLune() { const L = 16, x = silence(L);
     const hurl = (t0, f, g) => { let p = 0; const h = gen(3, t => { const k = t / 3, fr = f * (k < 0.16 ? 0.72 + 1.75 * k : k < 0.7 ? 1 - 0.05 * (k - 0.16) : 0.973 - 0.75 * (k - 0.7)) * (1 + 0.008 * Math.sin(TAU * 5.2 * t)); p += fr / sr; return (Math.sin(p * TAU) + 0.28 * Math.sin(p * TAU * 2) + 0.1 * Math.sin(p * TAU * 3)) * Math.min(1, t / 0.35) * Math.max(0, 1 - Math.max(0, k - 0.6) / 0.4); }); filt(h, 'lp', 1300); mix(x, h, t0, g, true); mix(x, filt(h.slice(), 'lp', 700), t0 + 0.32, g * 0.45, true); };
     hurl(2, 520, 0.3); hurl(4.4, 610, 0.16); hurl(10.8, 470, 0.2); return norm(x, 0.7); }
   // la horde : trente plaintes mêlées ; son volume suit le nombre de zombies
   function litHorde() { const L = 9, x = silence(L), P = [0, 1, 2, 3, 4, 5].map(plainte); for (let i = 0; i < 34; i++) { const s = P[i % 6], k = 0.7 + rn() * 0.5, y = new Float32Array(Math.floor(s.length / k)); for (let j = 0; j < y.length; j++) { const q = j * k, a = Math.floor(q); y[j] = s[a] + ((s[a + 1] || 0) - s[a]) * (q - a); } mix(x, filt(y, 'lp', 700 + rn() * 1400), (i + rn()) / 34 * L, 0.25 + rn() * 0.6, true); } return norm(x, 0.85); }
   const litFeu = () => { const L = 2.4, x = loop(filt(gen(L + 0.4, nz), 'lp', t => 620 + 160 * Math.sin(TAU * 3 * t / L)), 0.4); norm(x, 0.6); mix(x, norm(loop(filt(gen(L + 0.4, nz), 'bp', 1500, 0.7), 0.4), 1), 0, 0.2); for (let i = 0; i < 60; i++) mix(x, tick(900 + rn() * 2600, 0.006 + rn() * 0.02, 2), rn() * L, 0.1 + rn() * 0.4, true); return norm(x, 0.85); };
 
+  /* ---------- musique (V5.1) : instruments. Chaque son est fabriqué à quelques hauteurs, les notes voisines s'obtiennent par la vitesse de lecture ---------- */
+  const mid = m => 440 * Math.pow(2, (m - 69) / 12);
+  // scie sans repliement (coins arrondis), pour les cordes et les cuivres
+  const blep = (p, d) => p < d ? (p /= d, p + p - p * p - 1) : p > 1 - d ? (p = (p - 1) / d, p * p + p + p + 1) : 0;
+  // corde pincée double, comme un vieux petit luth : deux cordes presque à l'unisson et une caisse en bois
+  const pince = m => { const f0 = mid(m), L = 4.4 - (m - 45) * 0.05, x = silence(L);
+    [[1, 0, 1], [1.0026, 0.007, 0.72]].forEach(([k, t0, g]) => {
+      const f = f0 * k, T6 = 6.4 * Math.pow(0.968, m - 45), ro = Math.pow(10, -3 / (f * T6)), s = 0.44, D = sr / f - s, n0 = Math.floor(D), fr = D - n0, N = Math.round((L - t0) * sr), y = new Float32Array(N), P = Math.round(sr / f), e = new Float32Array(P), pk = Math.round(P * 0.14);
+      let q = 0, mo = 0; for (let i = 0; i < P; i++) { q += (nz() - q) * 0.5; e[i] = q; mo += q / P; } for (let i = 0; i < P; i++) e[i] -= mo;
+      let pv = 0; for (let i = 0; i < N; i++) { const a = i >= n0 ? y[i - n0] : 0, b = i > n0 ? y[i - n0 - 1] : 0, v = a + (b - a) * fr, w = v + (pv - v) * s; pv = v; y[i] = (i < P ? e[i] : 0) - (i >= pk && i < P + pk ? e[i - pk] * 0.85 : 0) + ro * w; }
+      mix(x, y, t0, g); });
+    const c1 = filt(x.slice(), 'bp', 225, 2.6), c2 = filt(x.slice(), 'bp', 470, 2.2); mix(x, c1, 0, 0.75); mix(x, c2, 0, 0.55); mix(x, filt(noise(0.05, 0.001, 0.03), 'bp', 900, 1), 0, 0.25); return filt(x, 'lp', 4600); };
+  // vieux piano droit, feutre baissé : partiels un peu faux, deux cordes qui battent lentement
+  const feutre = m => { const f = mid(m), L = 4.2, x = silence(L);
+    for (let n = 1; n <= 15; n++) { const fn = f * n * Math.sqrt(1 + 0.00042 * n * n); if (fn > sr * 0.42) break; const a = Math.pow(n, -0.85) * Math.exp(-n * (m > 68 ? 0.3 : m > 60 ? 0.2 : 0.12)) * (0.3 + Math.abs(Math.sin(Math.PI * n * 0.121))), T = 9.5 * Math.pow(0.974, m - 45) / (1 + 0.3 * (n - 1));
+      [[1, 0.62], [1 + 0.0009 + rn() * 0.0006, 0.38]].forEach(([k, g]) => { const w = TAU * fn * k / sr, c = 2 * Math.cos(w), k1 = Math.exp(-6.9 / (T * 0.38 * sr)), k2 = Math.exp(-6.9 / (T * sr)); let s1 = Math.sin(-w), s2 = Math.sin(-2 * w), e1 = 0.66, e2 = 0.34; for (let i = 0; i < x.length; i++) { const v = c * s1 - s2; s2 = s1; s1 = v; x[i] += v * a * g * (e1 + e2) * (i < 90 ? i / 90 : 1); e1 *= k1; e2 *= k2; } }); }
+    norm(x, 1); mix(x, filt(noise(0.12, 0.002, 0.06), 'lp', 620), 0, 0.55); mix(x, tick(1900, 0.006, 2), 0.001, 0.1); return x; };
+  // groupe d'archets : plusieurs musiciens un peu décalés, une caisse, un son tenu en boucle
+  const archets = (m, o) => { const f = mid(m), S = o.L + (o.boucle ? 0.8 : 0), N = Math.round(S * sr), x = new Float32Array(N);
+    for (let j = 0; j < o.nb; j++) { const fj = f * Math.pow(2, ((j - (o.nb - 1) / 2) * (o.ec || 4) + nz() * 2) / 1200), vr = 4.7 + rn() * 1.2, vp = rn() * TAU, ar = 0.2 + rn() * 0.5, ap = rn() * TAU, vb = o.vib || 0; let p = rn(), d = fj / sr, am = 1; for (let i = 0; i < N; i++) { if ((i & 15) === 0) { const t = i / sr; d = fj * (1 + vb * Math.sin(TAU * vr * t + vp)) / sr; am = 0.8 + 0.2 * Math.sin(TAU * ar * t + ap); } p += d; if (p >= 1) p -= 1; x[i] += (2 * p - 1 - blep(p, d)) * am; } }
+    if (o.env) for (let i = 0; i < N; i++) x[i] *= o.env(i / sr); if (o.crin) mix(x, filt(noise(S, 0.012, o.crin), 'bp', 2300, 0.8), 0, 1.1 * o.nb * 0.3);
+    const y = silence(S); mix(y, filt(x.slice(), 'lp', o.lp || 1700, 0.7), 0, o.clair || 0.42); [[285, 1.7, 0.8], [510, 2, 0.72], [1150, 1.5, 0.42]].forEach(([q, k, g]) => mix(y, filt(x.slice(), 'bp', q, k), 0, g)); filt(y, 'hp', 95, 0.7); return o.boucle ? loop(y, 0.8) : y; };
+  const nappe = m => archets(m, { L: 5, nb: 6, ec: 3.2, vib: 0.0022, lp: 1400, boucle: 1 });
+  const violoncelle = m => archets(m, { L: 3.4, nb: 2, ec: 3, vib: 0.0052, lp: 2400, clair: 0.6, boucle: 1 });
+  const fremir = m => { const x = archets(m, { L: 4, nb: 5, ec: 4, vib: 0.003, lp: 3400, boucle: 1 }), n = 44; for (let i = 0; i < x.length; i++) { const t = i / x.length * n, k = t - Math.floor(t); x[i] *= 0.35 + 0.65 * Math.pow(Math.sin(Math.PI * k), 0.7) * (0.85 + 0.15 * Math.sin(Math.floor(t) * 2.4)); } return x; };
+  const piqueA = m => archets(m, { L: 0.5, nb: 4, ec: 5, lp: 3000, clair: 0.8, crin: 0.07, env: t => Math.min(1, t / 0.011) * (t < 0.075 ? 1 : Math.exp(-(t - 0.075) * 15)) });
+  // basse sourde : deux scies refermées par un filtre, un peu de saturation pour qu'un téléphone la laisse entendre
+  const sourde = m => { const f = mid(m), L = 0.95, x = silence(L); [0.9975, 1.0025].forEach(k => { let p = rn(); const d = f * k / sr; mix(x, gen(L, t => { p += d; if (p >= 1) p -= 1; return (2 * p - 1 - blep(p, d)) * env(t, 0.006, 0.85); }), 0, 0.5); }); filt(x, 'lp', t => 190 + 1150 * Math.exp(-t * 11), 1.1); mix(x, osc(L, f, 0.006, 0.8), 0, 0.5); return sat(norm(x, 1), 2.1); };
+  // tambours : grande peau, petite peau, bidon de métal, aiguille
+  const peau = i => { const g = i ? 1.62 : 1, L = i ? 0.8 : 1.25, x = silence(L); [[1, 1, 1], [1.59, 0.5, 0.6], [2.14, 0.34, 0.45], [2.65, 0.2, 0.35]].forEach(([k, a, d]) => mix(x, osc(L, t => 64 * g * k * (1 + 0.55 * Math.exp(-t * 26)), 0.002, d * (i ? 0.55 : 0.95)), 0, a)); mix(x, filt(noise(0.25, 0.001, 0.09), 'lp', 1300), 0, 1.1); mix(x, filt(noise(0.05, 0.0004, 0.014), 'bp', 2100, 0.7), 0, 1.5); mix(x, filt(noise(0.2, 0.001, 0.07), 'bp', 620, 0.8), 0, 1.3); return sat(norm(x, 1), 1.9); };
+  const bidon = i => { const x = silence(1.3), f = [318, 402][i]; [[1, 0.9, 0.6], [1.47, 0.7, 0.8], [2.09, 0.8, 0.5], [2.56, 0.5, 0.7], [3.39, 0.55, 0.32], [4.12, 0.4, 0.26], [5.43, 0.32, 0.18], [6.8, 0.2, 0.12]].forEach(([k, a, d]) => mix(x, osc(1.3, f * k * (1 + nz() * 0.006), 0.0008, d * 1.15), 0, a * 0.5)); mix(x, filt(noise(0.2, 0.0006, 0.07), 'bp', 1500, 0.6), 0, 2.2); mix(x, osc(0.4, t => 96 + 60 * Math.exp(-t * 30), 0.001, 0.22), 0, 0.8); return sat(norm(x, 1), 1.5); };
+  const aiguille = () => { const x = silence(0.12); mix(x, osc(0.12, 2050, 0.0006, 0.03), 0, 0.5); mix(x, osc(0.12, 3270, 0.0006, 0.018), 0, 0.35); mix(x, tick(1400, 0.006, 2), 0, 0.7); return norm(x, 1); };
+  // cuivres graves qui s'ouvrent, puis retombent
+  const corne = m => { const L = 4.2, x = silence(L); [[0, 1], [0.05, 0.9], [-0.06, 0.9], [7, 0.6], [12, 0.55], [12.07, 0.45]].forEach(([k, g]) => { const f = mid(m + k); let p = rn(); const d = f / sr; mix(x, gen(L, t => { p += d; if (p >= 1) p -= 1; return 2 * p - 1 - blep(p, d); }), 0, g * 0.3); }); filt(x, 'lp', t => 150 + 1500 * Math.min(1, t / 0.22) * Math.exp(-Math.max(0, t - 0.22) * 1.15), 0.9); for (let i = 0; i < x.length; i++) { const t = i / sr; x[i] *= Math.min(1, t / 0.05) * Math.exp(-t * 0.75) * Math.min(1, (L - t) / 0.5); } return sat(norm(x, 1), 2.4); };
+  // lame de scie chantante : voix lointaine, presque pure, qui tremble
+  const lame = m => { const L = 4, f = Math.round(mid(m) * L) / L, x = silence(L); let p = 0; for (let i = 0; i < x.length; i++) { const t = i / sr; p += f * (1 + 0.0085 * Math.sin(TAU * 5.5 * t)) / sr; const a = p * TAU; x[i] = (Math.sin(a) + 0.16 * Math.sin(2 * a) + 0.07 * Math.sin(3 * a)) * (0.86 + 0.14 * Math.sin(TAU * 5.5 * t + 1.1)); } return x; };
+  // jour : corbeau isolé, oiseau isolé (plus de vent en boucle)
+  const corbeau = i => { const x = silence(1.5); for (let k = 0; k < 2 + i % 2; k++) mix(x, filt(rale({ len: 0.26, f: q => (520 + i * 30) - 130 * q, v: [[1150, 1900, 2900], [900, 1600, 2600]], q: 3, br: 0.8, gr: 0.7, a: 0.02, r: 0.12, lp: 3400 }), 'hp', 480), k * (0.36 + rn() * 0.08), 1 - k * 0.2); return norm(x, 1); };
+  const moineau = () => { const x = silence(0.6); oiseau(x, 0.02, 0.5); return norm(x, 1); };
+  const NOTES = { mPince: [45, 50, 55, 60, 65], mPiano: [50, 57, 64, 71, 77], mNappe: [43, 50, 57], mCello: [57, 62, 67], mFremir: [69, 76], mPique: [50, 57, 63], mBasse: [33, 38, 43], mPeau: [0, 1], mBidon: [0, 1], mTic: [0], mCorne: [38], mLame: [74, 79] };
+
   // liste : nom → [nombre de variantes, fabrique, fréquence d'échantillonnage]. L'ordre est celui de la fabrication.
   const LISTE = [
     ['touche', 1, touche], ['piece', 1, piece], ['pose', 1, pose], ['refus', 1, refus], ['progres', 1, progres],
+    ['mPince', 5, i => pince(NOTES.mPince[i])], ['mNappe', 3, i => nappe(NOTES.mNappe[i]), SB], ['mCello', 3, i => violoncelle(NOTES.mCello[i]), SB], ['mPiano', 5, i => feutre(NOTES.mPiano[i])], ['mLame', 2, i => lame(NOTES.mLame[i]), SB],
+    ['mPique', 3, i => piqueA(NOTES.mPique[i])], ['mBasse', 3, i => sourde(NOTES.mBasse[i])], ['mPeau', 2, peau], ['mBidon', 2, bidon], ['mTic', 1, aiguille], ['mFremir', 2, i => fremir(NOTES.mFremir[i])], ['mCorne', 1, i => corne(NOTES.mCorne[i]), SB],
+    ['corbeau', 2, corbeau], ['moineau', 2, moineau],
     ['pistolet', 2, () => shot(SHOT.pistolet)], ['mitr', 3, () => shot(SHOT.mitr)], ['sirene', 1, () => sirene(false)], ['chair', 3, chair], ['plainte', 6, plainte], ['coup', 2, coup],
-    ['litJour', 1, litJour, SB], ['litNuit', 1, litNuit, SB], ['litHorde', 1, litHorde, SB],
+    ['litHorde', 1, litHorde, SB],
     ['pm', 2, () => shot(SHOT.pm)], ['fusil', 2, () => shot(SHOT.fusil)], ['precision', 2, () => shot(SHOT.precision)], ['boum', 3, () => boum()], ['mine', 2, () => boum('mine')], ['recharge', 1, recharge], ['aube', 1, aube], ['mortier', 1, mortier], ['litFeu', 1, litFeu, SB],
     ['pompe', 1, () => shot(SHOT.pompe)], ['lourd', 2, () => shot(SHOT.lourd)], ['tube', 1, tube], ['roquette', 1, roquette], ['cri', 2, cri], ['pas', 1, pas], ['verre', 2, verre], ['vapeur', 1, vapeur], ['acide', 1, acide], ['carte', 1, carte], ['alarme', 1, () => sirene(true)], ['coeur', 1, coeur], ['rugit', 1, rugit],
     ['tonnerre', 2, tonnerre], ['litPluie', 1, litPluie, SB], ['litGel', 1, litGel, SB], ['litBrume', 1, litBrume, SB], ['litLune', 1, litLune, SB], ['fusee', 1, fusee], ['obus', 1, obus], ['adrenaline', 1, adrenaline], ['victoire', 1, victoire], ['defaite', 1, defaite],
   ];
   // un haut-parleur de téléphone ne rend presque rien sous 400 Hz : les sons graves reçoivent des harmoniques qui les laissent deviner
-  const EXC = { boum: 0.55, mine: 0.4, pas: 0.9, coeur: 0.9, coup: 0.6, precision: 0.5, lourd: 0.5, pompe: 0.6, mortier: 0.65, adrenaline: 0.5, defaite: 0.35, aube: 0.3, mitr: 0.45, fusil: 0.35, pistolet: 0.35, pm: 0.3, tube: 0.45, refus: 0.5, rugit: 0.3, tonnerre: 0.25 };
+  const EXC = { boum: 0.55, mine: 0.4, pas: 0.9, coeur: 0.9, coup: 0.6, precision: 0.5, lourd: 0.5, pompe: 0.6, mortier: 0.65, adrenaline: 0.5, defaite: 0.35, aube: 0.3, mitr: 0.45, fusil: 0.35, pistolet: 0.35, pm: 0.3, tube: 0.45, refus: 0.5, rugit: 0.3, tonnerre: 0.25, mBasse: 0.8, mPeau: 0.85, mCorne: 0.35 };
   const relief = (x, k) => { if (!k) return x; const h = x.slice(); for (let i = 0; i < h.length; i++) h[i] = Math.tanh(h[i] * 7); mix(x, norm(filt(filt(h, 'hp', 420, 0.7), 'lp', 2400, 0.7), 1), 0, k); return norm(x, 0.92); };
   const fabrique = (nom, i) => { const L = LISTE.find(q => q[0] === nom); sr = L[3] || SR; seed = 1000 + LISTE.indexOf(L) * 97 + i * 13; const lit = nom.startsWith('lit'), x = L[2](i); return { sr, data: relief(norm(lit ? x : filt(x, 'hp', 32, 0.7), lit ? 0.8 : 0.92), EXC[nom]) }; };
-  return { LISTE, fabrique };
+  return { LISTE, fabrique, NOTES };
 })();
 /* volume, écart minimal entre deux déclenchements (s), priorité, variation de hauteur */
 const MIX = {
@@ -1671,16 +1711,111 @@ const MIX = {
   boum: [0.646, 0.07, 2, 0.08], mine: [0.452, 0.06, 1, 0.1], chair: [0.16, 0.05, 0, 0.16], plainte: [0.27, 0.2, 1, 0.07], cri: [0.24, 1.4, 2, 0.06],
   rugit: [0.653, 0.6, 2, 0.03], coup: [0.389, 0.13, 2, 0.1], pas: [0.245, 0.2, 1, 0.07], verre: [0.216, 0.07, 1, 0.1], tonnerre: [0.525, 0.8, 2, 0.08],
   recharge: [0.40, 0.25, 1, 0.05], vapeur: [0.13, 0.3, 0, 0.12], acide: [0.160, 0.15, 1, 0.12], sirene: [0.164, 1, 2, 0], alarme: [0.158, 1, 2, 0],
-  aube: [0.30, 1, 2, 0], coeur: [0.359, 0.3, 2, 0.02], fusee: [0.237, 0.5, 1, 0.05], obus: [0.221, 0.5, 2, 0.03], adrenaline: [0.309, 0.5, 2, 0],
-  victoire: [0.473, 1, 2, 0], defaite: [0.562, 1, 2, 0], litJour: [0.16], litNuit: [0.19], litPluie: [0.18], litGel: [0.17], litBrume: [0.26],
-  litLune: [0.28], litHorde: [0.36], litFeu: [0.260],
+  aube: [0.18, 1, 2, 0], coeur: [0.359, 0.3, 2, 0.02], fusee: [0.237, 0.5, 1, 0.05], obus: [0.221, 0.5, 2, 0.03], adrenaline: [0.309, 0.5, 2, 0],
+  victoire: [0.473, 1, 2, 0], defaite: [0.562, 1, 2, 0], corbeau: [0.075, 2, 0, 0.12], moineau: [0.045, 1, 0, 0.2], litPluie: [0.12], litGel: [0.07], litBrume: [0.2],
+  litLune: [0.2], litHorde: [0.2], litFeu: [0.260],
+};
+/* =========================================================
+   MUSIQUE (V5.1) : « Les deux soupirs », thème original joué en direct par un petit séquenceur.
+   Une basse qui descend (ré, do, si bémol, la, sol, fa, mi bémol, la) et, sur chaque accord, une note qui retombe d'un demi-ton : le soupir.
+   Le jour : corde pincée, archets, piano, 66 à la noire. La nuit : la même descente en boucle serrée, 92 à la noire ;
+   les pupitres entrent un par un avec le danger (nombre de zombies, distance, Abomination, bastion blessé).
+   ========================================================= */
+// accord : basse, quinte, note qui soupire, sa chute, note intérieure, puis les trois voix des archets
+const LAMENTO = [[50, 57, 63, 62, 65, 50, 53, 57], [48, 53, 58, 57, 60, 48, 53, 60], [46, 53, 60, 58, 62, 46, 53, 62], [45, 52, 58, 57, 64, 45, 52, 64], [43, 50, 57, 58, 62, 43, 50, 62], [41, 48, 55, 57, 60, 41, 48, 60], [51, 55, 58, 62, 67, 39, 55, 58], [45, 52, 62, 61, 64, 45, 52, 57]];
+// la nuit, premier volet : le soupir tourne sur un ré qui ne bouge pas, puis se tend
+const PEDALE = [[50, 57, 63, 62, 65, 0, 0, 57], [50, 57, 63, 62, 65, 0, 0, 57], [50, 58, 58, 57, 62, 0, 0, 53], [50, 57, 58, 57, 64, 0, 0, 53], [50, 57, 63, 62, 65, 0, 0, 57], [50, 57, 63, 62, 65, 0, 0, 57], [50, 58, 67, 63, 67, 0, 0, 55], [50, 56, 63, 62, 68, 0, 0, 56]];
+// chant : [mesure, croche, note, durée en croches]
+const CHANT = [[0, 0, 69, 6], [0, 6, 67, 2], [1, 0, 65, 4], [1, 4, 67, 2], [1, 6, 65, 2], [2, 0, 65, 3], [2, 3, 62, 5], [3, 0, 64, 7], [4, 0, 67, 3], [4, 3, 70, 5], [5, 0, 69, 6], [5, 6, 67, 2], [6, 0, 67, 7], [7, 0, 65, 2], [7, 2, 64, 5]];
+// pupitres : place dans l'espace, part de réverbération, volume
+const PUPITRE = { mPince: [-0.12, 0.36, 0.60], mPiano: [0.3, 0.46, 0.5], mNappe: [0, 0.4, 0.2], mCello: [0.18, 0.5, 0.3], mLame: [-0.3, 0.75, 0.1], mPique: [-0.28, 0.24, 0.31], mBasse: [0, 0.08, 0.5], mPeau: [0.05, 0.34, 0.5], mBidon: [0.35, 0.5, 0.44], mTic: [0.45, 0.3, 0.28], mFremir: [-0.4, 0.55, 0.2], mCorne: [0, 0.4, 0.27] };
+const MUS = {
+  sec: null, veut: null, tp: 0, pas: 0, cyc: 0, T: 0, prev: 0, jours: 0, coup: 1, vieux: [],
+  cable(c, but) {
+    // réverbération : grande salle vide, de plus en plus sourde en s'éteignant
+    const L = Math.round(c.sampleRate * 2.9), ir = c.createBuffer(2, L, c.sampleRate), R = mulberry(41);
+    for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let y = 0; for (let i = 0; i < L; i++) { const t = i / c.sampleRate, a = 0.12 + 0.62 * Math.exp(-t * 2.1); y += ((R() * 2 - 1) - y) * a; d[i] = t < 0.016 ? 0 : y * Math.exp(-t * 2.45) / Math.sqrt(a) * Math.min(1, (t - 0.016) / 0.02); } [0.019, 0.031, 0.047, 0.068].forEach((t, j) => { d[Math.round((t + k * 0.004) * c.sampleRate)] += (j % 2 ? -1 : 1) * 0.9 / (j + 1); }); }
+    this.c = c; this.but = but; this.rev = c.createConvolver(); this.rev.buffer = ir; const g = c.createGain(); g.gain.value = 0.85; this.rev.connect(g); g.connect(but);
+    // pleurage d'une vieille bande : toutes les hauteurs flottent très légèrement ensemble
+    this.wow = c.createGain(); this.wow.gain.value = 1; [[0.31, 0.0014], [0.83, 0.0006]].forEach(([f, a]) => { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = f; q.gain.value = a; o.connect(q); q.connect(this.wow); o.start(); });
+    this.sec = null; this.veut = null; this.vieux = [];
+  },
+  // une section (jour ou nuit) a ses propres pupitres : l'ancienne s'éteint pendant que la nouvelle s'installe
+  section(t) { const c = this.c, s = { t, v: {}, sec: c.createGain(), hum: c.createGain() }; s.sec.connect(this.but); s.hum.connect(this.rev); return s; },
+  voie(n) {
+    const S = this.sec; if (S.v[n]) return S.v[n]; const c = this.c, P = PUPITRE[n], e = c.createGain(), h = c.createGain(); e.gain.value = P[2]; h.gain.value = P[1]; let q = e;
+    if (c.createStereoPanner) { q = c.createStereoPanner(); q.pan.value = P[0]; e.connect(q); } q.connect(S.sec); q.connect(h); h.connect(S.hum); return S.v[n] = e;
+  },
+  coupe(t, d) { const S = this.sec; if (S) { [S.sec, S.hum].forEach(g => { g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(0, t, d); }); this.vieux.push([S, t + d * 6 + 0.5]); } this.sec = null; },
+  // note : pupitre, hauteur, instant, force ; o.d durée (sons tenus), o.a montée, o.r chute, o.g glissé d'arrivée en demi-tons
+  note(n, m, t, g, o) {
+    const B = SND.buf[n], N = SYN.NOTES[n]; if (!B || g <= 0) return; let k = 0; N.forEach((q, i) => { if (Math.abs(q - m) < Math.abs(N[k] - m)) k = i; }); if (!B[k]) return;
+    const c = this.c, s = c.createBufferSource(), v = c.createGain(), r = Math.pow(2, (m - N[k]) / 12); s.buffer = B[k]; o = o || {}; t = Math.max(t, SND.now());
+    s.playbackRate.setValueAtTime(o.g ? r * Math.pow(2, o.g / 12) : r, t); if (o.g) s.playbackRate.setTargetAtTime(r, t + 0.03, 0.045); this.wow.connect(s.playbackRate);
+    s.connect(v); v.connect(this.voie(n));
+    if (o.d) { const a = o.a || 0.12, z = o.r || 0.3; s.loop = true; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + a); v.gain.setValueAtTime(g, t + Math.max(a, o.d)); v.gain.setTargetAtTime(0, t + Math.max(a, o.d), z / 3); s.start(t, Math.random() * s.buffer.duration * 0.8); s.stop(t + Math.max(a, o.d) + z * 2.4); }
+    else { v.gain.setValueAtTime(g, t); s.start(t); }
+    s.onended = () => { try { this.wow.disconnect(s.playbackRate); } catch (e) { /* déjà débranché */ } v.disconnect(); };
+  },
+  // danger ressenti, de 0 à 1
+  danger() { if (G.mode !== 'wave') return 0; const n = G.zombies.length, p = SND.near || 0, b = G.zombies.some(z => z.type === 'boss' && !z.dead); return clamp(0.12 + 0.1 * Math.min(1, G.wave / 25) + 0.48 * (1 - Math.exp(-n / 18)) + 0.3 * Math.max(0, p - 0.45) / 0.55 + (b ? 0.22 : 0) + (G.hp < bunkerMax() * 0.35 ? 0.2 : 0), 0, 1); },
+  tick(dt) {
+    if (!this.c || !SND.buf.mPince || !SND.buf.mNappe) return; const t = SND.now();
+    this.vieux = this.vieux.filter(([S, f]) => { if (t < f) return true; S.sec.disconnect(); S.hum.disconnect(); return false; });
+    if (!SET.son || !SET.mus) { if (this.sec) this.coupe(t, 0.15); this.veut = null; return; }
+    const d = this.danger(); this.T += (d - this.T) * Math.min(1, dt / (d > this.T ? 2.5 : 4));
+    const w = G.mode === 'wave' ? 'nuit' : G.mode === 'over' ? 'fin' : 'jour';
+    if (w !== this.veut) {
+      // la musique s'efface devant la sirène, l'aube, la victoire ou la défaite, puis reprend
+      const de = this.veut; this.coupe(t, w === 'nuit' ? 0.35 : 0.5); this.veut = w; this.pas = 0; this.tp = t + (de === null ? 0.15 : w === 'nuit' ? 1.5 : w === 'fin' ? 6 : G.won && G.wave === VICTORY ? 6 : 4.3);
+      if (w === 'nuit') this.cyc = 0; else { this.cyc = de === null ? 0 : this.jours; this.jours++; }
+    }
+    const h = G.paused && OVK !== 'reglages' ? 0.5 : 1; if (h !== this.coup && this.sec) { this.coup = h; [this.sec.sec, this.sec.hum].forEach(g => g.gain.setTargetAtTime(h, t, 0.25)); }
+    if (!this.sec) { if (t < this.tp - 0.5) return; this.sec = this.section(t); this.coup = 1; }
+    if (this.tp < t - 0.25) this.tp = t + 0.05;      // image figée un instant : on reprend sur le temps
+    while (this.tp < t + 0.45) { if (w === 'nuit') this.nuit(this.pas, this.tp); else this.jour(this.pas, this.tp, w === 'fin'); this.pas++; this.tp += w === 'nuit' ? 60 / 92 / 4 : 60 / 66 / 2; }
+  },
+  // jour : huit mesures ; quatre habillages qui se relaient d'un cycle et d'une journée à l'autre
+  jour(p, t, fin) {
+    const C = 60 / 66 / 2, b = Math.floor(p / 8) % 8, s = p % 8, k = fin ? 3 : (this.cyc + Math.floor(p / 64)) % 4, A = LAMENTO[b], H = () => (Math.random() - 0.5) * 0.02, V = v => v * (0.88 + Math.random() * 0.24);
+    if (s === 0) { [[A[5], 0.62], [A[6], 0.5], [A[7], 0.62]].forEach(([m, g], i) => this.note('mNappe', m, t + i * 0.09, g * (k === 3 ? 1.15 : 0.85), { d: C * 7.4, a: 1.1, r: 1.6 })); }
+    const P = k === 3 ? [[0, A[0], 0.8], [4, A[3], 0.5]] : [[0, A[0], 0.85], [1, A[1], 0.6], [2, A[2], 1], [3, A[3], 0.72], [5, A[4], 0.5]].concat(k === 2 ? [[6, A[1], 0.42], [7, A[3], 0.5]] : b % 2 ? [[6, A[1], 0.4]] : []);
+    P.forEach(([q, m, v]) => { if (q === s) this.note('mPince', m, t + H(), V(v)); });
+    if (k === 1 || k === 3) CHANT.forEach(([mb, q, m, d]) => { if (mb === b && q === s) { if (k === 1) this.note('mCello', m, t + H(), 0.8, { d: C * d * 0.96, a: 0.16, r: 0.5, g: q ? 0 : -0.45 }); else this.note('mLame', m + 12, t + H(), 0.75, { d: C * d * 0.94, a: 0.3, r: 0.8, g: -0.7 }); } });
+    // piano : le soupir revient en écho, une octave plus haut
+    if (k === 2 || (k === 0 && b >= 4)) { if (s === 4) this.note('mPiano', A[2] + 12, t + H(), V(0.6)); if (s === 5) this.note('mPiano', A[3] + 12, t + H(), V(0.42)); }
+    if (k === 2 && s === 0 && b % 4 === 0) this.note('mPiano', A[0] - 12 < 36 ? A[0] : A[0] - 12, t, 0.5);
+  },
+  // nuit : 16 pas par mesure, deux volets de huit mesures
+  nuit(p, t) {
+    const C = 60 / 92 / 4, bar = Math.floor(p / 16), b = bar % 8, s = p % 16, vv = Math.floor(bar / 8) % 4, vol = vv % 2, A = (vol ? LAMENTO : PEDALE)[b], T = this.T, H = () => (Math.random() - 0.5) * 0.012, V = v => v * (0.88 + Math.random() * 0.24), haut = k => clamp((T - k) / 0.12, 0, 1);
+    const r = A[0], cel = [r, A[1], A[2], r, A[1], A[3], r, A[1], A[2], r, A[1], A[3], r, A[4], A[1], A[3]][s], ac = s % 3 === 2 && s < 12 || s === 15, bas = r - 12;
+    // fond : deux archets graves et un battement de peau, toujours là
+    if (s === 0) { this.note('mNappe', r, t, 0.8, { d: C * 15.4, a: 0.5, r: 0.9 }); this.note('mNappe', A[7], t, 0.5 + 0.2 * T, { d: C * 15.4, a: 0.7, r: 0.9 }); }
+    const pc = haut(0.46);
+    if (pc < 1 && (s === 0 || s === 2)) this.note('mPeau', 0, t + H(), (s ? 0.34 : 0.5) * (1 - pc));
+    // boucle : piano seul tant que la horde est loin, puis archets piqués
+    const ar = haut(0.3); if (ar < 1 && [0, 2, 5, 8, 11, 14].includes(s)) this.note('mPiano', cel, t + H(), V(s === 0 ? 0.4 : 0.54) * (1 - ar * 0.8));
+    if (ar > 0 && (vv < 3 || T > 0.8 || [0, 2, 5, 8, 11, 14].includes(s))) { this.note('mPique', cel, t + H(), V(ac ? 1 : 0.62) * ar); if (ac && T > 0.6) this.note('mPique', cel + 12, t + H(), 0.5 * haut(0.6)); }
+    const ba = haut(0.22); if (ba > 0 && [0, 6, 10].includes(s)) this.note('mBasse', bas, t, (s ? 0.75 : 1) * ba);
+    if (T > 0.66 && (s === 3 || s === 13)) this.note('mBasse', bas, t, 0.6 * haut(0.66));
+    if (T > 0.28 && s % 2 === 0) this.note('mTic', 0, t + H(), (s % 4 ? 0.5 : 0.9) * haut(0.28));
+    // tambours, puis métal
+    if (pc > 0) { const f = b % 4 === 3 && s >= 8; if ([0, 3, 6, 10].includes(s)) this.note('mPeau', 0, t + H() * 0.5, V(s ? 0.66 : 1) * pc); if (f ? s % 2 === 0 || T > 0.7 : s === 14) this.note('mPeau', 1, t + H() * 0.5, V(f ? 0.4 + (s - 8) * 0.06 : 0.45) * pc); }
+    if (T > 0.56 && (s === 12 || (s === 4 && T > 0.74))) this.note('mBidon', s === 4 ? 1 : 0, t, V(s === 4 ? 0.45 : 0.85) * haut(0.56));
+    // chant : le thème du jour revient, grave, sous les tirs
+    if (vol && T > 0.34 && s % 2 === 0) CHANT.forEach(([mb, q, m, d]) => { if (mb === b && q * 2 === s) this.note('mCello', m, t, 0.75 * haut(0.34), { d: C * 2 * d * 0.95, a: 0.09, r: 0.35, g: -0.4 }); });
+    // danger : le soupir tremble dans l'aigu, les cuivres s'ouvrent
+    if (T > 0.62 && (s === 0 || s === 8)) { const m = (s ? A[3] : A[2]) + 12; this.note('mFremir', m, t, 0.8 * haut(0.62), { d: C * 7.6, a: 0.12, r: 0.3 }); }
+    if (s === 0 && b % 4 === 0 && T > 0.78) this.note('mCorne', bas, t, 0.9 * haut(0.78));
+  },
 };
 const SND = {
-  ctx: null, buf: {}, last: {}, lits: {}, fins: [], el: null, feu: 0, tp: 2, ts: 0, tc: 1, th: 0, near: 0, tn: 0, clk: null,
+  ctx: null, buf: {}, last: {}, lits: {}, fins: [], el: null, feu: 0, tp: 2, ts: 0, tc: 1, th: 0, near: 0, tn: 0, to: 3, clk: null,
   now() { return this.clk ? this.clk() : this.ctx.currentTime; },
   // voix en cours, comptées d'après leur fin prévue : Safari oublie parfois de signaler la fin d'un son, et le jeu finissait muet
   get voix() { if (!this.ctx) return 0; const t = this.now(); this.fins = this.fins.filter(f => f > t); return this.fins.length; },
-  level() { if (!this.ctx) return; const k = v => SET.son ? Math.pow(v / 100, 1.5) : 0; this.fx.gain.value = k(SET.sfx); this.am.gain.value = k(SET.amb); },
+  level() { if (!this.ctx) return; const k = v => SET.son ? Math.pow(v / 100, 1.5) : 0; this.fx.gain.value = k(SET.sfx); this.am.gain.value = k(SET.amb); this.mu.gain.value = 0.95 * k(SET.mus); },
   // iPhone : « playback » fait sortir le son même en mode silencieux ; « ambient » suit le bouton silencieux et laisse jouer la musique d'une autre application
   mode() { try { if (navigator.audioSession) navigator.audioSession.type = SET.silencieux ? 'playback' : 'ambient'; } catch (e) { /* réglage absent */ } this.piste(); },
   // iPhone sans ce réglage (avant iOS 16.4) : une piste muette en boucle fait passer le jeu par le volume des médias
@@ -1693,8 +1828,8 @@ const SND = {
     // compresseur, gain, puis limiteur : plus fort sans saturer
     const cp = c.createDynamicsCompressor(), li = c.createDynamicsCompressor(); cp.threshold.value = -17; cp.knee.value = 12; cp.ratio.value = 4; cp.attack.value = 0.004; cp.release.value = 0.2;
     li.threshold.value = -3; li.knee.value = 0; li.ratio.value = 20; li.attack.value = 0.001; li.release.value = 0.1;
-    this.fx = c.createGain(); this.am = c.createGain(); this.out = c.createGain(); this.out.gain.value = 1.55;
-    this.fx.connect(cp); this.am.connect(cp); cp.connect(this.out); this.out.connect(li); li.connect(c.destination); this.level();
+    this.fx = c.createGain(); this.am = c.createGain(); this.mu = c.createGain(); this.out = c.createGain(); this.out.gain.value = 1.55;
+    this.fx.connect(cp); this.am.connect(cp); cp.connect(this.out); this.out.connect(li); li.connect(c.destination); this.mu.connect(this.out); MUS.cable(c, this.mu); this.level();
   },
   init() {
     if (this.ctx) { this.reveil(); this.piste(); return; }
@@ -1749,8 +1884,9 @@ const SND = {
     const w = G.mode === 'wave', act = w && !G.paused, k = w ? G.nt.meteo : null, d = G.paused ? 0.4 : 1, Z = w ? G.zombies : [], n = Z.length;
     if ((this.tn -= dt) <= 0) { this.tn = 0.4; let q = 0; for (const z of Z) if (!z.dead) q = Math.max(q, z.atBase ? 1 : z.d / z.path.total); this.near = q; }
     if (act) this.feu -= dt; else this.feu = 0;
-    this.lit('litJour', G.mode === 'build' ? d : 0);
-    this.lit('litNuit', w ? (k ? 0.45 : 1) * d : G.mode === 'build' ? 0 : 0.8);
+    MUS.tick(dt);
+    // le jour, un oiseau ou un corbeau de loin en loin
+    if (G.mode === 'build' && !G.paused && (this.to -= dt) <= 0) { this.to = 5 + Math.random() * 11; const q = Math.random() * W; if (SET.amb) this.play(Math.random() < 0.55 ? 'corbeau' : 'moineau', q, { v: 0.9 + Math.random() * 0.2, g: SET.amb / 80 }); }
     const nv = THM === DECORS.neige && (k === 'pluie' || k === 'orage');
     this.lit('litPluie', !nv && (k === 'pluie' || k === 'orage') ? d : 0);
     this.lit('litGel', nv || k === 'gel' ? d : 0); this.lit('litBrume', k === 'brume' ? d : 0); this.lit('litLune', k === 'lune' ? d : 0);
@@ -2496,6 +2632,7 @@ function updateProjs(dt) {
 // bouffée douce (dégradé radial) par couleur, dessinée une fois
 const PUFFS = {};
 function puff(c) {
+  if (styleOn('thermique')) { const q = lireC(c); c = feuC(q[0], q[1], q[2]) || q[0] > 225 ? '#ffffff' : '#6c7470'; }
   if (PUFFS[c]) return PUFFS[c];
   const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 48; const g = cv2.getContext('2d'), n = parseInt(c.slice(1), 16), rgb = `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`;
   const gr = g.createRadialGradient(24, 24, 0, 24, 24, 24); gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(0.45, `rgba(${rgb},0.55)`); gr.addColorStop(1, `rgba(${rgb},0)`);
@@ -3107,6 +3244,7 @@ function act(a, ds) {
     case 'muet': SET.silencieux = !SET.silencieux; saveSet(); SND.mode(); showOverlay('reglages'); return;
     case 'son': SET.son = !SET.son; saveSet(); SND.mode(); SND.level(); if (SET.son) SND.play('progres'); showOverlay(OVK); return;
     case 'sonTest': SET.son = true; SET.sfx = Math.max(SET.sfx, 50); saveSet(); SND.mode(); SND.level(); SND.essai(); showOverlay('reglages'); setTimeout(() => { const e = $('sonEtat'); if (e) e.innerHTML = SND.ctx && SND.ctx.state === 'running' ? 'Vous devez entendre une rafale, une explosion, puis un rugissement. <b>Rien ?</b> Montez le volume avec les boutons du téléphone pendant le test, et vérifiez qu\'aucun casque ni enceinte Bluetooth n\'est connecté.' : 'Le téléphone bloque encore le son : touchez à nouveau « Tester le son ».'; }, 350); return;
+    case 'style': choisirStyle(ds.k); showOverlay('reglages'); return;
     case 'fx': SET.effets = SET.effets ? 0 : 1; saveSet(); applySet(); showOverlay('reglages'); return;
     case 'quit': toTitle(); return;
     case 'maison':
@@ -3733,8 +3871,9 @@ function showOverlay(kind) {
     const sl = (id, lab, v) => `<label class="slid"><span>${lab}</span><input type="range" min="0" max="100" step="5" value="${v}" data-set="${id}" aria-label="${lab}"><b>${v ? v + ' %' : 'coupé'}</b></label>`;
     h += `<h2 style="color:var(--khaki)">Réglages</h2><div class="sub">Gardés sur cet appareil.</div>` +
       `<div class="row2"><button class="big alt" data-act="son">Son : ${SET.son ? 'activé' : 'coupé'}</button><button class="big alt" data-act="sonTest">Tester le son</button></div><div id="sonEtat" class="rec cinfo"></div>` +
-      sl('sfx', 'Effets sonores', SET.sfx) + sl('amb', 'Ambiance', SET.amb) +
+      sl('sfx', 'Effets sonores', SET.sfx) + sl('mus', 'Musique', SET.mus) + sl('amb', 'Ambiance', SET.amb) +
       (IOS || navigator.audioSession ? `<button class="big alt" data-act="muet">Son même en mode silencieux : ${SET.silencieux ? 'oui' : 'non'}</button><div class="rec cinfo">${SET.silencieux ? 'Le jeu coupe la musique d\'une autre application.' : 'Le jeu se tait quand l\'iPhone est en silencieux, et laisse jouer votre musique.'}</div>` : '') +
+      `<div class="sect">Style visuel</div><div class="choix">${Object.keys(STYLES).map(k => `<button class="${SET.style === k ? 'eq' : ''}" data-act="style" data-k="${k}" aria-pressed="${SET.style === k}">${STYLES[k]}</button>`).join('')}</div><div class="rec cinfo">${{ realiste: 'Couleurs, lampes chaudes et brume.', encre: 'Roman graphique : noir, papier, et seuls le sang et le feu en couleur.', thermique: 'Caméra infrarouge vue d\'avion : les corps brillent, même loin des lampes.' }[SET.style]}</div>` +
       `<button class="big alt" data-act="fx">Effets visuels : ${SET.effets ? 'complets' : 'réduits'}</button>` +
       `<div class="rec">Effets réduits : ni brume, ni cendres. À essayer si l'image saccade ou si le téléphone chauffe.</div>` +
       `<button class="big alt" data-act="prog">Ma progression : copier, coller</button>` +
@@ -4187,6 +4326,7 @@ function genScene(seed) {
 /* ---------- Sol (pré-calculé) ---------- */
 const BGH = document.createElement('canvas'), BHM = 60, BHS = 3.2; let BG_SEED = 0, BG_NO = 0, BG_BORD = '43,39,33', BGH_NO = -1, BGH_PEND = false;
 function hiBG() {
+  if (!styleOn('realiste')) return false;
   if (BGH_NO === BG_NO) return true;
   if (!BGH_PEND && !(GEST && GEST.mode === 'pinch')) {
     BGH_PEND = true;
@@ -4380,6 +4520,7 @@ function genBG(seed, cvs, s, mx, my) {
         b.beginPath(); b.moveTo(px, py + sy * L); b.lineTo(px, py); b.lineTo(px + sx * L, py); b.stroke();
       }); });
   });
+  traiter(b.canvas, false);
 }
 
 /* ---------- Primitives ---------- */
@@ -4425,7 +4566,8 @@ function muzzle(x, y, ux, uy, r, col) {
   ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#fff8e0'; ell(x + ux * r * 0.3, y + uy * r * 0.3, r * 0.55, r * 0.55); ctx.fill();
 }
-function soldier(x, y, h, face, s, body) {
+function soldier(x, y, h, face, s, body) { CHAUD++; const r = soldat(x, y, h, face, s, body); CHAUD--; return r; }
+function soldat(x, y, h, face, s, body) {
   const by = PY(y, h);
   ctx.strokeStyle = '#2a2f22'; ctx.lineWidth = 2 * s; ctx.lineCap = 'round';
   seg(x - 1.6 * s, by - 6 * s, x - 2 * s, by - 0.6 * s); seg(x + 1.6 * s, by - 6 * s, x + 2 * s, by - 0.6 * s);
@@ -4725,7 +4867,7 @@ function drawTrap(d) {
     // terre rejetée sur les bords, paroi du fond visible, fond boueux
     ctx.fillStyle = '#4a3c2c'; for (let k = 0; k < 7; k++) { ctx.beginPath(); ctx.ellipse(x - 16 + k * 5.4, y - 15, 4.2, 2.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(x - 16 + k * 5.4, y + 15, 4.2, 2.4, 0, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = '#5e4c38'; for (let k = 0; k < 7; k++) { ctx.beginPath(); ctx.ellipse(x - 16.6 + k * 5.4, y - 15.8, 2.6, 1.4, 0, 0, Math.PI * 2); ctx.fill(); }
-    const gr = ctx.createLinearGradient(0, y - 13, 0, y + 13); gr.addColorStop(0, '#3a2e21'); gr.addColorStop(0.3, '#241c14'); gr.addColorStop(1, '#0d0b08');
+    const gr = ctx.createLinearGradient(0, y - 13, 0, y + 13); gr.addColorStop(0, teinter('#3a2e21')); gr.addColorStop(0.3, teinter('#241c14')); gr.addColorStop(1, teinter('#0d0b08'));
     ctx.fillStyle = gr; ctx.fillRect(x - 18, y - 13, 36, 26);
     ctx.strokeStyle = 'rgba(90,72,50,0.45)'; ctx.lineWidth = 0.6; for (let k = 0; k < 3; k++) seg(x - 18, y - 11 + k * 2.4, x + 18, y - 11.5 + k * 2.4);
     ctx.fillStyle = 'rgba(40,46,56,0.55)'; ctx.beginPath(); ctx.ellipse(x + 4, y + 7, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
@@ -5028,7 +5170,7 @@ function drawHero() {
 let BKC = null;
 function bunkerBody(lv) {
   const S = VK0 * (VK > VK0 * 1.35 ? 1.8 : 1), key = lv + ':' + BX + ':' + BY + ':' + S;
-  if (BKC && BKC.key === key) return BKC;
+  if (BKC && BKC.key === key && BKC.st === SET.style) return BKC;
   const H2 = HERO_H[lv], f = 23, x = BX, y = BY, x0 = x - f, x1 = x + f, y0 = y - f, y1 = y + f;
   const L = x - 34, R = x + 34, Tp = PY(y0, H2 + 30), B = PY(y1) + 8;
   const c = document.createElement('canvas'); c.width = Math.ceil((R - L) * S); c.height = Math.ceil((B - Tp) * S);
@@ -5111,7 +5253,8 @@ function bunkerBody(lv) {
     rect(x1 - 6, ty + 2, 4, 3, '#2f343a'); rect(x1 - 5.5, ty + 1, 3, 1.4, '#c8c8b8');
     rect(x0, fy - 2, f * 2, 2, '#6a717b');
   }
-  BKC = { key, c, L, Tp, w: R - L, h: B - Tp };
+  traiter(c, true, true);
+  BKC = { st: SET.style, key, c, L, Tp, w: R - L, h: B - Tp };
   return BKC;
 }
 function drawBunker() {
@@ -5191,7 +5334,7 @@ function zSprite(type, v, face, fr, lvl) {
   const c = document.createElement('canvas'); c.width = Math.ceil(hw * 2 * S); c.height = Math.ceil((up + dn) * S);
   const g = c.getContext('2d'); g.setTransform(S, 0, 0, S, hw * S, up * S); g.lineCap = 'round'; g.lineJoin = 'round';
   const info = paintZombie(g, type, ZLOOK[type][v] || ZLOOK[type][0], 1, fr / ZFR * Math.PI * 2, r);
-  spriteOutline(c, Math.max(1, S * 0.5));
+  traiter(c, true); spriteOutline(c, Math.max(1, S * (styleOn('encre') ? 0.75 : 0.5)));
   s = { c, x: null, ox: hw, oy: up, w: hw * 2, h: up + dn, ex: info.ex, ey: info.ey };
   ZSPR.set(key, s); return s;
 }
@@ -5199,14 +5342,14 @@ function zSprite(type, v, face, fr, lvl) {
 function zCalques(s) {
   if (s.x) return s.x; const q = 0.8, w = Math.ceil(s.c.width * q), h = Math.ceil(s.c.height * q), x = document.createElement('canvas'); x.width = w * 3; x.height = h; const g = x.getContext('2d'), d = Math.max(1.2, h * 0.026);
   const t = document.createElement('canvas'); t.width = w; t.height = h; const tg = t.getContext('2d'); tg.drawImage(s.c, 0, 0, w, h); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = '#05060a'; tg.fillRect(0, 0, w, h); g.drawImage(t, 0, 0);
-  tg.fillStyle = '#ffd9a0'; tg.fillRect(0, 0, w, h); const u = document.createElement('canvas'); u.width = w; u.height = h; const ug = u.getContext('2d');
+  tg.fillStyle = styleOn('encre') ? '#f2ead6' : '#ffd9a0'; tg.fillRect(0, 0, w, h); const u = document.createElement('canvas'); u.width = w; u.height = h; const ug = u.getContext('2d');
   [-1, 1].forEach((c, i) => { ug.globalCompositeOperation = 'source-over'; ug.clearRect(0, 0, w, h); ug.drawImage(t, -c * 1.3, 0); ug.globalCompositeOperation = 'destination-out'; ug.drawImage(t, -c * (d + 1.3), d * 0.55); g.save(); g.beginPath(); g.rect(w * (i + 1), 0, w, h); g.clip(); g.drawImage(u, w * (i + 1), 0); g.restore(); });
   x.w = w; x.h = h; return s.x = x;
 }
 // contour sombre : la silhouette, teintée, posée dessous en 8 directions
 function spriteOutline(c, d) {
   const t = document.createElement('canvas'); t.width = c.width; t.height = c.height;
-  const tg = t.getContext('2d'); tg.drawImage(c, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = 'rgba(10,10,9,0.88)'; tg.fillRect(0, 0, t.width, t.height);
+  const tg = t.getContext('2d'); tg.drawImage(c, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = styleOn('encre') ? '#0c0a08' : 'rgba(10,10,9,0.88)'; tg.fillRect(0, 0, t.width, t.height);
   const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over';
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.drawImage(t, Math.cos(a) * d, Math.sin(a) * d); }
   g.globalCompositeOperation = 'source-over';
@@ -5393,7 +5536,7 @@ function lumZ(z) {
 }
 // ombres portées par les lampes et les feux, couchées à l'opposé de la source
 function ombresZ() {
-  if (G.night < 0.3 || !GFX.fx) return; let n = 0;
+  if (G.night < 0.3 || !GFX.fx || styleOn('thermique')) return; let n = 0;
   for (const z of G.zombies) {
     if (z.dead || z.sv == null) continue; const L = lumZ(z); if (L.l < 0.34 || L.d < 6 || ++n > 56) continue;
     const Z = ZT[z.type], face = Math.cos(z.ang) >= 0 ? 1 : -1, fr = ((Math.floor((z.walk || 0) * 2.2 / (Math.PI * 2) * ZFR) % ZFR) + ZFR) % ZFR, sp = zSprite(z.type, z.sv, 1, fr), X = zCalques(sp), k = z.r / Z.r * (z.r < 12 ? ZTAILLE : 1), len = clamp(0.55 + L.d / 60, 0.6, 1.5);
@@ -5411,7 +5554,7 @@ function drawZombie(z, ghost) {
   if (face < 0) { ctx.save(); ctx.translate(2 * x, 0); ctx.scale(-1, 1); }
   ctx.drawImage(sp.c, x0, y0, w, h);
   // la nuit : loin des lampes, une ombre aux yeux luisants ; près d'elles, un liseré du côté de la lumière
-  if (G.night > 0.25 && !ghost && GFX.fx) {
+  if (G.night > 0.25 && !ghost && GFX.fx && !styleOn('thermique')) {
     const L = lumZ(z), X = zCalques(sp), a = ctx.globalAlpha;
     if (L.l < 0.8) { ctx.globalAlpha = a * (0.8 - L.l) * 0.62 * G.night; ctx.drawImage(X, 0, 0, X.w, X.h, x0, y0, w, h); }
     if (L.l > 0.15) { ctx.globalAlpha = a * Math.min(1, L.l * 1.15) * G.night; ctx.drawImage(X, X.w * (L.ux * face > 0 ? 1 : 2), 0, X.w, X.h, x0, y0, w, h); }
@@ -5448,6 +5591,81 @@ function zPort(type) {
   return ZPORT[type] = c.toDataURL();
 }
 const zChip = (k, n) => `<span class="zc p" style="--c:${ZT[k].color}"><img src="${zPort(k)}" alt="">${ZT[k].name} <b>${n}</b></span>`;
+
+/* =========================================================
+   STYLES VISUELS (V5.1) : réaliste, encre, thermique. Même jeu, même lumière, autre regard.
+   Trois leviers : le sol et les zombies sont retraités une fois, point par point ; toutes les autres couleurs passent
+   par TEINTE au moment du dessin ; la nuit et le voile final sont propres à chaque style.
+   ========================================================= */
+const STYLES = { realiste: 'Réaliste', encre: 'Encre', thermique: 'Thermique' };
+let TEINTE = null, CHAUD = 0; const TMEM = [new Map(), new Map()];
+const styleOn = k => SET.style === k;
+const teinter = v => { if (!TEINTE || typeof v !== 'string') return v; const M = TMEM[CHAUD ? 1 : 0]; let r = M.get(v); if (r === undefined) { if (M.size > 5000) M.clear(); r = TEINTE(v); M.set(v, r); } return r; };
+(() => {
+  const P = CanvasRenderingContext2D.prototype;
+  for (const c2 of [ctx, dctx]) ['fillStyle', 'strokeStyle'].forEach(k => { const D = Object.getOwnPropertyDescriptor(P, k); if (D && D.set) Object.defineProperty(c2, k, { configurable: true, get() { return D.get.call(this); }, set(v) { if (k === 'fillStyle') this.brute = v; D.set.call(this, teinter(v)); } }); });
+  const F = Object.getOwnPropertyDescriptor(P, 'fillStyle'); if (F && F.set) ctx.fillText = function (...a) { if (!TEINTE || typeof this.brute !== 'string') return P.fillText.apply(this, a); const v = F.get.call(this); F.set.call(this, this.brute); P.fillText.apply(this, a); F.set.call(this, v); };
+})();
+function lireC(v) {
+  if (v[0] === '#') { const h = v.length === 4 ? v.replace(/[^#]/g, '$&$&') : v, n = parseInt(h.slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255, 1]; }
+  const m = v.match(/[\d.]+/g); return m && m.length >= 3 && v[0] === 'r' ? [+m[0], +m[1], +m[2], m[3] == null ? 1 : +m[3]] : null;
+}
+// encre : six valeurs, du noir au papier ; seuls le sang et le feu gardent leur couleur
+const TONS = [15, 46, 92, 146, 198, 232], SEUILS = [26, 58, 104, 156, 206];
+const ton = l => { let i = 0; while (i < 5 && l > SEUILS[i]) i++; return TONS[i]; };
+const rougeC = (r, g, b) => r > 62 && g < r * 0.42 && b < r * 0.5, feuC = (r, g, b) => r > 200 && g > 88 && b < r * 0.62;
+const TEINTES = {
+  encre: v => { const c = lireC(v); if (!c) return v; const [r, g, b, a] = c; if (rougeC(r, g, b)) return `rgba(${Math.min(225, 70 + r)},${g * 0.35 | 0},${b * 0.35 | 0},${a})`; if (feuC(r, g, b)) return v; const t = ton((0.3 * r + 0.59 * g + 0.11 * b - 60) * 1.25 + 62); return `rgba(${t},${t * 0.97 | 0},${t * 0.9 | 0},${a})`; },
+  thermique: v => { const c = lireC(v); if (!c) return v; const [r, g, b, a] = c, l = 0.3 * r + 0.59 * g + 0.11 * b; if (feuC(r, g, b) || (rougeC(r, g, b) && r > 215)) return `rgba(255,255,255,${a})`; const t = CHAUD ? 176 + l * 0.32 : 16 + l * 0.34; return `rgba(${t * 0.96 | 0},${t | 0},${t * 0.98 | 0},${a})`; },
+};
+// retraitement point par point ; zombie : image détourée, sinon le sol
+function traiter(c, zombie, froid) {
+  if (styleOn('realiste')) return c; const w = c.width, h = c.height, g = c.getContext('2d'), I = g.getImageData(0, 0, w, h), D = I.data, enc = styleOn('encre'), L = new Float32Array(w * h), R = mulberry(9);
+  for (let i = 0, j = 0; i < L.length; i++, j += 4) L[i] = 0.3 * D[j] + 0.59 * D[j + 1] + 0.11 * D[j + 2];
+  let my = 92, k2 = 1.7; if (!zombie) { let a = 0, q = 0, n = 0; for (let i = 0; i < L.length; i += 37) { a += L[i]; q += L[i] * L[i]; n++; } my = a / n; k2 = clamp(46 / Math.sqrt(Math.max(1, q / n - my * my)), 1.1, 2.3); }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, j = i * 4; if (zombie && D[j + 3] < 8) continue; const r = D[j], v = D[j + 1], b = D[j + 2]; let l = L[i];
+    if (!enc) {      // infrarouge : les corps sont blancs, le sol froid
+      if (froid) l = 40 + l * 0.6; else if (zombie) l = l < 20 ? 8 : Math.min(255, 128 + l * 0.8); else { const jaune = r > 165 && v > 120 && b < r * 0.47; l = jaune ? 165 : clamp(50 + (l - my) * k2 * 0.42, 8, 120) + (R() - 0.5) * 7; }
+      D[j] = l * 0.96; D[j + 1] = l; D[j + 2] = l * 0.98; continue;
+    }
+    if (rougeC(r, v, b)) { D[j] = Math.min(214, 74 + r); D[j + 1] = v * 0.3; D[j + 2] = b * 0.3; continue; }
+    if (!zombie && r > 168 && v > 122 && b < r * 0.47) { D[j] = 214; D[j + 1] = 170; D[j + 2] = 70; continue; }      // balises des emplacements
+    const x0 = x ? i - 1 : i, x1 = x < w - 1 ? i + 1 : i, y0 = y ? i - w : i, y1 = y < h - 1 ? i + w : i, e = Math.abs(L[x1] - L[x0]) + Math.abs(L[y1] - L[y0]);
+    let t = zombie ? ton((l - 58) * 1.45 + 66) : ton((l - my) * k2 + 112);
+    if (!zombie) {   // hachures : serrées dans les noirs, espacées dans les gris
+      const p = (x + y) % 9, q = (x - y + 9000) % 9; if (t === 46 && p < 3) t = 15; else if (t === 92 && p < 2) t = 40; else if (t === 146 && p < 1 && q > 3) t = 92; if (t === 15 && q < 1) t = 40;
+      if (e > 26) t *= Math.max(0.12, 1 - (e - 26) / 46);
+    } else if (e > 60) t *= Math.max(0.2, 1 - (e - 60) / 90);
+    D[j] = t; D[j + 1] = t * 0.97; D[j + 2] = t * 0.9;
+  }
+  g.putImageData(I, 0, 0); return c;
+}
+// trame de hachures découpée dans la nuit : l'ombre devient du trait
+const TRAME = document.createElement('canvas'); TRAME.width = TRAME.height = 24;
+(() => { const g = TRAME.getContext('2d'); g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,0.42)'; for (let i = -24; i < 48; i += 6) { g.beginPath(); g.moveTo(i, 24); g.lineTo(i + 24, 0); g.stroke(); } g.strokeStyle = 'rgba(0,0,0,0.16)'; for (let i = -24; i < 48; i += 12) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 24, 24); g.stroke(); } })();
+let TRP = null; const trameP = () => TRP || (TRP = lctx.createPattern(TRAME, 'repeat'));
+// voile final, par-dessus l'image et sous l'interface
+const GRAIN = document.createElement('canvas'); GRAIN.width = GRAIN.height = 128;
+(() => { const g = GRAIN.getContext('2d'), I = g.createImageData(128, 128), R = mulberry(5); for (let i = 0; i < I.data.length; i += 4) { const v = R() * 255; I.data[i] = I.data[i + 1] = I.data[i + 2] = v; I.data[i + 3] = 26; } g.putImageData(I, 0, 0); })();
+function voileStyle() {
+  if (styleOn('realiste')) return; const d = VIEW.dpr, w = cv.width / d, h = cv.height / d, t = performance.now() / 1000; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  const vg = ctx.createRadialGradient(w / 2, h * 0.48, Math.min(w, h) * 0.42, w / 2, h * 0.48, Math.hypot(w, h) * 0.6); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, styleOn('encre') ? 'rgba(10,8,6,0.62)' : 'rgba(0,0,0,0.6)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+  if (styleOn('encre')) return;
+  // caméra embarquée : grain animé, lignes, repères et relevés
+  const ox = Math.floor(t * 24) * 37 % 128, oy = Math.floor(t * 24) * 61 % 128; ctx.save(); ctx.translate(-ox, -oy); ctx.fillStyle = ctx.createPattern(GRAIN, 'repeat'); ctx.fillRect(0, 0, w + 128, h + 128); ctx.restore();
+  ctx.fillStyle = 'rgba(0,0,0,0.13)'; for (let y = (t * 9) % 4; y < h; y += 4) ctx.fillRect(0, y, w, 1.3);
+  const T0 = TEINTE; TEINTE = null; ctx.strokeStyle = 'rgba(210,255,225,0.75)'; ctx.fillStyle = 'rgba(210,255,225,0.85)'; ctx.lineWidth = 1.2; const cx = w / 2, cy = h * 0.5, B = 34;
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const x = cx + a * w * 0.33, y = cy + b * h * 0.27; ctx.beginPath(); ctx.moveTo(x - a * B * 0.5, y); ctx.lineTo(x, y); ctx.lineTo(x, y - b * B * 0.5); ctx.stroke(); });
+  ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(cx - 26, cy); ctx.lineTo(cx - 9, cy); ctx.moveTo(cx + 9, cy); ctx.lineTo(cx + 26, cy); ctx.moveTo(cx, cy - 26); ctx.lineTo(cx, cy - 9); ctx.moveTo(cx, cy + 9); ctx.lineTo(cx, cy + 26); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.font = '600 10px ui-monospace, Menlo, monospace'; ctx.textAlign = 'left'; const s = Math.floor(G.time), hh = String(22 + Math.floor(s / 3600) % 2).padStart(2, '0'), mm = String(Math.floor(s / 60) % 60).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
+  const n = G.zombies.length; const by = h - 78; ctx.fillText('IR  BLANC CHAUD', 10, by - 14); ctx.fillText(`ALT 2400  ${hh}:${mm}:${ss}`, 10, by); ctx.textAlign = 'right'; ctx.fillText(`${n} CONTACT${n > 1 ? 'S' : ''}`, w - 10, by - 14); ctx.fillText('ENR', w - 20, by); if (Math.floor(t * 1.6) % 2) { ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.arc(w - 13, by - 3.5, 3, 0, 7); ctx.fill(); }
+  TEINTE = T0;
+}
+function choisirStyle(k) {
+  SET.style = STYLES[k] ? k : 'realiste'; saveSet(); TEINTE = TEINTES[SET.style] || null; TMEM.forEach(m => m.clear()); ZSPR = new Map(); ZWARM = null; WXC.no = -1; TRP = null; BKC = null;
+  habiller(DECOR_IDS.find(d => DECORS[d] === THM)); document.body.dataset.style = SET.style;
+}
 
 /* ---------- Atmosphère : brume de nuit (motif répété) ---------- */
 const FOG = document.createElement('canvas'); FOG.width = FOG.height = 256; let FOGP = null;
@@ -5505,6 +5723,7 @@ function genWx() {
   };
   cells.forEach(k => { if (R() > 0.62) return; const [cc, rr] = String(k).split(',').map(Number); pud(cc * T + 9 + R() * (T - 18), rr * T + 9 + R() * (T - 18), 4 + R() * 6, 2.4 + R() * 3); });
   for (let i = 0; i < 16; i++) pud(-MX + R() * AW, -MY + R() * AH, 4 + R() * 9, 2.4 + R() * 4);
+  if (!styleOn('realiste')) [WXC.pud, WXC.snow].forEach(q => { const g = q.getContext('2d'), I = g.getImageData(0, 0, q.width, q.height), D = I.data, k = styleOn('encre') ? 1 : 0.45; for (let i = 0; i < D.length; i += 4) { const l = (0.3 * D[i] + 0.59 * D[i + 1] + 0.11 * D[i + 2]) * k; D[i] = l; D[i + 1] = l * 0.98; D[i + 2] = l * 0.93; } g.putImageData(I, 0, 0); });
 }
 function drawGroundWx() {
   if (G.wet < 0.01 && G.snow < 0.01) return;
@@ -5586,18 +5805,18 @@ function buildLights() {
   [LC, LMASK, GLOW].forEach(c => { c.width = w; c.height = h; });
   const m = LMASK.getContext('2d'), g = GLOW.getContext('2d'), s = VK / 2;
   const wk = G.wx.k;
-  m.fillStyle = wk === 'lune' ? 'rgba(15,26,62,0.44)' : wk === 'gel' ? 'rgba(11,20,44,0.58)' : wk === 'orage' ? 'rgba(4,7,18,0.72)' : THM.nuit; m.fillRect(0, 0, w, h);
+  const enc = styleOn('encre'), ir = styleOn('thermique'); m.fillStyle = ir ? 'rgba(0,0,0,0.2)' : enc ? (wk === 'lune' ? 'rgba(12,11,10,0.52)' : 'rgba(12,11,10,0.8)') : wk === 'lune' ? 'rgba(15,26,62,0.44)' : wk === 'gel' ? 'rgba(11,20,44,0.58)' : wk === 'orage' ? 'rgba(4,7,18,0.72)' : THM.nuit; m.fillRect(0, 0, w, h);
   const vg = m.createRadialGradient(w / 2, h * 0.48, Math.min(w, h) * 0.32, w / 2, h * 0.48, Math.hypot(w, h) * 0.58); vg.addColorStop(0, 'rgba(4,6,14,0)'); vg.addColorStop(1, 'rgba(4,6,14,0.3)'); m.fillStyle = vg; m.fillRect(0, 0, w, h);
   m.globalCompositeOperation = 'destination-out';
   const ox = VIEW.bx * VIEW.dpr / 2, oy = VIEW.by * VIEW.dpr / 2;
-  if (wk === 'lune') { g.fillStyle = 'rgba(70,96,160,0.13)'; g.fillRect(0, 0, w, h); }
+  if (wk === 'lune' && !enc && !ir) { g.fillStyle = 'rgba(70,96,160,0.13)'; g.fillRect(0, 0, w, h); }
   m.setTransform(s, 0, 0, s * K, ox, oy + TOP * s); g.setTransform(s, 0, 0, s * K, ox, oy + TOP * s);
   const LR = 56 * (G.light >= 1 ? 1.3 : 1) * (wxMod().lamp || 1);
   LAMPS.forEach(l => {
     if (l.broken) return;
     lightHole(m, l.lx, l.ly, LR, 0.9);
     const gr = g.createRadialGradient(l.lx, l.ly, 0, l.lx, l.ly, LR * 0.8);
-    gr.addColorStop(0, 'rgba(255,178,96,0.27)'); gr.addColorStop(0.55, 'rgba(255,170,88,0.1)'); gr.addColorStop(1, 'rgba(255,170,88,0)');
+    const lc = enc ? '255,240,212' : ir ? '225,255,235' : '255,174,92'; gr.addColorStop(0, `rgba(${lc},${enc ? 0.2 : ir ? 0.16 : 0.27})`); gr.addColorStop(0.55, `rgba(${lc},${ir ? 0.03 : 0.1})`); gr.addColorStop(1, `rgba(${lc},0)`);
     g.fillStyle = gr; g.beginPath(); g.arc(l.lx, l.ly, LR * 0.8, 0, Math.PI * 2); g.fill();
   });
   lightHole(m, BX, BY, G.light >= 2 ? 170 : 80, G.light >= 2 ? 0.85 : 0.6);
@@ -5627,11 +5846,12 @@ function drawLights() {
   FIRES.forEach(f => { const k = 1 + 0.08 * Math.sin(tf * 11 + f.x) + 0.05 * Math.sin(tf * 23 + f.y); lightHole(lctx, f.x, PY(f.y, 8), 46 * k, 0.82); glows.push([f.x, PY(f.y, 15), 20 * k, 0.42]); });
   G.flares.forEach(f => { const k = Math.min(1, (f.life - f.t) / 2); lightHole(lctx, f.x, PY(f.y), f.r * 1.3, 0.95 * k); glows.push([f.x, PY(f.y, f.sol ? 7 : 60 - f.t * 5), f.sol ? 13 : 10, 0.8 * k]); });
   G.feux.forEach((f, i) => { if (i < 14) lightHole(lctx, f.x, PY(f.y, 5), 34, 0.6 * Math.min(1, (f.life - f.t) * 1.5)); });
+  if (styleOn('encre')) { lctx.save(); lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.globalCompositeOperation = 'destination-out'; lctx.fillStyle = trameP(); lctx.fillRect(0, 0, LC.width, LC.height); lctx.restore(); }
   lctx.globalCompositeOperation = 'source-over';
-  const dusk = G.night > 0.01 ? clamp(1 - G.night * 1.6, 0, 1) : 0;
+  const dusk = !styleOn('realiste') ? 0 : G.night > 0.01 ? clamp(1 - G.night * 1.6, 0, 1) : 0;
   if (dusk > 0) { lctx.save(); lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.globalCompositeOperation = 'source-atop'; lctx.fillStyle = `rgba(150,62,20,${0.8 * dusk})`; lctx.fillRect(0, 0, LC.width, LC.height); lctx.restore(); }
   const mist = G.wx.k === 'brume' ? G.wx.a : 0;
-  if (GFX.fog || mist > 0) { const t = performance.now() / 1000; lctx.save(); lctx.globalAlpha = 0.16 + 0.32 * mist; lctx.translate((t * 3.5) % 256, (t * 1.2) % 256); lctx.fillStyle = fogPat(); lctx.fillRect(-1600, -600, W + 3200, SH + 1200); lctx.restore(); }
+  if ((GFX.fog && styleOn('realiste')) || mist > 0) { const t = performance.now() / 1000; lctx.save(); lctx.globalAlpha = 0.16 + 0.32 * mist; lctx.translate((t * 3.5) % 256, (t * 1.2) % 256); lctx.fillStyle = fogPat(); lctx.fillRect(-1600, -600, W + 3200, SH + 1200); lctx.restore(); }
   if (mist > 0) { const t = performance.now() / 1000; lctx.save(); lctx.globalAlpha = 0.42 * mist; lctx.scale(1.7, 1.7); lctx.translate(-((t * 5.2) % 256), (t * 0.8) % 256); lctx.fillStyle = fogPat(); lctx.fillRect(-1600, -600, W + 3400, SH + 1300); lctx.restore(); }
   const fl = flashK();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -5769,10 +5989,10 @@ function draw() {
     const n = G.night, t = performance.now() / 1000;
     // yeux qui luisent dans le noir
     screenT(); ctx.globalCompositeOperation = 'lighter';
-    for (const z of G.zombies) {
+    if (!styleOn('thermique')) for (const z of G.zombies) {
       if (z.dead || z.ex == null || (G.bunkerLv >= 2 && z.y < BY - 16 && Math.abs(z.x - BX) < 30)) continue;
-      const c = z.type === 'boss' || z.rage > 0 ? '#ff4a3a' : z.type === 'spitter' ? '#c8ff7a' : '#ffc46a', q = z.type === 'boss' ? 5.5 : 3.2, l = z.lu ? 1 - 0.55 * z.lu.l : 1;
-      ctx.globalAlpha = 0.85 * n * l; ctx.drawImage(puff(c), z.ex - q, z.ey - q, q * 2, q * 2); ctx.globalAlpha = n; ctx.fillStyle = c; ell(z.ex, z.ey, 0.62, 0.55); ctx.fill();
+      const c = z.type === 'boss' || z.rage > 0 || styleOn('encre') ? '#ff4a3a' : z.type === 'spitter' ? '#c8ff7a' : '#ffc46a', q = z.type === 'boss' ? 5.5 : 3.2, l = z.lu ? 1 - 0.55 * z.lu.l : 1;
+      ctx.globalAlpha = (styleOn('encre') ? 0.6 : 0.85) * n * l; ctx.drawImage(puff(c), z.ex - q, z.ey - q, q * 2, q * 2); ctx.globalAlpha = n; ctx.fillStyle = c; ell(z.ex, z.ey, 0.62, 0.55); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
     if (THM.air === 'lucioles') for (let i = 0; i < 22; i++) {      // lucioles : elles s'allument et s'éteignent en se promenant
@@ -5791,6 +6011,7 @@ function draw() {
   }
 
 
+  voileStyle();
   // 5. Repères d'interface (lisibles par-dessus la nuit)
   screenT();
   ctx.font = '700 11px system-ui'; ctx.textAlign = 'center';
@@ -6131,6 +6352,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && G &
 /* =========================================================
    DEMARRAGE
    ========================================================= */
+if (!STYLES[SET.style]) SET.style = 'realiste';
+TEINTE = TEINTES[SET.style] || null; document.body.dataset.style = SET.style;
 loadMap('carrefour');
 treeInput(); applySet();
 G = freshState();
@@ -6142,8 +6365,8 @@ requestAnimationFrame(frame);
 
 // Accès pour les tests automatisés
 window.__DB = {
-  AL, alLv, alMul, alOn, alerte, repairRate, saveGame, bunkerHit, GEN, DECORS, DECOR_IDS, decorOf, habiller, OBJETS, drawDecor, DECOR, get THM() { return THM; }, mapOf, mapName, dailyMap, SABLE0, SADD, openPaths, nightOf, codeNet, codeHasard, pick, pickMap, recOf, shareText, lienRecu, miniSvg,
-  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, canChance, secondChance, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, SYN, MIX, progCode, progLire, progResume, SPEC, buySpec, zPort, KMARK, guideStep, tactic, bestNest, flushKills, startDemo, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
+  AL, alLv, alMul, alOn, alerte, repairRate, saveGame, bunkerHit, choisirStyle, STYLES, GEN, DECORS, DECOR_IDS, decorOf, habiller, OBJETS, drawDecor, DECOR, get THM() { return THM; }, mapOf, mapName, dailyMap, SABLE0, SADD, openPaths, nightOf, codeNet, codeHasard, pick, pickMap, recOf, shareText, lienRecu, miniSvg,
+  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, canChance, secondChance, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, MUS, PUPITRE, SYN, MIX, progCode, progLire, progResume, SPEC, buySpec, zPort, KMARK, guideStep, tactic, bestNest, flushKills, startDemo, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
 };
 })();
 </script>
