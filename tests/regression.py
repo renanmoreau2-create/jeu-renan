@@ -374,14 +374,17 @@ async def t_cartes():
         await sans_erreur(err, 'cartes')
 
 async def t_decors():
-    """Cinq décors : aucun objet haut devant une route ou un emplacement, météos renommées, code et décor liés, aucune règle modifiée."""
+    """Cinq décors : aucun objet sur une route ou un emplacement, ni devant, météos renommées, code et décor liés, aucune règle modifiée."""
     async with page_jeu() as (page, err):
         await bot(page)
-        r = await J(page, r"""() => { const D = __DB, H = new Set(['sapin', 'chene', 'palmier', 'immeuble', 'cabane', 'cactus']), out = { vus: new Set(), mal: 0, hauts: 0, n: 0 };
-            for (let i = 0; i < 40; i++) { const id = '#TEST-' + i, M = D.mapOf(id); D.newGame(null, 'normal', { map: id }); out.vus.add(M.dec); out.n++; const route = new Set(); D.PATHS.forEach(p => p.cells.forEach(k => route.add(k))); const slots = new Set(M.slots.map(q => q.join()));
-              D.DECOR.forEach(d => { const c = Math.floor(d.x / 40), r = Math.floor(d.y / 40); if (route.has(c + ',' + r) || slots.has(c + ',' + r)) out.mal++; if (H.has(d.kind)) { out.hauts++; if (route.has(c + ',' + (r - 1)) || slots.has(c + ',' + (r - 1))) out.mal++; } }); D.draw(); }
+        # au pixel près : ce que chaque objet cache réellement des routes et des emplacements
+        r = await J(page, r"""() => { const D = __DB, K = 0.8, TOP = 50, PY = y => y * K + TOP, cache = new Map(), out = { vus: new Set(), pied: 0, max: 0, pire: '', objets: 0, n: 0, grands: 0 };
+            const img = d => { const o = d.o, k = [D.THM.n, d.kind, o.v, o.m, o.n, o.k].join(); let s = cache.get(k); if (s) return s; const f = D.fabObjet(d.kind, o, 1); s = { l: f.l, u: f.u, w: f.c.width, h: f.c.height, a: f.c.getContext('2d').getImageData(0, 0, f.c.width, f.c.height).data }; cache.set(k, s); return s; };
+            for (let i = 0; i < 40; i++) { const id = '#TEST-' + i, M = D.mapOf(id); D.newGame(null, 'normal', { map: id }); D.draw(); out.vus.add(M.dec); out.n++; const pris = new Set(M.slots.map(q => q.join())); D.PATHS.forEach(p => p.cells.forEach(k => pris.add(k)));
+              D.DECOR.forEach(d => { if (d.x > 0 && d.x < 360 && d.y > 0 && d.y < 520 && pris.has(Math.floor(d.x / 40) + ',' + Math.floor(d.y / 40))) out.pied++; if (!d.o || !D.DIMS[d.kind]) return; out.objets++; if (d.n === 2) out.grands++; const s = img(d), x0 = d.x - s.l, y0 = PY(d.y) - s.u;
+                for (const kk of pris) { const [c, r] = kk.split(',').map(Number), X = c * 40, Y0 = PY(r * 40), Y1 = PY(r * 40 + 40); if (X + 40 < x0 || X > x0 + s.w || Y1 < y0 || Y0 > y0 + s.h) continue; let q = 0, t = 0; for (let y = Math.ceil(Y0); y < Y1; y++) for (let x = X; x < X + 40; x++) { t++; const a = Math.floor(x - x0), b = Math.floor(y - y0); if (a >= 0 && b >= 0 && a < s.w && b < s.h && s.a[(b * s.w + a) * 4 + 3] > 150) q++; } if (q / t > out.max) { out.max = q / t; out.pire = d.kind + ' ' + id; } } }); }
             return { ...out, vus: [...out.vus].sort() }; }""")
-        ok(r['mal'] == 0 and r['hauts'] > 60, f"{r['n']} cartes : {r['hauts']} objets hauts, aucun devant une route ou une tour"); ok(r['vus'] == ['desert', 'foret', 'friche', 'neige', 'ville'], f"les cinq décors sortent {r['vus']}")
+        ok(r['pied'] == 0 and r['objets'] > 1500, f"{r['n']} cartes, {r['objets']} objets : aucun sur une route ou un emplacement"); ok(r['max'] < 0.25, f"aucun ne cache plus du quart d'une case de route ou de tour (pire : {round(r['max'] * 100)} %, {r['pire']})"); ok(r['grands'] > 100, f"{r['grands']} grands objets sur deux cases"); ok(r['vus'] == ['desert', 'foret', 'friche', 'neige', 'ville'], f"les cinq décors sortent {r['vus']}")
         r = await J(page, """() => { const D = __DB, o = {}; D.newGame(null, 'normal'); const G = D.G; G.nplan[1] = { meteo: 'pluie' }; G.nplan[2] = { meteo: 'brume' }; const b0 = D.hordeBudget(1);
             for (const k of D.DECOR_IDS) { D.habiller(k); o[k] = [D.nightName(G.nplan[1]), D.nightName(G.nplan[2]), D.hordeBudget(1) === b0]; } return o; }""")
         ok(r['neige'][:2] == ['Chutes de neige', 'Nuit de blizzard'] and r['desert'][1] == 'Tempête de sable' and r['ville'][:2] == ['Nuit de pluie', 'Nuit de brouillard'], 'météos renommées selon le décor, puis remises'); ok(all(v[2] for v in r.values()), 'les règles ne changent pas')

@@ -1,4 +1,4 @@
-# DERNIER BASTION — document de conception (V5.2)
+# DERNIER BASTION — document de conception (V5.3)
 
 Tower defense post-apocalyptique. Un homme seul tient un bastion central contre des hordes de zombies qui arrivent par plusieurs chemins. Toute la progression passe par **un arbre d'évolution unique** : armes de l'homme, tours, pièges et bunker.
 
@@ -75,6 +75,26 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Fin de partie** : entre les vagues 30 et 70 selon le profil et la composition des hordes, avec une médiane d'environ 50.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
+
+## 2 quinvicies. Changement V5.3 : tout à l'échelle de l'homme (jeu 2D)
+
+**Demandes de Renan** : « C'est amusant car les tours sont énormes par rapport au décor. Les immeubles notamment », puis « Refais les pièges au même niveau et l'ensemble de l'expérience visuelle ».
+
+**Diagnostic** : les tours de la V5.2 étaient à l'échelle de leurs servants. C'est le décor qui était resté en modèle réduit, avec des immeubles plus bas qu'une tour de guet.
+
+### Une seule règle : un homme mesure 18 unités
+| Objet | Taille | Objet | Taille |
+|---|---|---|---|
+| porte | 19 de haut | voiture | 40 sur 17 |
+| étage d'immeuble | 27 | lampadaire | 42 |
+| immeuble | 1 à 3 étages, sur 2 cases | sapin adulte | 72 |
+
+### Décor
+- Trente-sept objets repeints, dont sept nouveaux : ambulance, caravane, chalet, grange, station-service, château d'eau, éolienne. Les immeubles sortent en 9 variantes (brique, crépi, béton, pierre), avec enseignes, fenêtres barricadées, étages éventrés.
+- Chaque objet est peint une fois, puis gardé en image, comme les postes de la V5.2 : le coût par image ne bouge pas.
+- **Rien ne cache le jeu.** La hauteur permise dépend du nombre de cases libres derrière l'objet : un immeuble collé à une route n'a qu'un rez-de-chaussée éventré, un arbre est plus jeune. Contrôlé au pixel près sur 40 cartes : aucun objet ne cache plus du quart d'une case de route ou d'emplacement.
+- Le monde continue au-delà de la grille : façades en haut, toits en bas, arbres sur les côtés.
+- Lampadaires et portails refaits à la même échelle.
 
 ## 2 quatervicies. Changement V5.2 : tourelles, servants et armes (jeu 2D)
 

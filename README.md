@@ -13,7 +13,7 @@ Tower defense post-apocalyptique pour téléphone, en vue 3/4 de nuit : un homme
 - Partie libre : trois difficultés, victoire à la vague 25 puis mode infini, records par carte et par difficulté.
 - Cartes aléatoires tirées d'un code (TANGO-482) : même code, même terrain, à partager par un lien.
 - Un niveau d'alerte : si vous dominez vos nuits, les hordes grossissent et rapportent plus d'insignes ; si le bastion souffre, il retombe (jamais en Cauchemar).
-- Cinq décors : ville en ruine, neige, désert, forêt, friche.
+- Cinq décors à l'échelle de l'homme : ville en ruine, neige, désert, forêt, friche.
 - Un bac à sable où tout se règle : argent, vague, météo, décor, routes, zombies lâchés à volonté.
 - Après une victoire, cinq niveaux de menace cumulables, mieux payés en insignes.
 - Aperçu de la prochaine vague, appel anticipé contre une prime, bilan des dégâts par défense, priorité de tir réglable par tour.
