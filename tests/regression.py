@@ -107,6 +107,37 @@ async def t_vagues():
         ok(r == [False, True], 'pas d\'appel anticipé à la dernière vague avant la victoire')
         await sans_erreur(err, 'vagues')
 
+async def t_nuits():
+    """Météo, hordes, foudre, hurlement de l'Abomination, programme gardé dans la sauvegarde, médaillon."""
+    async with page_jeu() as (page, err):
+        await bot(page)
+        await J(page, "() => { __DB.newGame(null, 'normal'); for (let i = 0; i < 4; i++) { JOUEUR.acheter('equilibre'); JOUEUR.vague(); __DB.G.hp = 2000; } JOUEUR.acheter('equilibre'); __DB.G.draft = null; document.getElementById('overlay').classList.add('hide'); }")
+        p0 = await J(page, "() => { const L = []; for (let w = 1; w <= 32; w++) L.push(__DB.nightName(__DB.nightOf(w))); return L; }")
+        ok(all(p0[w - 1] for w in [5, 8, 10, 11, 25]) and not p0[0] and not p0[5], 'nuits particulières aux vagues prévues')
+        ok('orage' in p0[24].lower(), 'orage à la vague 25')
+        await page.reload(); await page.wait_for_timeout(300); await J(page, "() => __DB.act('continue', { slot: 'libre' })")
+        p1 = await J(page, "() => { const L = []; for (let w = 1; w <= 32; w++) L.push(__DB.nightName(__DB.nightOf(w))); return L; }")
+        ok(p0 == p1, 'même programme de nuits après rechargement')
+        r = await J(page, """() => { const G = __DB.G, o = {}; G.mode = 'wave'; const base = __DB.ws('glock').range;
+            for (const k of Object.keys(__DB.METEO)) { G.nplan[90] = { meteo: k }; __DB.setNight(90); o[k] = [+(__DB.ws('glock').range / base).toFixed(2), G.nt.mod.speed, G.nt.mod.fire, G.nt.mod.reload]; }
+            __DB.setNight(0); G.mode = 'build'; o.jour = [__DB.ws('glock').range / base, G.nt.mod.speed, G.nt.mod.fire, G.nt.mod.reload]; return o; }""")
+        ok(r['brume'][0] == 0.85 and r['lune'][1] == 1.12 and r['pluie'][2] == 0.65 and r['gel'][3] == 1.25 and r['jour'] == [1, 1, 1, 1], f'effets de chaque météo, aucun le jour')
+        r = await J(page, """() => { const G = __DB.G; G.nplan[G.wave + 1] = { meteo: 'orage', horde: 'ruee' }; G.next = __DB.buildWave(G.wave + 1); const q = G.next.length, n = G.next.filter(i => i.type === 'runner').length;
+            __DB.startWave(); let f = 0; for (let i = 0; i < 60 * 40 && G.mode === 'wave'; i++) { G.hp = 2000; __DB.update(1 / 60); if (G.flashL > 0) f++; } return [n / q, G.st.foudre.dmg, f, G.nt.meteo]; }""")
+        ok(r[0] > 0.5, f'ruée : {r[0]:.0%} de Coureurs'); ok(r[1] > 0 and r[2] > 60, f'foudre : {r[1]:.0f} dégâts, carte éclairée {r[2] / 60:.0f} s')
+        r = await J(page, """() => { __DB.newGame(null, "normal"); const G2 = __DB.G; G2.wave = 5; G2.next = __DB.buildWave(6); __DB.startWave(); G2.queue = []; const z = __DB.spawnZombie('boss', 0, 150);
+            const b = G2.zombies.find(q => q.type === 'boss'); const n0 = __DB.LAMPS.filter(l => l.broken).length; b.hp = b.maxHp * 0.6; __DB.update(1 / 60); __DB.update(1 / 60); const ph1 = b.ph, n1 = __DB.LAMPS.filter(l => l.broken).length;
+            const c0 = G2.zombies.length; b.hp = b.maxHp * 0.3; for (let i = 0; i < 3; i++) __DB.update(1 / 60); __DB.draw(); return [ph1, n1 - n0, b.ph, G2.zombies.length - c0]; }""")
+        ok(r[0] == 1 and r[2] == 2 and r[3] >= 3, f'Abomination : hurle à 66 %, se déchire à 33 % {r}')
+        await J(page, "() => { __DB.newGame(null, 'normal'); const G = __DB.G; G.wave = 9; G.nplan[10] = { meteo: 'brume', horde: 'rampe' }; G.next = __DB.buildWave(10); __DB.renderAll(); }"); await page.wait_for_timeout(200)
+        ok('Brouillard' in await J(page, "() => document.getElementById('nightPill').innerText"), 'médaillon de la prochaine nuit')
+        await page.click('#nightPill'); await page.wait_for_timeout(120)
+        t = await J(page, "() => { const e = document.getElementById('nightTip'), r = e.getBoundingClientRect(); return [e.innerText, r.left >= 0 && r.right <= innerWidth]; }")
+        ok('Marée rampante' in t[0] and t[1], 'explication des effets')
+        for k in ['pluie', 'orage', 'brume', 'lune', 'gel', None]:
+            await J(page, "(k) => { const G = __DB.G; G.wx = { k, a: 1 }; G.wet = G.snow = 0.7; G.night = 1; G.flashL = 1.4; G.bolts = [{ x: 100, y: 200, t: 0, life: 0.45, s: 5 }]; G.rings = [{ x: 100, y: 200, t: 0.1, life: 0.8, r: 100 }]; __DB.draw(); }", k)
+        await sans_erreur(err, 'nuits')
+
 async def t_missions():
     async with page_jeu() as (page, err):
         await bot(page)
