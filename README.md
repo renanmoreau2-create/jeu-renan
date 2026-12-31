@@ -4,6 +4,8 @@ Tower defense post-apocalyptique pour téléphone, en vue 3/4 de nuit : un homme
 
 **Jouer :** https://renanmoreau2-create.github.io/jeu-renan/
 
+- Jouable dans le navigateur, installable sur l'écran d'accueil et utilisable sans réseau.
+- Un guide pas à pas pour la première partie, puis plus rien : l'aide tient en un écran.
 - Un arbre d'évolution unique : on démarre par un nid de mitrailleuse, puis on part en Tir (11 armes classées par catégorie, du pistolet 9 mm au lance-roquettes thermobarique), Appui (tours), Génie (pièges) ou Fortification (bunker et modules).
 - Tours et pièges uniquement sur des emplacements balisés : on touche un emplacement libre pour construire directement.
 - Des hordes : neuf types de zombies, une Abomination toutes les 6 vagues, trois chemins qui s'ouvrent au fil des vagues.
@@ -12,13 +14,19 @@ Tower defense post-apocalyptique pour téléphone, en vue 3/4 de nuit : un homme
 - Après une victoire, cinq niveaux de menace cumulables, mieux payés en insignes.
 - Aperçu de la prochaine vague, appel anticipé contre une prime, bilan des dégâts par défense, priorité de tir réglable par tour.
 - Les hordes attaquent de nuit : éclairage améliorable en 3 niveaux, lampes que les zombies cassent, stress et fatigue des équipes qui font partir des tirs à côté. Le jour revient à la fin de chaque vague.
+- Des nuits qui ne se ressemblent pas : pluie, orage, brouillard, pleine lune, gel, hordes à thème, annoncées six nuits à l'avance.
+- Au niveau 3, chaque tour choisit définitivement une voie parmi deux.
+- Vue tactique avant la nuit : ce que les tours couvrent, ce qui sera dans le noir.
+- Une seconde chance par partie : reprendre à l'aube avec l'argent gagné (sauf en Cauchemar et au défi du jour).
+- Un bestiaire avec portraits, faiblesses et paliers.
+- Du son entièrement synthétisé, avec une ambiance par météo et une horde qui gronde de plus en plus fort.
 - Réalisme des armes : chargeurs et rechargement pour l'homme et les tireurs d'élite, surchauffe des mitrailleuses, réservoirs des lance-flammes, mêmes règles pour les armes du bastion, avec jauges sur la carte.
 - L'arbre s'ouvre entre deux vagues ; pendant l'assaut, on achète sur la carte ce qui est déjà débloqué.
 - Toutes les 3 vagues, une carte de ravitaillement parmi 3. Entre les parties, des insignes à dépenser au Quartier général.
 - Dix défis secondaires récompensés en insignes, et un défi du jour identique pour tous, à partager.
 - Écran de défaite utile : ce qui a percé, ce qu'il manquait, et « Rejouer » en un appui.
 - L'arbre débloque, la carte améliore : défenses et bastion se gèrent en les touchant. Les entrées des routes annoncent la prochaine vague.
-- Sauvegarde automatique sur l'appareil entre deux vagues.
+- Sauvegarde automatique sur l'appareil entre deux vagues, une par mode. Un code permet d'emporter toute sa progression sur un autre appareil.
 
 Laboratoire (prototype séparé, `labo.html`, accessible depuis l'écran titre) : défenses posées librement, horde qui s'accumule, pousse, déborde sur les tours voisines et escalade les murs. Reprise à la dernière vague de contrôle en gardant l'argent.
 
@@ -28,4 +36,6 @@ Fichiers :
 - `index.html` : le jeu complet, sans dépendance. Les valeurs d'équilibrage sont en tête du script.
 - `labo.html` : le prototype « la horde qui pousse ».
 - `vr.html`, `vr/jeu-vr.js` : la version VR ; source dans `vr/src/main.js`, compilation avec `vr/build.sh` (three.js et esbuild).
+- `manifest.webmanifest`, `sw.js`, `icones/` : installation et jeu hors ligne.
+- `tests/` : vérifications automatiques et outils de calibrage (Python, Playwright, Chrome). `python3 tests/regression.py` lance tout ; `tests/courbe.py` et `tests/bilan.py` mesurent la difficulté.
 - `DESIGN.md` : document de conception et sources.

@@ -1,4 +1,4 @@
-# DERNIER BASTION — document de conception (V3.0)
+# DERNIER BASTION — document de conception (V4.0)
 
 Tower defense post-apocalyptique. Un homme seul tient un bastion central contre des hordes de zombies qui arrivent par plusieurs chemins. Toute la progression passe par **un arbre d'évolution unique** : armes de l'homme, tours, pièges et bunker.
 
@@ -75,6 +75,110 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Fin de partie** : entre les vagues 30 et 70 selon le profil et la composition des hordes, avec une médiane d'environ 50.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
+
+## 2 unvicies. Changement V4.0 : audit complet, six chantiers (jeu 2D)
+
+**Demande de Renan** : « Trouve des pistes d'amélioration du jeu en 2D. Et applique les ».
+
+**Méthode** : relecture du code, captures de tous les écrans, et 130 parties jouées par un joueur automatique pour mesurer la tension vague par vague. Six faiblesses en sont sorties :
+
+| Constat (V3.0) | Réponse (V4.0) |
+|---|---|
+| Difficulté en mur puis en plaine : pertes de 10 à 40 % aux vagues 10 et 11, puis aucune de la 12 à la 24 | Relief recalculé, routes qui s'ouvrent en douceur |
+| Les nuits se ressemblent, l'Abomination n'est qu'un sac de PV | Météo, hordes à thème, boss qui réagit, prévisions |
+| Neuf bruits, aucune ambiance | Moteur sonore complet, 45 sons, ambiances |
+| Impossible de quitter sans recharger, une mission effaçait la partie libre, réglages oubliés | Menu, trois sauvegardes, pause active, réglages gardés |
+| Accueil en mur de texte, aucun guide | Scène vivante, aide courte, guide pas à pas |
+| Sauvegarde que Safari peut effacer après 7 jours | Jeu installable, hors ligne, code de progression |
+
+### Confort
+- **Trois sauvegardes séparées** (partie libre, mission, défi du jour) : lancer l'une n'efface plus les autres. Une vague quittée en cours se rejoue depuis l'aube.
+- **Pause active** : pendant l'assaut, le jeu se fige mais la carte reste utilisable. On construit et on améliore en pause.
+- **Remboursement intégral** d'une défense posée ou améliorée avant de lancer la vague (« Annuler »), puis 60 %.
+- **Vrai jour, vraie nuit** : le jour est plus chaud et plus lisible, les corps disparaissent vite.
+
+### Nuits particulières
+Programme connu d'avance, tiré de la graine de la partie (donc identique après rechargement et au défi du jour) et écrit à la main dans les missions. Chaque particularité vaut 25 % de prime en plus.
+
+| Météo | Inconvénient | Avantage |
+|---|---|---|
+| Pluie | flammes -35 % | surchauffe 40 % plus tard, fossés plus boueux |
+| Orage | flammes -35 % | les éclairs illuminent la carte et foudroient des zombies |
+| Brouillard | portée des balles -15 %, lampes -25 % | zombies 8 % plus lents |
+| Pleine lune | zombies 12 % plus rapides | deux fois moins de tirs ratés dans le noir |
+| Gel | rechargements 25 % plus longs | zombies 12 % plus lents |
+
+- **Hordes à thème** : Ruée (Coureurs), Marée rampante, Nuée de Bouffis, Colonne blindée, Cracheurs d'acide, Chœur de Hurleurs. Le total de PV reste celui de la vague : c'est la réponse attendue qui change.
+- **Abomination** : à 66 % de ses PV elle hurle (lampes brisées autour d'elle, équipes sonnées, horde enragée 5 s), à 33 % elle recommence et libère des Rampants. Deux repères sur sa barre de vie.
+- **Prévisions** : un médaillon à droite de la rose des vents annonce la prochaine nuit. Un appui explique ses effets et montre les six suivantes, avec Abominations, nouvelles routes et cartes. Si du brouillard est annoncé, la portée réduite s'affiche en gris.
+
+### Difficulté
+- `SHAPE` multiplie le budget de PV de chaque vague en partie libre ; chaque mission a son propre `relief`. Le relief au-dessus de 1 est appliqué à moitié en Facile et à 62 % en Cauchemar, déjà plus dur par ailleurs.
+- **Route qui s'ouvre** : elle reçoit la moitié d'une horde normale la première nuit, les trois quarts la deuxième. C'est ce qui causait les morts soudaines aux vagues 4 et 9.
+
+Mesure finale, 14 parties par ligne (« achats/2 » : le joueur n'achète qu'une vague sur deux) :
+
+| Joueur automatique | Victoires | Morts aux vagues | Vagues à 5 % de pertes et plus |
+|---|---|---|---|
+| Normal, équilibré, achats/1 | 14 sur 14 | aucune | 2,8 |
+| Normal, équilibré, achats/2 | 11 sur 14 | 18 à 25 | 4,9 |
+| Normal, équilibré, achats/3 | 0 sur 14 | 9 à 12 | 2,2 |
+| Normal, Génie, achats/1 | 6 sur 14 | 23 à 24 | 4,9 |
+| Normal, Génie, achats/2 | 0 sur 14 | 10 à 24 | 3,8 |
+| Cauchemar, équilibré, achats/1 | 6 sur 14 | 17 à 23 | 4,4 |
+| Cauchemar, équilibré, achats/2 | 0 sur 14 | 6 à 18 | 3,7 |
+| Facile, équilibré, achats/2 | 14 sur 14 | aucune | 0,0 |
+| Mission 1, équilibré, achats/1 | 14 sur 14 | aucune | 1,1 |
+| Mission 2, équilibré, achats/1 | 14 sur 14 | aucune | 1,9 |
+| Mission 3, équilibré, achats/2 | 14 sur 14 | aucune | 2,7 |
+
+Le joueur automatique ne cible pas, ne place pas ses pouvoirs avec finesse et n'appelle pas de vague en avance : ces chiffres servent à comparer des versions, pas à prédire le résultat d'un humain.
+
+### Son
+- Tout est synthétisé au premier appui, sans aucun fichier : armes par calibre, explosions selon le rayon, zombies, bastion, interface, moments (sirène, aube, victoire, défaite).
+- **Ambiances en boucle** : jour, nuit, pluie, gel, brouillard, pleine lune, et une horde dont le grondement suit le nombre de zombies et leur distance.
+- Bus séparés pour les effets et l'ambiance, compresseur, position gauche-droite, hauteur variée à chaque tir, 36 voix au plus.
+- **Haut-parleur de téléphone** : il ne rend presque rien sous 300 Hz. Les explosions, pas et battements de cœur ont donc un corps dans le médium.
+- **iPhone** : le son suit le bouton silencieux, sauf si on choisit l'inverse dans les réglages.
+- **Limite** : le mixage a été vérifié par mesure (niveaux, spectres, absence de saturation sur trois batailles rendues hors ligne), jamais à l'oreille.
+
+### Accueil, guide, lecture du terrain
+- **Accueil** : une vraie nuit jouée par le moteur, sans son, sans sauvegarde ni fin, à 30 images par seconde.
+- **Guide** : l'étape est déduite de l'état du jeu, jamais imposée. Un anneau montre où toucher, une bulle dit pourquoi. Il se passe en un appui et ne concerne que les nouveaux joueurs.
+- **Vue tactique** (l'œil, avant la nuit) : nombre de tours qui couvrent chaque point de la route, zones qui seront dans le noir, pourcentages par route.
+- **Bestiaire** : portraits, faiblesses, compteurs d'éliminations et trois paliers par zombie (2, 4 puis 8 insignes).
+- Dans l'arbre, le bouton d'achat reste toujours visible en bas de la fiche.
+
+### Voies et seconde chance
+Au niveau 3, chaque tour choisit une voie parmi deux, définitivement. La règle ne change pas : l'arbre débloque, la carte améliore.
+
+| Tour | Voie 1 | Voie 2 |
+|---|---|---|
+| Nid de mitrailleuse (900) | Appui-feu : ralentit de 30 % | Perforante : traverse 3 zombies, perce mieux |
+| Tireur d'élite (1 500) | Tir à la tête : un tir sur cinq à ×4 | Guetteur : marque la cible, +25 % de dégâts, visible dans le noir |
+| Mortier (1 800) | Obus éclairants : lumière 6 s, survivants ralentis | Fragmentation : six éclats |
+| Lance-flammes (1 800) | Mur de feu : le sol brûle 4 s | Haute pression : portée +45 %, dégâts +20 % |
+
+**Seconde chance** : une fois par partie, reprendre à l'aube de la vague perdue avec l'argent gagné cette nuit-là et au moins 60 % des PV. Jamais en Cauchemar, au défi du jour ou en mode infini ; deux étoiles au plus en mission ; ne débloque pas la Menace.
+
+### Installation et progression
+- **Manifeste, icônes et service worker** : réseau d'abord, cache en secours après 4 secondes. Une mise à jour publiée est donc prise dès l'ouverture suivante, et le jeu s'ouvre sans réseau.
+- **Code de progression** : tout ce que le jeu garde (insignes, étoiles, défis, bestiaire, parties en cours, réglages), compressé. À la lecture, seules les clés du jeu sont acceptées, et un texte douteux fait refuser l'ensemble.
+
+### Garde-fous
+Inchangés : pas de série quotidienne punie, pas de peur de manquer, pas d'énergie, pas de tirage payant. Le bestiaire et les voies n'ont ni limite de temps ni rappel.
+
+**Vérifications** : les tests sont désormais dans le dépôt (`tests/`). 82 vérifications automatiques passent : première partie au doigt, trois sauvegardes, réglages, vagues, nuits, son, guide, voies, installation hors ligne, missions, carte tactile, écrans en 390 et 340 px.
+
+**Limites** :
+- Ni le son ni la fluidité n'ont été jugés sur le téléphone de Renan.
+- L'ajout à l'écran d'accueil n'a pas pu être essayé sur un vrai iPhone, seulement simulé.
+
+**Sources** :
+- Effacement des données par Safari après 7 jours, exemption des jeux de l'écran d'accueil : https://webkit.org/tracking-prevention/ , https://bugs.webkit.org/show_bug.cgi?id=209501 , https://developer.apple.com/forums/thread/710157
+- Son et mode silencieux de l'iPhone : https://bugs.webkit.org/show_bug.cgi?id=237322
+- Courbe de difficulté, pics et creux : https://gamedeveloper.com/design/doing-difficulty-right-fractal-curves , https://www.gamedeveloper.com/design/trinity-part-7-ramps-part-2
+- Ennemis variés aux faiblesses propres : https://gameanalytics.com/?p=15620
 
 ## 2 vicies. Changement V3.0 : bastion, pièges et zoom (jeu 2D)
 
@@ -1104,8 +1208,8 @@ Ajustements faits après simulation :
 - Munitions et rechargement : faits en V2.2 (chargeurs de l'homme, surchauffe, réservoirs).
 
 - Défenses qui s'usent : barbelés arrachés par les brutes, à réparer.
-- Autres cartes, avec des chemins différents.
-- Graphismes en sprites et sons plus riches.
+- Autres cartes : trois depuis la V2.6 ; sons refaits en V4.0.
+- Missions 4 à 6, puis un deuxième monde (Far West).
 - Classement des meilleurs scores.
 
 ---

@@ -196,14 +196,17 @@ async def t_voies():
     async with page_jeu() as (page, err):
         await bot(page)
         await J(page, """() => { __DB.newGame(null, 'normal'); const G = __DB.G; G.money = 1e6; ['mgnest', 'sniper', 'mortar', 'flamer'].forEach(t => { G.unlocked[t] = true; G.defTech[t] = 2; });
-            const ts = ['mgnest', 'mgnest', 'sniper', 'sniper', 'mortar', 'mortar', 'flamer', 'flamer']; ts.forEach((t, i) => __DB.addDef(t, ...__DB.SLOTS[i], 2, 1)); __DB.renderAll(); }""")
+            const ts = ['mgnest', 'mgnest', 'sniper', 'sniper', 'mortar', 'mortar', 'flamer', 'flamer'];
+            // les lance-flammes au plus près de l'entrée Nord : ils doivent tirer à coup sûr
+            const [ex, ey] = __DB.PATHS[0].cells[2].split(',').map(Number), L = __DB.SLOTS.slice().sort((a, b) => Math.hypot(a[0] - ex, a[1] - ey) - Math.hypot(b[0] - ex, b[1] - ey)), places = [...L.slice(2, 8), L[0], L[1]];
+            ts.forEach((t, i) => __DB.addDef(t, ...places[i], 2, 1)); __DB.renderAll(); }""")
         await J(page, "() => __DB.openDefMenu(__DB.G.defs[0], null)"); await page.wait_for_timeout(150)
         m0 = await J(page, "() => __DB.G.money"); await page.click('#slotMenu [data-k=appui]'); await page.wait_for_timeout(80); await page.click('#slotMenu [data-k=appui]'); await page.wait_for_timeout(120)
         r = await J(page, "() => [__DB.G.defs[0].spec, __DB.G.money, document.querySelectorAll('#slotMenu [data-act=dSpec]').length]")
         ok(r[0] == 'appui' and r[1] == m0 - 900 and r[2] == 0, f'voie achetée en deux appuis, choix définitif {r}')
         r = await J(page, "() => { const D = __DB, G = D.G, L = [null, 'perfo', 'tete', 'guet', 'eclair', 'frag', 'nappe', 'jet']; G.defs.forEach((d, i) => { if (L[i]) D.buySpec(d, L[i]); }); const a = D.buySpec(G.defs[1], 'appui'); return [G.defs.map(d => d.spec), a, D.effL('mgnest', 2, 'perfo').pierce, D.effL('flamer', 2, 'jet').range / D.effL('flamer', 2).range]; }")
         ok(None not in r[0] and r[1] is False and r[2] == 3 and abs(r[3] - 1.45) < 0.01, 'huit voies, une seule par tour')
-        r = await J(page, """() => { const D = __DB, G = D.G; G.wave = 14; G.next = D.buildWave(15); G.nplan[15] = {}; D.startWave(); const v = { slow: 0, mark: 0, feux: 0, sol: 0, gren: 0 };
+        r = await J(page, """() => { const D = __DB, G = D.G; G.wave = 14; G.next = D.buildWave(15); G.nplan[15] = {}; D.startWave(); G.hpScale *= 4; const v = { slow: 0, mark: 0, feux: 0, sol: 0, gren: 0 };
             for (let i = 0; i < 60 * 45 && G.mode === 'wave'; i++) { G.hp = 5000; D.update(1 / 60); v.slow = Math.max(v.slow, G.zombies.filter(z => z.slowT > 0).length); v.mark = Math.max(v.mark, G.zombies.filter(z => z.markT > 0).length); v.feux = Math.max(v.feux, G.feux.length); v.sol = Math.max(v.sol, G.flares.filter(f => f.sol).length); v.gren = Math.max(v.gren, G.projs.filter(p => p.type === 'gren').length); if (i % 300 === 0) D.draw(); } return v; }""")
         ok(all(r[k] > 0 for k in r), f'effets en combat {r}')
         await J(page, "() => { const G = __DB.G; for (let i = 0; i < 60 * 400 && G.mode === 'wave'; i++) { G.hp = 5000; __DB.update(1 / 60); } }")
@@ -219,6 +222,39 @@ async def t_voies():
         r = await J(page, "() => { const D = __DB; D.newGame(null, 'cauchemar'); D.startWave(); const G = D.G; G.hp = 0.1; for (let i = 0; i < 60 * 300 && G.mode === 'wave'; i++) D.update(1 / 60); return [G.mode, D.canChance()]; }")
         ok(r[1] is False, 'jamais en Cauchemar')
         await sans_erreur(err, 'voies')
+
+async def t_installation():
+    """Jeu servi en http : manifeste, icônes, lecture hors ligne ; transfert de progression entre deux appareils."""
+    import http.server, threading, functools, json, os
+    class H(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=RACINE)); threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f'http://127.0.0.1:{srv.server_port}/index.html'
+    async with page_jeu(url=url) as (page, err):
+        man = await J(page, "async () => { const l = document.querySelector('link[rel=manifest]').href, m = await (await fetch(l)).json(); const ok = await Promise.all(m.icons.map(async i => (await fetch(new URL(i.src, l))).ok)); return [m.name, m.display, ok, (await fetch(document.querySelector('link[rel=apple-touch-icon]').href)).ok]; }")
+        ok(man[0] == 'Dernier Bastion' and man[1] == 'standalone' and all(man[2]) and man[3], f'manifeste et icônes {man}')
+        await J(page, "() => navigator.serviceWorker.ready.then(() => true)"); await page.wait_for_timeout(600)
+        await page.reload(); await page.wait_for_timeout(500)
+        await page.ctx_jeu.set_offline(True); srv.shutdown(); srv.server_close()
+        await page.reload(); await page.wait_for_timeout(600)
+        ok(await J(page, "() => !!window.__DB && !!document.querySelector('#overlay .go')"), 'le jeu s\'ouvre sans réseau')
+        await J(page, "() => __DB.newGame(null, 'normal')"); ok(await J(page, "() => __DB.G.mode === 'build'"), 'une partie se lance sans réseau')
+    async with page_jeu() as (page, err):
+        await bot(page)
+        await J(page, "() => { __DB.newGame(null, 'normal'); for (let i = 0; i < 4; i++) { JOUEUR.acheter('equilibre'); JOUEUR.vague(); __DB.G.draft = null; } __DB.META.ins = 42; __DB.completeGoal('win_n'); __DB.toTitle(); }")
+        code = await J(page, "() => __DB.progCode()"); av = await J(page, "() => [__DB.META.ins, __DB.allSaves()[0].s.wave, __DB.META.kz.walker]")
+    ok(code.startswith('DB1.') and len(code) < 9000, f'code de {len(code)} caractères')
+    async with page_jeu() as (page, err):
+        for mauvais in ['bonjour', code[:-40], 'DB0.' + __import__('base64').urlsafe_b64encode(json.dumps({'meta.v1': json.dumps({'ins': 1, 'daily': {'date': '<img src=x onerror=alert(1)>'}})}).encode()).decode().rstrip('=')]:
+            q = await J(page, "(c) => __DB.progLire(c).then(() => 'accepté', e => e.message)", mauvais)
+            if q == 'accepté': ok(False, 'code douteux accepté')
+        ok(True, 'codes tronqués ou piégés refusés')
+        await page.click('#overlay [data-act=reglages]'); await page.click('#overlay [data-act=prog]')
+        await page.fill('#progTxt', '  ' + code[:60] + '\n' + code[60:] + ' '); await page.click('[data-act=progColler]'); await page.wait_for_timeout(200)
+        t = await J(page, "() => document.getElementById('progMsg').innerText"); ok('Code valide' in t and '1 partie' in t, f'code relu : {t}')
+        await page.click('[data-act=progColler]'); await page.wait_for_timeout(900)
+        ap = await J(page, "() => [__DB.META.ins, __DB.allSaves()[0].s.wave, __DB.META.kz.walker]"); ok(av == ap, f'progression transférée {ap}')
+        await sans_erreur(err, 'installation')
 
 async def t_missions():
     async with page_jeu() as (page, err):
