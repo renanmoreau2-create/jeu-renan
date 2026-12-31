@@ -191,6 +191,35 @@ async def t_guide():
         ok(await etape() is None, 'pas de guide aux parties suivantes')
         await sans_erreur(err, 'guide')
 
+async def t_voies():
+    """Voies des tours de niveau 3 : achat en deux appuis, effets, sauvegarde ; seconde chance après une défaite."""
+    async with page_jeu() as (page, err):
+        await bot(page)
+        await J(page, """() => { __DB.newGame(null, 'normal'); const G = __DB.G; G.money = 1e6; ['mgnest', 'sniper', 'mortar', 'flamer'].forEach(t => { G.unlocked[t] = true; G.defTech[t] = 2; });
+            const ts = ['mgnest', 'mgnest', 'sniper', 'sniper', 'mortar', 'mortar', 'flamer', 'flamer']; ts.forEach((t, i) => __DB.addDef(t, ...__DB.SLOTS[i], 2, 1)); __DB.renderAll(); }""")
+        await J(page, "() => __DB.openDefMenu(__DB.G.defs[0], null)"); await page.wait_for_timeout(150)
+        m0 = await J(page, "() => __DB.G.money"); await page.click('#slotMenu [data-k=appui]'); await page.wait_for_timeout(80); await page.click('#slotMenu [data-k=appui]'); await page.wait_for_timeout(120)
+        r = await J(page, "() => [__DB.G.defs[0].spec, __DB.G.money, document.querySelectorAll('#slotMenu [data-act=dSpec]').length]")
+        ok(r[0] == 'appui' and r[1] == m0 - 900 and r[2] == 0, f'voie achetée en deux appuis, choix définitif {r}')
+        r = await J(page, "() => { const D = __DB, G = D.G, L = [null, 'perfo', 'tete', 'guet', 'eclair', 'frag', 'nappe', 'jet']; G.defs.forEach((d, i) => { if (L[i]) D.buySpec(d, L[i]); }); const a = D.buySpec(G.defs[1], 'appui'); return [G.defs.map(d => d.spec), a, D.effL('mgnest', 2, 'perfo').pierce, D.effL('flamer', 2, 'jet').range / D.effL('flamer', 2).range]; }")
+        ok(None not in r[0] and r[1] is False and r[2] == 3 and abs(r[3] - 1.45) < 0.01, 'huit voies, une seule par tour')
+        r = await J(page, """() => { const D = __DB, G = D.G; G.wave = 14; G.next = D.buildWave(15); G.nplan[15] = {}; D.startWave(); const v = { slow: 0, mark: 0, feux: 0, sol: 0, gren: 0 };
+            for (let i = 0; i < 60 * 45 && G.mode === 'wave'; i++) { G.hp = 5000; D.update(1 / 60); v.slow = Math.max(v.slow, G.zombies.filter(z => z.slowT > 0).length); v.mark = Math.max(v.mark, G.zombies.filter(z => z.markT > 0).length); v.feux = Math.max(v.feux, G.feux.length); v.sol = Math.max(v.sol, G.flares.filter(f => f.sol).length); v.gren = Math.max(v.gren, G.projs.filter(p => p.type === 'gren').length); if (i % 300 === 0) D.draw(); } return v; }""")
+        ok(all(r[k] > 0 for k in r), f'effets en combat {r}')
+        await J(page, "() => { const G = __DB.G; for (let i = 0; i < 60 * 400 && G.mode === 'wave'; i++) { G.hp = 5000; __DB.update(1 / 60); } }")
+        await page.reload(); await page.wait_for_timeout(300); await J(page, "() => __DB.act('continue', { slot: 'libre' })")
+        ok(await J(page, "() => __DB.G.defs.every(d => d.spec)"), 'voies gardées dans la sauvegarde')
+        # seconde chance
+        r = await J(page, "() => { const D = __DB, G = D.G; G.draft = null; const m = G.money, w = G.wave; D.startWave(); for (let i = 0; i < 60 * 12; i++) { G.hp = 5000; D.update(1 / 60); } const g = G.gainW; G.defs.length = 0; G.hp = 0.1; for (let i = 0; i < 60 * 300 && G.mode === 'wave'; i++) D.update(1 / 60); return [G.mode, m, w, g, D.canChance()]; }"); await page.wait_for_timeout(1100)
+        ok(r[0] == 'over' and r[4], 'défaite : seconde chance proposée'); await page.click('#overlay [data-act=chance]'); await page.wait_for_timeout(200)
+        q = await J(page, "() => [__DB.G.mode, __DB.G.wave, __DB.G.money, __DB.G.chance, __DB.G.defs.length]")
+        ok(q[0] == 'build' and q[1] == r[2] and q[2] > r[1] and q[3] == 1 and q[4] == 8, f'reprise à l\'aube avec l\'argent gagné : {r[1]:.0f} -> {q[2]:.0f}')
+        r = await J(page, "() => { const D = __DB, G = D.G; G.draft = null; D.startWave(); G.defs.length = 0; G.hp = 0.1; for (let i = 0; i < 60 * 300 && G.mode === 'wave'; i++) D.update(1 / 60); return [G.mode, D.canChance(), D.allSaves().length]; }")
+        ok(r == ['over', False, 0], 'une seule fois par partie')
+        r = await J(page, "() => { const D = __DB; D.newGame(null, 'cauchemar'); D.startWave(); const G = D.G; G.hp = 0.1; for (let i = 0; i < 60 * 300 && G.mode === 'wave'; i++) D.update(1 / 60); return [G.mode, D.canChance()]; }")
+        ok(r[1] is False, 'jamais en Cauchemar')
+        await sans_erreur(err, 'voies')
+
 async def t_missions():
     async with page_jeu() as (page, err):
         await bot(page)

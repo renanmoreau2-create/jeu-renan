@@ -301,6 +301,18 @@
   .sm .smr button{justify-content:center;min-height:58px;flex:1 1 0;min-width:0;width:auto;max-width:76px}
   .sm button .l,.sm button .n{max-width:100%;overflow-wrap:break-word;text-align:center}
   .sm{max-width:calc(100% - 12px)}
+  /* voies des tours de niveau 3 */
+  .smv{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:352px}
+  .smv .vt{grid-column:1/-1;font-size:11px;color:#cfc9b6;padding:0 3px}
+  .smv .vt .cn{display:inline-flex;align-items:center;gap:3px;color:var(--gold1);font-weight:800;vertical-align:-1px}
+  .smv .cn svg{width:12px;height:12px}
+  .smv button,.sm .smv button{display:block;width:auto;text-align:left;padding:8px 9px;border-radius:11px;background:linear-gradient(180deg,#262b2e,#1d2124);border:1px solid #343b3f;border-left:3px solid var(--c);color:var(--txt)}
+  .smv button b{display:block;font-size:13px;color:var(--c)}
+  .smv button span{display:block;font-size:11px;line-height:1.3;color:#c3beb0;margin-top:2px}
+  .smv button:disabled{opacity:.5}
+  .sm .smv button.pick{background:linear-gradient(180deg,#3a3422,#29251a);border-color:var(--gold1)}
+  .smv.done{display:block;font-size:11.5px;line-height:1.35;color:#c3beb0;padding:2px 4px 2px 9px;border-left:3px solid var(--c)}
+  .smv.done b{color:var(--c)}
   .tab.lock{opacity:.45}
   .dcard{display:block;width:100%;text-align:left;margin-top:10px;padding:12px 12px 12px 14px;border-radius:10px;background:#1c2124;border:1px solid var(--line);border-left:5px solid var(--c);color:var(--txt)}
   .dcard .dk{font-size:11px;color:var(--c);text-transform:uppercase;letter-spacing:.06em}
@@ -563,6 +575,7 @@
   .ov .sub{font-size:13.5px}
   .ov p{background:#15181a;border-radius:13px;border-color:#2a2f32}
   .ov .big{border-radius:14px;padding:15px;font-size:15.5px;font-weight:800;background:linear-gradient(180deg,#dcc684,#b29a55);color:#1b170c;box-shadow:0 3px 0 var(--gold3),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .08s}
+  .ov .big small{display:block;font-size:12px;font-weight:600;line-height:1.35;opacity:.8;margin-top:2px}
   .ov .big:active{transform:translateY(2px);box-shadow:0 1px 0 var(--gold3),inset 0 1px 0 rgba(255,255,255,.35)}
   .ov .big.alt{background:linear-gradient(180deg,#2b3134,#22272a);color:var(--txt);border:1px solid #3a4247;box-shadow:0 3px 0 #0b0c0d,inset 0 1px 0 rgba(255,255,255,.05)}
   .ov .big.diff{border-radius:14px}
@@ -855,7 +868,7 @@ function gunShot(g, inc, down) {
 }
 // part du temps passée à tirer en engagement continu (pour la puissance de feu affichée)
 const dutyMag = s => { const f = s.mag / s.rate; return f / (f + s.reload); };
-const dutyGun = d => { const f = d.type === 'flamer' ? gunCap(d) : gunCap(d) / effL(d.type, d.lv).rate; return f / (f + gunDown(d)); };
+const dutyGun = d => { const f = d.type === 'flamer' ? gunCap(d) : gunCap(d) / effL(d.type, d.lv, d.spec).rate; return f / (f + gunDown(d)); };
 const magLabel = w => w.kind === 'flame' ? 'Réservoir' : 'Chargeur';
 const magDesc = w => w.kind === 'flame' ? 'réservoir +50 %, bouteilles changées 35 % plus vite' : MAG[w.id][0] === 1 ? 'rechargement 35 % plus rapide' : 'chargeur +50 %, rechargement 35 % plus rapide';
 
@@ -921,6 +934,22 @@ const DEF = {
            { n:'Lance-napalm',       cost:2100, dps:110, range:76, burn:30 } ] },
 };
 const DEF_ORDER = ['wire','mine','ditch','mgnest','sniper','mortar','flamer'];
+/* Voies (V4.0) : au niveau 3, chaque tour choisit une voie parmi deux, pour de bon. k : poids dans la puissance affichée. */
+const SPEC = {
+  mgnest: { cost: 900, v: {
+    appui:  { n: 'Appui-feu', c: '#8fc9ff', k: 1.2, d: 'les zombies touchés ralentissent de 30 % pendant 1,2 s' },
+    perfo:  { n: 'Perforante', c: '#ffb25a', k: 1, d: 'chaque balle traverse 3 zombies et perce mieux les armures' } } },
+  sniper: { cost: 1500, v: {
+    tete:   { n: 'Tir à la tête', c: '#ff8f7a', k: 1.6, d: 'un tir sur cinq fait quatre fois plus de dégâts' },
+    guet:   { n: 'Guetteur', c: '#9fe08a', k: 1.3, d: 'une cible touchée est marquée 4 s : 25 % de dégâts en plus, et visible même dans le noir' } } },
+  mortar: { cost: 1800, v: {
+    eclair: { n: 'Obus éclairants', c: '#ffe58a', k: 1.2, d: "chaque impact éclaire la zone 6 s et ralentit les survivants de 25 %" },
+    frag:   { n: 'Fragmentation', c: '#ffb25a', k: 1.5, d: "chaque obus libère six éclats explosifs autour de l'impact" } } },
+  flamer: { cost: 1800, v: {
+    nappe:  { n: 'Mur de feu', c: '#ff9a4a', k: 1.4, d: 'le sol continue de brûler 4 s là où passe la flamme' },
+    jet:    { n: 'Haute pression', c: '#8fc9ff', k: 1.15, d: 'portée +45 %, dégâts +20 %, jet plus étroit' } } },
+};
+const specOf = d => d.spec ? SPEC[d.type].v[d.spec] : null;
 
 // Bestiaire
 const ZT = {
@@ -1096,8 +1125,8 @@ const ravitAmount = () => Math.round((150 + 40 * eff(G.wave)) * eco(G.wave) * DI
 const cardDesc = id => id === 'ravit' ? `+${fmt(ravitAmount())} d'argent tout de suite` : CARDS[id].desc;
 // statistiques des défenses modifiées par les cartes (mises en cache)
 let EFF = {};
-function effL(type, lv) {
-  const k = type + lv;
+function effL(type, lv, spec) {
+  const k = type + lv + (spec || '');
   if (EFF[k]) return EFF[k];
   const L = DEF[type].levels[lv]; let E = L;
   if (type === 'mgnest' && cardN('bandes')) E = { ...L, rate: L.rate * (1 + 0.25 * cardN('bandes')) };
@@ -1107,6 +1136,8 @@ function effL(type, lv) {
   else if (type === 'wire' && cardN('elec')) E = { ...L, dps: L.dps * (1 + cardN('elec')) };
   else if (type === 'mine' && cardN('charges')) E = { ...L, dmg: L.dmg * (1 + 0.4 * cardN('charges')), cd: L.cd * Math.pow(0.8, cardN('charges')) };
   else if (type === 'ditch' && cardN('fosse')) E = { ...L, slow: Math.min(0.85, L.slow + 0.15) };
+  if (spec === 'perfo') E = { ...E, pierce: 3, ap: Math.min(0.95, (E.ap || 0) + 0.4) };
+  else if (spec === 'jet') E = { ...E, range: E.range * 1.45, dps: E.dps * 1.2 };
   return (EFF[k] = E);
 }
 function modL(id) {
@@ -1200,10 +1231,10 @@ function freshState() {
     shake: 0, time: 0, best: loadBest(), dirtyPanel: true, lastMoney: -1,
     diff: 'normal', won: false, next: null, waveFrom: 1, prime: 0, report: null, hp0: 0, defNo: {},
     cards: {}, draft: null, draftsDue: 0, nextDraft: DRAFT_EVERY, rerolls: 0, insRun: 0, slotMenu: null,
-    nt: { meteo: null, horde: null, mod: NUL }, nplan: {}, seed: Math.floor(Math.random() * 1e9), wx: { k: null, a: 0 }, snow: 0, wet: 0, nightTip: false, boltT: 5, flashL: 0, bolts: [], rings: [],
+    feux: [], nt: { meteo: null, horde: null, mod: NUL }, nplan: {}, seed: Math.floor(Math.random() * 1e9), wx: { k: null, a: 0 }, snow: 0, wet: 0, nightTip: false, boltT: 5, flashL: 0, bolts: [], rings: [],
     night: 0.6, light: 0, flares: [], flareT: 0, crew: { stress: 0, fat: 0 }, shotW: 0, missW: 0,
     menace: 0, daily: null, mz: makeMz(0, null), draftN: 0, prevBest: 0, mission: null, hide: new Set(), ban: new Set(), noPlace: new Set(), dmgTot: 0,
-    kz: {}, demo: false, tac: false, trk: { sniper: false, repaired: false, early: 0, streak: 0 }, breach: { path: {}, type: {} }, bossLeft: 0,
+    chance: 0, snap: null, gainW: 0, kz: {}, demo: false, tac: false, trk: { sniper: false, repaired: false, early: 0, streak: 0 }, breach: { path: {}, type: {} }, bossLeft: 0,
     st: { hero: newSt(), foudre: newSt(), arty: newSt(), wire: newSt(), claymore: newSt(), mg: newSt(), flame: newSt(), rockets: newSt() },
   };
 }
@@ -1479,12 +1510,12 @@ function firepower() {
   G.superT = sT;
   let P = best;
   G.defs.forEach(d => {
-    const L = effL(d.type, d.lv);
+    const L = effL(d.type, d.lv, d.spec), sk = d.spec ? specOf(d).k : 1;
     switch (d.type) {
-      case 'mgnest': P += L.dmg * L.rate * dutyGun(d); break;
-      case 'sniper': P += L.dmg * L.rate * (1 + 0.35 * (L.pierce - 1)) * dutyGun(d); break;
-      case 'mortar': P += L.dmg * L.rate * (1 + L.r / 25); break;
-      case 'flamer': P += L.dps * 2.8 * dutyGun(d); break;
+      case 'mgnest': P += L.dmg * L.rate * (1 + 0.35 * ((L.pierce || 1) - 1)) * dutyGun(d) * sk; break;
+      case 'sniper': P += L.dmg * L.rate * (1 + 0.35 * (L.pierce - 1)) * dutyGun(d) * sk; break;
+      case 'mortar': P += L.dmg * L.rate * (1 + L.r / 25) * sk; break;
+      case 'flamer': P += L.dps * 2.8 * dutyGun(d) * sk; break;
       case 'wire': P += L.dps * 2 + L.slow * 25; break;
       case 'mine': P += L.dmg / L.cd * (1 + L.r / 25); break;
       case 'ditch': P += L.dps * 2 + L.slow * 30; break;
@@ -1566,9 +1597,9 @@ const LATE = { facile: [99, 0], normal: [19, 0.035], cauchemar: [12, 0.05] };
 const lateMult = w => { if (curMission()) return 1; const L = LATE[G.diff] || LATE.normal; return 1 + L[1] * Math.max(0, w - L[0]); };
 /* Relief de la difficulté (V4.0), en partie libre : la courbe d'origine faisait un mur aux vagues 10 et 11, puis
    aucun danger de la 12 à la 24. Mesuré par joueur automatique, voir DESIGN.md. */
-const SHAPE = { 5: 1.05, 6: 1.06, 7: 1.02, 8: 1.05, 9: 0.84, 10: 0.86, 11: 0.92, 12: 0.98, 13: 1.02, 14: 1.12, 15: 1.15, 16: 1.22, 17: 1.34, 18: 1.3, 19: 1.28, 20: 1.5, 21: 1.5, 22: 1.5, 23: 1.54, 24: 1.32, 25: 1.58, 26: 1.25, 27: 1.25, 28: 1.12 };
-const SHAPE_K = { facile: 0.5, normal: 1, cauchemar: 0.5 };      // part du relief au-dessus de 1, selon la difficulté
-const shape = w => { if (curMission()) return curMission().relief[w] || 1; const s = SHAPE[w] || (w > 28 ? 1.15 : 1); return s > 1 ? 1 + (s - 1) * SHAPE_K[G.diff] : s; };
+const SHAPE = { 5: 1.05, 6: 1.06, 7: 1.02, 8: 1.05, 9: 0.84, 10: 0.86, 11: 0.92, 12: 0.98, 13: 1.04, 14: 1.14, 15: 1.2, 16: 1.3, 17: 1.46, 18: 1.44, 19: 1.44, 20: 1.7, 21: 1.74, 22: 1.76, 23: 1.82, 24: 1.56, 25: 1.88, 26: 1.5, 27: 1.5, 28: 1.4 };
+const SHAPE_K = { facile: 0.5, normal: 1, cauchemar: 0.62 };      // part du relief au-dessus de 1, selon la difficulté
+const shape = w => { if (curMission()) return curMission().relief[w] || 1; const s = SHAPE[w] || (w > 28 ? 1.4 : 1); return s > 1 ? 1 + (s - 1) * SHAPE_K[G.diff] : s; };
 const earlyPrime = () => Math.round(eco(G.wave + 1) * (50 + 15 * eff(G.wave + 1)) * 0.5 * PACE * DIFF[G.diff].rew * G.mz.money);
 const canEarly = () => G.mode === 'wave' && !G.queue.length && !G.paused && (G.won || G.wave < VICTORY);
 // message différé : ignoré si la vague est finie entre-temps
@@ -1596,6 +1627,7 @@ function waveSummary(q, w) {
   return { types, paths, fresh, total: q.length, boss: !!cnt.boss };
 }
 function launchWave(early) {
+  if (!early && !G.demo) { G.snap = JSON.stringify(saveData()); G.gainW = 0; }      // point de reprise de la seconde chance
   const q = G.next || buildWave(G.wave + 1);
   if (early) { const pr = earlyPrime(); G.money += pr; G.prime += pr; floatText(BX, BY - 34, '+' + fmt(pr)); if (++G.trk.early >= 10) completeGoal('early10'); }
   G.wave++;
@@ -1676,7 +1708,7 @@ function endWave() {
     if (hard && !G.trk.repaired) completeGoal('no_repair');
     if (G.menace >= 3) completeGoal('menace3');
     if (G.daily) completeGoal('daily');
-    if (hard && !G.daily && G.menace >= META.menace && META.menace < MENACE.length) { META.menace = G.menace + 1; saveMeta(); setTimeout(() => toast(`Menace ${META.menace} débloquée : ${MENACE[META.menace - 1].name}`, 3800), 4600); }
+    if (hard && !G.daily && !G.chance && G.menace >= META.menace && META.menace < MENACE.length) { META.menace = G.menace + 1; saveMeta(); setTimeout(() => toast(`Menace ${META.menace} débloquée : ${MENACE[META.menace - 1].name}`, 3800), 4600); }
     if (G.daily) recordDaily();
   }
   while (G.wave >= G.nextDraft) { G.draftsDue++; G.nextDraft += DRAFT_EVERY; }
@@ -1757,6 +1789,7 @@ function spawnZombie(type, pi, d0) {
 function hurt(z, amount, ap, fire) {
   if (z.dead || amount <= 0) return;
   if (fire) amount *= G.nt.mod.fire;
+  if (z.markT > 0) amount *= 1.25;
   const arm = fire ? 0 : z.armor * (1 - (ap || 0));
   const eff = Math.max(amount * 0.15, amount - arm);
   if (SRC) { const done = Math.min(eff, z.hp); SRC.dmg += done; SRC.wd += done; }
@@ -1770,7 +1803,7 @@ function kill(z, reward) {
   const Z0 = ZT[z.type];
   z.dead = true;
   if (!z.counted) { z.counted = true; G.depthSum += Math.min(1, z.d / z.path.total); G.depthN++; }
-  if (reward) { G.money += z.reward; if (z.reward >= 100) gainText(z.x, z.y - 10, z.reward); }
+  if (reward) { G.money += z.reward; G.gainW += z.reward; if (z.reward >= 100) gainText(z.x, z.y - 10, z.reward); }
   if (!G.demo) G.kz[z.type] = (G.kz[z.type] || 0) + 1;
   G.killed++; SND.play('chair', z.x, { v: clamp(9 / z.r, 0.5, 1.4), g: Z0.boss ? 3 : 1 });
   if (!G.demo && z.type === 'boss' && reward && SRC && (SRC === G.st.flame || (SRC === G.st.hero && WBY[G.equipped].kind === 'flame') || G.defs.some(d => d.type === 'flamer' && d.st === SRC))) completeGoal('boss_flame');
@@ -1808,6 +1841,8 @@ function updateZombies(dt) {
       if (z.burnT <= 0) z.burnDps = 0;
     }
     let mul = G.nt.mod.speed;
+    if (z.slowT > 0) { z.slowT -= dt; mul *= 1 - z.slowK; }
+    if (z.markT > 0) z.markT -= dt;
     if (z.rage > 0) { z.rage -= dt; mul *= 1.3; }
     if (Z.boss) { const f = z.hp / z.maxHp; if (f < 0.66 && !z.ph) bossRoar(z, 1); else if (f < 0.33 && z.ph < 2) bossRoar(z, 2); }
     // pièges sur la case
@@ -1896,8 +1931,11 @@ function hitscan(x, y, ang, range, dmg, pierce, ap, color, width, h1) {
   const n = Math.min(pierce, hits.length);
   for (let i = 0; i < n; i++) { hurt(hits[i][1], dmg, ap); end = hits[i][0]; }
   if (n < pierce) end = range;
+  const touche = []; for (let i = 0; i < n; i++) if (!hits[i][1].dead) touche.push(hits[i][1]);
   G.tracers.push({ x1: x + dx * 8, y1: y + dy * 8, x2: x + dx * end, y2: y + dy * end, t: 0, life: 0.07, c: color || '#ffd98a', w: width || 1.2, h1: h1 || 10 });
+  return touche;
 }
+function slowZ(z, k, t) { if (ZT[z.type].boss) k *= 0.4; z.slowK = z.slowT > 0 ? Math.max(z.slowK, k) : k; z.slowT = Math.max(z.slowT || 0, t); }
 function cone(x, y, ang, range, half, dmg, burn) {
   for (const z of G.zombies) {
     if (z.dead) continue;
@@ -1988,7 +2026,7 @@ function fireWeapon(s, t) {
 
 function updateDefs(dt) {
   for (const d of G.defs) {
-    const D = DEF[d.type], L = effL(d.type, d.lv);
+    const D = DEF[d.type], L = effL(d.type, d.lv, d.spec);
     if (d.cd > 0) d.cd -= dt;
     if (D.place === 'path') continue;
     SRC = d.st;
@@ -2000,7 +2038,9 @@ function updateDefs(dt) {
       d.ang = Math.atan2(t.y - d.y, t.x - d.x);
       if (d.cd <= 0) {
         d.shotT = G.time;
-        hitscan(d.x, d.y, aimAng(d.x, d.y, d.ang, t, d, d.type === 'sniper' ? 0.02 : 0.03), rg, L.dmg, L.pierce || 1, L.ap || 0, d.type === 'sniper' ? '#f6efd0' : '#ffd98a', d.type === 'sniper' ? 1.8 : 1.1, d.type === 'sniper' ? 33 + d.lv * 5 : 11);
+        const tete = d.spec === 'tete' && rand() < 0.2;
+        const Hz = hitscan(d.x, d.y, aimAng(d.x, d.y, d.ang, t, d, d.type === 'sniper' ? 0.02 : 0.03), rg, L.dmg * (tete ? 4 : 1), L.pierce || 1, L.ap || 0, tete ? '#ff9a7a' : d.type === 'sniper' ? '#f6efd0' : d.spec === 'appui' ? '#bfe0ff' : '#ffd98a', tete ? 2.6 : d.type === 'sniper' ? 1.8 : 1.1, d.type === 'sniper' ? 33 + d.lv * 5 : 11);
+        if (d.spec === 'appui') Hz.forEach(z => slowZ(z, 0.3, 1.2)); else if (d.spec === 'guet') Hz.forEach(z => { z.markT = 4; });
         d.cd += 1 / L.rate; if (d.cd < 0) d.cd = 0;
         d.flash = 0.05; if (d.type === 'sniper') SND.play('precision', d.x, { g: 0.6 }); else SND.play('mitr', d.x);
         if (gunShot(d, (d.type === 'mgnest' ? G.nt.mod.heat : 1) / gunCap(d), gunDown(d))) SND.play(d.type === 'mgnest' ? 'vapeur' : 'recharge', d.x, { g: 0.6 });
@@ -2010,16 +2050,24 @@ function updateDefs(dt) {
       const t = pickTarget(d.x, d.y, L.range, L.min, d.tgt);
       if (!t) continue;
       const p = aimPt(predict(t, 1.15), t, d, L.r); d.shotT = G.time;
-      G.projs.push({ type:'shell', sx:d.x, sy:d.y, tx:p.x + (rand() - 0.5) * 8, ty:p.y + (rand() - 0.5) * 8, t:0, dur:1.15, dmg:L.dmg, r:L.r, ap:0.4, burn:0, h0: 22, h1: 0, src: d.st });
+      G.projs.push({ type:'shell', sx:d.x, sy:d.y, tx:p.x + (rand() - 0.5) * 8, ty:p.y + (rand() - 0.5) * 8, t:0, dur:1.15, dmg:L.dmg, r:L.r, ap:0.4, burn:0, h0: 22, h1: 0, src: d.st, spec: d.spec });
       d.flash = 0.08; d.cd = 1 / L.rate; d.ang = Math.atan2(p.y - d.y, p.x - d.x); SND.play('mortier', d.x);
     } else if (d.type === 'flamer') {
       if (!gunReady(d, dt, 1 / (gunDown(d) * 2))) { d.on = 0; continue; }   // réservoir en cours de remplissage
       const t = pickTarget(d.x, d.y, L.range, 0, d.tgt);
       if (!t) { d.on = 0; continue; }
       d.ang = Math.atan2(t.y - d.y, t.x - d.x); d.on = 0.15;
-      if (d.cd <= 0) { d.shotT = G.time; cone(d.x, d.y, d.ang, L.range, 0.45, L.dps * 0.1, L.burn); flameFx(d.x, d.y, d.ang, L.range, 0.45, 9); d.cd = 0.1; SND.play('feu'); gunShot(d, 0.1 / gunCap(d), gunDown(d)); }
+      if (d.cd <= 0) { d.shotT = G.time; const o = d.spec === 'jet' ? 0.28 : 0.45; cone(d.x, d.y, d.ang, L.range, o, L.dps * 0.1, L.burn); flameFx(d.x, d.y, d.ang, L.range, o, 9);
+        if (d.spec === 'nappe' && !(G.time - d.npT < 0.7)) { d.npT = G.time; if (G.feux.length > 28) G.feux.shift(); G.feux.push({ x: t.x, y: t.y, r: 19, t: 0, life: 4, dps: L.dps * 0.3, burn: L.burn * 0.5, src: d.st }); }
+        d.cd = 0.1; SND.play('feu'); gunShot(d, 0.1 / gunCap(d), gunDown(d)); }
     }
   }
+  // sol en feu
+  for (const f of G.feux) {
+    f.t += dt; SRC = f.src;
+    for (const z of G.zombies) if (!z.dead && Math.abs(z.x - f.x) < f.r + 6 && Math.hypot(z.x - f.x, z.y - f.y) < f.r + z.r * 0.4) { hurt(z, f.dps * dt, 1, true); if (!z.dead) setBurn(z, f.burn, 1.2); }
+  }
+  if (G.feux.length) G.feux = G.feux.filter(f => f.t < f.life);
   SRC = null;
 }
 
@@ -2078,6 +2126,16 @@ function updateModules(dt) {
   }
 }
 
+// voies du mortier : fusée éclairante à l'impact, ou six éclats
+function shellSpec(p) {
+  if (p.spec === 'eclair') {
+    if (G.flares.length < 9) G.flares.push({ x: p.tx, y: p.ty, r: 88, t: 0, life: 6, sol: 1 });
+    for (const z of G.zombies) if (!z.dead && Math.hypot(z.x - p.tx, z.y - p.ty) < p.r * 1.25) slowZ(z, 0.25, 2);
+  } else if (p.spec === 'frag') for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2 + rand() * 0.8, q = p.r * (0.65 + rand() * 0.65);
+    G.projs.push({ type: 'gren', sx: p.tx, sy: p.ty, tx: p.tx + Math.cos(a) * q, ty: p.ty + Math.sin(a) * q, t: -rand() * 0.06, dur: 0.24 + rand() * 0.12, dmg: p.dmg * 0.28, r: 23, ap: 0.4, burn: 0, h0: 2, h1: 0, src: p.src });
+  }
+}
 function updateProjs(dt) {
   for (const p of G.projs) {
     p.t += dt;
@@ -2089,7 +2147,7 @@ function updateProjs(dt) {
     if (p.t >= p.dur) {
       p.done = true;
       if (p.type === 'spit') { bunkerHit(p.dmg, p.from); if (G.mode !== 'wave') return; for (let i = 0; i < 6; i++) part(BX + (rand() - 0.5) * 20, BY + (rand() - 0.5) * 20, (rand() - 0.5) * 40, (rand() - 0.5) * 40, 0.4, '#8fd45a', 2, 'spark'); }
-      else { SRC = p.src || null; explode(p.tx, p.ty, p.r, p.dmg, p.ap, p.burn, false); SRC = null; }
+      else { SRC = p.src || null; explode(p.tx, p.ty, p.r, p.dmg, p.ap, p.burn, false); SRC = null; if (p.spec) shellSpec(p); }
     }
   }
   G.projs = G.projs.filter(p => !p.done);
@@ -2336,7 +2394,7 @@ const starsOf = frac => frac <= 0.2 ? 3 : frac <= 0.6 ? 2 : 1;
 function missionWon() {
   const M = curMission(), ch = G.mission.ch;
   const P = META.camp[M.id] || (META.camp[M.id] = { stars: 0, genie: false, arsenal: false });
-  G.lostFrac = (G.dmgTot || 0) / bunkerMax(); G.stars = starsOf(G.lostFrac);
+  G.lostFrac = (G.dmgTot || 0) / bunkerMax(); G.stars = Math.min(G.chance ? 2 : 3, starsOf(G.lostFrac));
   let bonus = 0;
   if (!ch) { if (G.stars > P.stars) { bonus += 5 * (G.stars - P.stars); P.stars = G.stars; } }
   else if (!P[ch]) { P[ch] = true; bonus += 15; }
@@ -2391,6 +2449,15 @@ function defeatHtml() {
   if (nxt) { const miss = Math.ceil(nxt.c - META.ins); h += `<div class="rec">${miss > 0 ? `Plus que <span class="ins">${miss} insigne${miss > 1 ? 's' : ''}</span> pour « ${PERKS[nxt.id].name} »` : `« ${PERKS[nxt.id].name} » est à votre portée au Quartier général`}.</div>`; }
   return h;
 }
+/* Seconde chance (V4.0) : une fois par partie, reprendre à l'aube de la vague perdue avec l'argent gagné cette nuit.
+   Jamais en Cauchemar, au défi du jour, ni en mode infini. En mission, deux étoiles au plus. */
+const canChance = () => G.mode === 'over' && !G.chance && G.snap && !G.won && !G.daily && G.diff !== 'cauchemar';
+function secondChance() {
+  if (!canChance()) return; const s = JSON.parse(G.snap), gain = Math.round(G.gainW), cote = s.mission ? 'mission' : 'libre';
+  s.chance = 1; s.money += gain; try { localStorage.setItem(SAVE_KEYS[cote], JSON.stringify(s)); } catch (e) { /* stockage plein */ }
+  newGame(s); G.hp = Math.max(G.hp, bunkerMax() * 0.6); saveGame(); renderAll();
+  banner('Seconde chance', `Retour à l'aube de la vague ${G.wave + 1} · +${fmt(gain)}`, false, 2600);
+}
 /* Une sauvegarde par mode (V4.0) : partie libre, mission, défi du jour. Lancer l'un n'efface plus les autres. */
 const SAVE_KEYS = { libre: SKEY, mission: SKEY + '.mission', defi: SKEY + '.defi' };
 const slotOf = g => g.mission ? 'mission' : g.daily ? 'defi' : 'libre';
@@ -2407,13 +2474,14 @@ const dropSave = k => { try { localStorage.removeItem(SAVE_KEYS[k]); } catch (e)
 (() => { const d = readSave('libre'); if (!d || !(d.mission || d.daily)) return; try { localStorage.setItem(SAVE_KEYS[slotOf(d)], JSON.stringify(d)); } catch (e) {} dropSave('libre'); })();
 const allSaves = () => Object.keys(SAVE_KEYS).map(k => ({ k, s: readSave(k) })).filter(x => x.s).sort((a, b) => (b.s.t || 0) - (a.s.t || 0));
 const saveLabel = ({ k, s }) => k === 'mission' ? `Mission ${(MIS(s.mission.id) || {}).n || ''} · vague ${s.wave + 1}` : k === 'defi' ? `Défi du jour · vague ${s.wave + 1}` : `Partie libre · vague ${s.wave + 1} · ${DIFF[s.diff || 'normal'].name}`;
-function saveGame() {
-  if (G.mode !== 'build') return;
-  try {
-    localStorage.setItem(SAVE_KEYS[slotOf(G)], JSON.stringify({ v:6, t:Date.now(), wave:G.wave, money:G.money, bunkerLv:G.bunkerLv, hp:G.hp, mods:G.mods, modKit:G.modKit, light:G.light, crew:G.crew, seed:G.seed,
+const saveData = () => ({ v:6, chance:G.chance || 0, t:Date.now(), wave:G.wave, money:G.money, bunkerLv:G.bunkerLv, hp:G.hp, mods:G.mods, modKit:G.modKit, light:G.light, crew:G.crew, seed:G.seed,
       weapons:G.weapons, equipped:G.equipped, unlocked:G.unlocked, defTech:G.defTech, bonus:G.bonus, pressure:G.pressure,
       diff:G.diff, won:G.won, st:G.st, defNo:G.defNo, menace:G.menace, daily:G.daily, trk:G.trk, draftN:G.draftN, prevBest:G.prevBest, mission:G.mission, dmgTot:G.dmgTot || 0, cards:G.cards, draft:G.draft, draftsDue:G.draftsDue, nextDraft:G.nextDraft, rerolls:G.rerolls, insRun:G.insRun,
-      defs:G.defs.map(d => ({ type:d.type, c:d.c, r:d.r, lv:d.lv, spent:d.spent, st:d.st, no:d.no, tgt:d.tgt, kit:d.kit || 0, fat:d.fat || 0, now:d.now || 0 })) }));
+      defs:G.defs.map(d => ({ type:d.type, c:d.c, r:d.r, lv:d.lv, spent:d.spent, st:d.st, no:d.no, tgt:d.tgt, kit:d.kit || 0, spec:d.spec || null, fat:d.fat || 0, now:d.now || 0 })) });
+function saveGame() {
+  if (G.mode !== 'build' || G.demo) return;
+  try {
+    localStorage.setItem(SAVE_KEYS[slotOf(G)], JSON.stringify(saveData()));
   } catch (e) {}
 }
 
@@ -2440,8 +2508,9 @@ function newGame(fromSave, diff, opts) {
     G.pressure = clamp(d.pressure || 1, DIR.pMin, DIR.pMax); G.won = !!d.won;
     if (d.st) Object.keys(G.st).forEach(k => { if (d.st[k]) G.st[k] = Object.assign(newSt(), d.st[k]); });
     d.defs.forEach(x => { const mv = CUR_MAP === 'carrefour' && TRAP_MOVED[x.c + ',' + x.r]; if (mv && DEF[x.type].place === 'path' && !d.defs.some(y => y.c === mv[0] && y.r === mv[1])) { x.c = mv[0]; x.r = mv[1]; }
-      if (G.unlocked[x.type]) { const dd = addDef(x.type, x.c, x.r, x.lv || 0, x.spent); if (x.st) dd.st = Object.assign(newSt(), x.st); if (x.no) dd.no = x.no; if (x.tgt && TGT[x.tgt]) dd.tgt = x.tgt; if (x.kit) dd.kit = 1; if (x.fat) dd.fat = x.fat; if (x.now) dd.now = x.now; } });
+      if (G.unlocked[x.type]) { const dd = addDef(x.type, x.c, x.r, x.lv || 0, x.spent); if (x.st) dd.st = Object.assign(newSt(), x.st); if (x.no) dd.no = x.no; if (x.tgt && TGT[x.tgt]) dd.tgt = x.tgt; if (x.kit) dd.kit = 1; if (x.spec && SPEC[x.type] && SPEC[x.type].v[x.spec]) dd.spec = x.spec; if (x.fat) dd.fat = x.fat; if (x.now) dd.now = x.now; } });
     if (d.defNo) G.defNo = Object.assign(G.defNo, d.defNo);
+    G.chance = d.chance || 0;
     if (d.trk) G.trk = Object.assign(G.trk, d.trk); G.draftN = d.draftN || 0; G.prevBest = d.prevBest || 0; G.dmgTot = d.dmgTot || 0;
     G.cards = d.cards || {}; G.draft = d.draft || null; G.draftsDue = d.draftsDue || (G.draft ? 1 : 0); G.rerolls = d.rerolls || 0; G.insRun = d.insRun || 0;
     G.nextDraft = d.nextDraft || (Math.floor(G.wave / DRAFT_EVERY) + 1) * DRAFT_EVERY;
@@ -2473,6 +2542,12 @@ function addDef(type, c, r, lv, spent) {
     st: newSt(), no: G.defNo[type], tgt: type === 'sniper' ? 'strong' : 'first', heat: 0, oh: 0, idle: 0, kit: 0, stress: 0, fat: 0, shotT: -9 };
   G.defs.push(d); G.defMap.set(c + ',' + r, d);
   return d;
+}
+function buySpec(d, k) {
+  const S = d && SPEC[d.type]; if (!S || !S.v[k] || d.spec || d.lv < 2 || !spend(S.cost)) return false;
+  d.spec = k; d.spent += S.cost; if (G.mode === 'build') d.now = (d.now || 0) + S.cost; SND.play('progres', d.x, { v: 1.12 });
+  toast(`${defLabel(d)}, voie ${S.v[k].n} : ${S.v[k].d}.`, 3200); if (G.mode === 'build') saveGame();
+  return true;
 }
 // Menu de construction : un appui sur un emplacement libre propose directement les défenses possibles
 const SHORT_DEF = { mgnest: 'Mitrailleuse', sniper: "Tireur d'élite", mortar: 'Mortier', flamer: 'Lance-flammes', wire: 'Barbelés', mine: 'Mine', ditch: 'Fossé' };
@@ -2512,7 +2587,11 @@ function defMenuHtml(S, money) {
   const K = GUN[d.type];
   const kit = !K ? '' : d.kit ? `<button disabled><span class="l">${K.kitL}</span><span class="n">${K.kitN}, acquis</span></button>`
     : `<button class="${S.pick === 'kit' ? 'pick' : ''}" data-act="dKit" data-cost="${K.kitCost}" ${money < K.kitCost ? 'disabled' : ''}><span class="l">${S.pick === 'kit' ? 'Confirmer' : K.kitL}</span><span class="n">${K.kitN}</span><span class="p">${fmt(K.kitCost)}</span></button>`;
-  return `<div class="smt"><b>${defLabel(d)}</b> · niv. ${d.lv + 1} · ${D.levels[d.lv].n}<span>${fmt(d.st.kills)} élim.${D.place === 'side' && G.mode === 'wave' ? ' · précision ' + crewPrec(d) + ' %' : ''}</span></div><div class="smr">${up}${kit}${tg}${sell}${info}<button class="smx" data-act="closeSlot" aria-label="Fermer">×</button></div>`;
+  const V = SPEC[d.type], sp = specOf(d);
+  const voies = !V || N ? '' : sp ? `<div class="smv done" style="--c:${sp.c}"><b>${sp.n}</b> : ${nbsp(sp.d)}.</div>`
+    : `<div class="smv"><span class="vt">Choisissez une voie, pour de bon · ${COIN(fmt(V.cost))}</span>${Object.keys(V.v).map(k => `<button class="${S.pick === k ? 'pick' : ''}" style="--c:${V.v[k].c}" data-act="dSpec" data-k="${k}" data-cost="${V.cost}" ${money < V.cost ? 'disabled' : ''}><b>${S.pick === k ? 'Confirmer' : V.v[k].n}</b><span>${nbsp(V.v[k].d)}</span></button>`).join('')}</div>`;
+  if (!N && V) up = '';
+  return `<div class="smt"><b>${defLabel(d)}</b> · niv. ${d.lv + 1} · ${D.levels[d.lv].n}<span>${fmt(d.st.kills)} élim.${D.place === 'side' && G.mode === 'wave' ? ' · précision ' + crewPrec(d) + ' %' : ''}</span></div>${voies}<div class="smr">${up}${kit}${tg}${sell}${info}<button class="smx" data-act="closeSlot" aria-label="Fermer">×</button></div>`;
 }
 function buildAt(type, c, r) {
   if (!G.unlocked[type] || !canPlace(type, c, r)) return false;
@@ -2596,6 +2675,8 @@ function act(a, ds) {
     case 'closeSlot': if (G.slotMenu && G.slotMenu.def) G.selected = null; G.slotMenu = null; break;
     case 'dUp': { const S = G.slotMenu; if (!S || !S.def) break; if (S.pick !== 'up') { S.pick = 'up'; break; } upgradeInst(G.selected); S.pick = null; break; }
     case 'dSell': { const S = G.slotMenu; if (!S || !S.def) break; if (S.pick !== 'sell') { S.pick = 'sell'; break; } sellSelected(); G.slotMenu = null; break; }
+    case 'dSpec': { const S = G.slotMenu; if (!S || !S.def) break; if (S.pick !== ds.k) { S.pick = ds.k; break; } buySpec(G.selected, ds.k); S.pick = null; break; }
+    case 'upSpec': buySpec(G.selected, ds.k); break;
     case 'dKit': { const S = G.slotMenu, d = G.selected; if (!S || !S.def || !d || !GUN[d.type] || d.kit) break; if (S.pick !== 'kit') { S.pick = 'kit'; break; } if (spend(GUN[d.type].kitCost)) { d.kit = 1; d.spent += GUN[d.type].kitCost; if (G.mode === 'build') d.now = (d.now || 0) + GUN[d.type].kitCost; SND.play('touche'); toast(`${GUN[d.type].kit} : ${defLabel(d)}.`, 1500); if (G.mode === 'build') saveGame(); } S.pick = null; break; }
     case 'lightUp': { if (G.light >= 3) break; const c = LIGHT_LV[G.light].cost; if (spend(c)) { G.light++; lightDirty = true; SND.play('progres'); toast(`${LIGHT_LV[G.light - 1].n} : ${LIGHT_LV[G.light - 1].d}.`, 2600); if (G.mode === 'build') saveGame(); } break; }
     case 'modKit': { const id = ds.id, K = GUN[MOD_GUN[id]]; if (!K || !G.mods[id] || G.modKit[id]) break; if (spend(K.kitCost)) { G.modKit[id] = 1; SND.play('touche'); toast(`${K.kit} : ${MODULES[id].name}.`, 1500); if (G.mode === 'build') saveGame(); } break; }
@@ -2626,6 +2707,7 @@ function act(a, ds) {
     case 'tcenter': treeCenter(G.treeSel || ROOT); return;
     case 'new': showOverlay('diff'); return;
     case 'newDiff': { dropSave('libre'); newGame(null, ds.d, { menace: META.menacePick || 0 }); return; }
+    case 'chance': secondChance(); return;
     case 'replay': { const o = { menace: G.menace, daily: G.daily ? todayKey() : null, mission: G.mission }; dropSave(slotOf(G)); newGame(null, G.daily || G.mission ? 'normal' : G.diff, o); return; }
     case 'campaign': showOverlay('camp'); return;
     case 'mBrief': BRIEF = { id: ds.id, ch: ds.ch || null }; showOverlay('brief'); return;
@@ -2851,8 +2933,9 @@ function positionGates() {
   const scz = VIEW.sc;
   document.querySelectorAll('#gates .gt').forEach(b => {
     const sc = scz, [c, r] = gateCell(+b.dataset.p);
-    b.style.left = clamp(VIEW.bx + (c * T + T / 2) * sc, 26, st.width - 26) + 'px';
-    b.style.top = clamp(VIEW.by + ((r * T + T / 2) * K + TOP) * sc, 26, st.height - 30) + 'px';
+    const gx = VIEW.bx + (c * T + T / 2) * sc, gy = VIEW.by + ((r * T + T / 2) * K + TOP) * sc;
+    b.style.visibility = ZOOM.z > 1.02 && (gx < 0 || gy < 0 || gx > st.width || gy > st.height) ? 'hidden' : '';
+    b.style.left = clamp(gx, 26, st.width - 26) + 'px'; b.style.top = clamp(gy, 26, st.height - 30) + 'px';
   });
   const tip = $('gateTip');
   if (G.gateTip !== null && !tip.classList.contains('hide')) {
@@ -3045,14 +3128,19 @@ function sheetDef() {
   let h = '';
   const d = G.selected;
   if (d) {
-    const D = DEF[d.type], L = effL(d.type, d.lv), N = D.levels[d.lv + 1] ? effL(d.type, d.lv + 1) : null;
+    const D = DEF[d.type], L = effL(d.type, d.lv, d.spec), N = D.levels[d.lv + 1] ? effL(d.type, d.lv + 1) : null;
     h += `<div class="sect">${D.name} · niveau ${d.lv + 1}</div><div class="card sel"><b>${L.n}</b><div class="stats">${defDesc(d.type, L)}</div>`;
     if (D.place === 'side') h += `<div class="note">Équipe : stress ${Math.round(d.stress * 100)} %, fatigue ${Math.round(d.fat * 100)} % · précision ${crewPrec(d)} % (hors obscurité). Le jour repose l'équipe.</div>`;
     if (N) {
       h += G.defTech[d.type] > d.lv
         ? `<div class="br"><span style="flex:1;font-size:12px">Niv. ${d.lv + 2} · ${N.n} : ${defDesc(d.type, N)}</span></div><div class="row" style="margin-top:6px"><button class="btn buy" data-act="upInst" data-cost="${N.cost}">Améliorer celle-ci : ${fmt(N.cost)}</button>`
         : `<div class="note" style="margin-top:6px">Niveau ${d.lv + 2} (${N.n}) : option à débloquer dans l'arbre${G.mode === 'wave' ? ', entre deux vagues' : ''}.</div><div class="row" style="margin-top:6px">` + (G.mode === 'wave' ? '' : `<button class="btn buy" data-act="openNode" data-id="${d.type}${d.lv + 2}">Voir dans l'arbre</button>`);
-    } else h += '<div class="row" style="margin-top:6px"><span class="tag">Niveau max</span>';
+    } else {
+      const V = SPEC[d.type], sp = specOf(d);
+      if (sp) h += `<div class="note" style="margin-top:6px;color:${sp.c}"><b>Voie ${sp.n}</b> : ${nbsp(sp.d)}.</div>`;
+      else if (V) h += `<div class="smv" style="margin-top:8px"><span class="vt">Choisissez une voie, pour de bon · ${COIN(fmt(V.cost))}</span>${Object.keys(V.v).map(k => `<button style="--c:${V.v[k].c}" data-act="upSpec" data-k="${k}" data-cost="${V.cost}"><b>${V.v[k].n}</b><span>${nbsp(V.v[k].d)}</span></button>`).join('')}</div>`;
+      h += '<div class="row" style="margin-top:6px"><span class="tag">Niveau max</span>';
+    }
     h += `<button class="btn red" data-act="sellDef">${freshDef(d) ? 'Annuler' : 'Vendre'} +${fmt(sellValue(d))}</button></div>`;
     if (D.place === 'side') h += `<div class="tgt"><span class="bl">Priorité de tir</span>${Object.keys(TGT).map(m => `<button class="wchip ${d.tgt === m ? 'eq' : ''}" data-act="tgt" data-m="${m}">${TGT[m]}</button>`).join('')}</div>`;
     h += `<div class="note" style="margin-top:7px">Depuis le début : ${fmt(d.st.kills)} éliminations, ${fmt(d.st.dmg)} dégâts. Dernière vague : ${fmt(d.st.wk)} éliminations.</div></div>`;
@@ -3227,7 +3315,8 @@ function showOverlay(kind) {
     const MS = curMission();
     const lab = MS ? `Mission ${MS.n} · ${MS.name}${G.mission.ch ? ' · ' + chName(MS, G.mission.ch) : ''}` : G.daily ? `Défi du ${frDate(G.daily)}` : `${DIFF[G.diff].name}${G.menace ? ' · Menace ' + G.menace : ''}`;
     h += `<h2>Le bastion est tombé</h2><div class="sub">${lab} : vague ${G.wave}${G.won ? ', après la victoire' : ` sur ${VICTORY}`}.</div>` + defeatHtml() + insLine() +
-      `<button class="big" data-act="replay">Rejouer · ${MS ? 'la mission' : G.daily ? 'défi du jour' : DIFF[G.diff].name}</button>` +
+      (canChance() ? `<button class="big" data-act="chance">Seconde chance<small>Reprendre à l'aube de la vague ${JSON.parse(G.snap).wave + 1}, avec les ${fmt(G.gainW)} gagnés cette nuit. Une seule fois par partie.</small></button>` : '') +
+      `<button class="big ${canChance() ? 'alt' : ''}" data-act="replay">Rejouer · ${MS ? 'la mission' : G.daily ? 'défi du jour' : DIFF[G.diff].name}</button>` +
       `<div class="row2"><button class="big alt" data-act="${MS ? 'campaign' : 'new'}">${MS ? 'Campagne' : 'Difficulté'}</button><button class="big alt" data-act="hq">Quartier général</button></div>` +
       `<button class="big alt" data-act="share">Partager le résultat</button>` + (rt ? `<div class="rec">Records · ${rt}</div>` : '');
   } else if (kind === 'victory') {
@@ -3257,7 +3346,7 @@ function showOverlay(kind) {
   } else if (kind === 'mwin') {
     const M = curMission(), ch = G.mission.ch, next = MISSIONS[M.n];
     h += `<div class="kick">Mission ${M.n}</div><h1 class="mw">Mission accomplie</h1><div class="sub">${M.name}${ch ? ' · ' + chName(M, ch) + ' réussi' : ''}</div>` +
-      (ch ? '' : starsHtml(G.stars, true) + `<div class="rec" style="margin-top:6px">Bastion : ${Math.round(G.lostFrac * 100)} % de ses PV perdus sur la mission.${G.stars < 3 ? ` Pour ${G.stars + 1} étoiles : moins de ${G.stars === 1 ? 60 : 20} %.` : ''}</div>`) +
+      (ch ? '' : starsHtml(G.stars, true) + `<div class="rec" style="margin-top:6px">Bastion : ${Math.round(G.lostFrac * 100)} % de ses PV perdus sur la mission.${G.stars < 3 && G.chance ? ' Seconde chance utilisée : deux étoiles au plus.' : G.stars < 3 ? ` Pour ${G.stars + 1} étoiles : moins de ${G.stars === 1 ? 60 : 20} %.` : ''}</div>`) +
       insLine() + (G.missionBonus ? `<div class="rec">Dont ${G.missionBonus} insignes de récompense.</div>` : '') +
       (next && !ch ? `<button class="big" data-act="mBrief" data-id="${next.id}">Mission suivante · ${next.name}</button>` : '') +
       `<button class="big ${next && !ch ? 'alt' : ''}" data-act="campaign">Campagne</button>` +
@@ -3976,6 +4065,17 @@ function drawTrap(d) {
   }
 }
 // flammes debout d'un fossé en feu
+// sol en feu : flammes basses, naissance et extinction en fondu
+function drawFeu(f, i) {
+  const t = performance.now() / 1000 + i * 1.7, k = Math.min(1, f.t * 5, (f.life - f.t) * 1.4), x = f.x, y = f.y; if (k <= 0) return;
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.7 * k; ctx.drawImage(puff('#ff5a18'), x - f.r - 3, PY(y) - 8, f.r * 2 + 6, 17);
+  for (let n = 0; n < 7; n++) {
+    const a = n * 0.9 + i, fx = x + Math.cos(a) * f.r * 0.72, fy = PY(y + Math.sin(a) * f.r * 0.5), h = (11 + 5 * Math.sin(t * (6 + n) + n * 2.1) + (n % 3) * 2.5) * k;
+    ctx.globalAlpha = 0.8 * k; ctx.drawImage(puff('#ff7a22'), fx - 5.5, fy - h, 11, h + 5); ctx.globalAlpha = 0.65 * k; ctx.drawImage(puff('#ffd060'), fx - 2.8, fy - h * 0.62, 5.6, h * 0.7);
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
 function drawDitchFire(d) {
   const t = performance.now() / 1000, x = d.x, y = d.y;
   ctx.globalCompositeOperation = 'lighter';
@@ -4047,6 +4147,8 @@ function drawTower(d) {
     bagRing(x, y, 11, 1, 'front');
   }
   for (let i = 0; i <= lv; i++) { ctx.fillStyle = '#d6b85c'; ctx.fillRect(x - 6 + i * 5, PY(y) + 8, 3.5, 2.2); }
+  // voie choisie : losange de couleur à droite des barrettes
+  if (d.spec) { const cx = x + 13, cy = PY(y) + 9; ctx.fillStyle = specOf(d).c; ctx.strokeStyle = '#14161a'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(cx, cy - 3.6); ctx.lineTo(cx + 3.6, cy); ctx.lineTo(cx, cy + 3.6); ctx.lineTo(cx - 3.6, cy); ctx.closePath(); ctx.fill(); ctx.stroke(); }
 }
 
 /* =========================================================
@@ -4078,7 +4180,7 @@ function lightAt(x, y) {
 }
 // probabilité de rater la cible
 function missChance(c, t, base) {
-  const dark = t.burnT > 0 || G.mode !== 'wave' ? 0 : 1 - lightAt(t.x, t.y);   // les vagues ont toujours lieu la nuit
+  const dark = t.burnT > 0 || t.markT > 0 || G.mode !== 'wave' ? 0 : 1 - lightAt(t.x, t.y);   // les vagues ont toujours lieu la nuit
   const p = (base == null ? 0.03 : base) + 0.22 * dark * (1 - 0.5 * cardN('nuit')) * (1 - G.nt.mod.moon) + 0.12 * c.stress + 0.15 * c.fat;
   return clamp(p, 0, 0.65);
 }
@@ -4151,7 +4253,7 @@ function nightTick(dt) {
 // aube : lampes réparées, équipes reposées
 function dawn() {
   LAMPS.forEach(l => { l.broken = false; l.dmg = 0; });
-  lightDirty = true; G.flares = []; G.flareT = 8;
+  lightDirty = true; G.flares = []; G.feux = []; G.flareT = 8;
   G.crew.stress = 0; G.crew.fat *= 0.35;
   G.defs.forEach(d => { d.stress = 0; d.fat = (d.fat || 0) * 0.35; });
 }
@@ -4810,7 +4912,8 @@ function drawLights() {
   if (G.bunkerLv === 4) lightHole(lctx, BX, PY(BY + 23, 26), 34, 0.35);
   const tf = performance.now() / 1000;
   FIRES.forEach(f => { const k = 1 + 0.08 * Math.sin(tf * 11 + f.x) + 0.05 * Math.sin(tf * 23 + f.y); lightHole(lctx, f.x, PY(f.y, 8), 46 * k, 0.82); glows.push([f.x, PY(f.y, 15), 20 * k, 0.42]); });
-  G.flares.forEach(f => { const k = Math.min(1, (f.life - f.t) / 2); lightHole(lctx, f.x, PY(f.y), f.r * 1.3, 0.95 * k); glows.push([f.x, PY(f.y, 60 - f.t * 5), 10, 0.8 * k]); });
+  G.flares.forEach(f => { const k = Math.min(1, (f.life - f.t) / 2); lightHole(lctx, f.x, PY(f.y), f.r * 1.3, 0.95 * k); glows.push([f.x, PY(f.y, f.sol ? 7 : 60 - f.t * 5), f.sol ? 13 : 10, 0.8 * k]); });
+  G.feux.forEach((f, i) => { if (i < 14) lightHole(lctx, f.x, PY(f.y, 5), 34, 0.6 * Math.min(1, (f.life - f.t) * 1.5)); });
   lctx.globalCompositeOperation = 'source-over';
   const dusk = G.night > 0.01 ? clamp(1 - G.night * 1.6, 0, 1) : 0;
   if (dusk > 0) { lctx.save(); lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.globalCompositeOperation = 'source-atop'; lctx.fillStyle = `rgba(150,62,20,${0.8 * dusk})`; lctx.fillRect(0, 0, LC.width, LC.height); lctx.restore(); }
@@ -4874,6 +4977,7 @@ function draw() {
   GATES.forEach(g => list.push([g.y + (g.vertical ? 0 : 19), () => drawGate(g)]));
   G.defs.forEach(d => { if (DEF[d.type].place === 'side') list.push([d.y, () => drawTower(d)]); });
   G.defs.forEach(d => { if (d.type === 'ditch' && d.lv === 2) list.push([d.y + 12, () => drawDitchFire(d)]); });
+  G.feux.forEach((f, i) => list.push([f.y + 3, () => drawFeu(f, i)]));
   list.push([BY + 23, drawBunker]);
   for (const z of G.zombies) if (!z.dead) list.push([z.y, () => drawZombie(z)]);
   for (const f of FALLS) list.push([f.y, () => drawFall(f)]);
@@ -4971,6 +5075,10 @@ function draw() {
   for (const t of G.texts) { ctx.globalAlpha = 1 - t.t / t.life; ctx.fillStyle = '#e8d18a'; ctx.fillText(t.s, t.x, PY(t.y, 24)); }
   ctx.globalAlpha = 1;
   if (G.mode === 'wave') drawGauges();
+  // cibles marquées par un guetteur
+  ctx.strokeStyle = '#a9f08f'; ctx.lineWidth = 1.2; ctx.beginPath();
+  for (const z of G.zombies) if (!z.dead && z.markT > 0) { const q = z.r + 3, x = z.x, y = PY(z.y, z.r * 1.4); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { ctx.moveTo(x + a * q, y + b * (q - 4)); ctx.lineTo(x + a * q, y + b * q); ctx.lineTo(x + a * (q - 4), y + b * q); }); }
+  ctx.stroke();
   PATHS.forEach(p => {
     if (p.opens <= next) return;
     const g = GATES[p.idx];
@@ -4993,7 +5101,7 @@ function draw() {
     if (!S.def && S.pick) { const L = effL(S.pick, 0); if (L.range) { showRange(x, y, L.range, 'rgba(214,184,92,0.95)'); if (fog < 1 && FOGGED.has(S.pick)) showRange(x, y, L.range * fog, 'rgba(200,206,212,0.9)'); } if (L.min) showRange(x, y, L.min, 'rgba(227,160,143,0.8)'); if (S.pick === 'mine') showRange(x, y, L.r, 'rgba(255,170,80,0.9)'); }
     if (S.def && S.pick === 'up' && G.selected && DEF[G.selected.type].levels[G.selected.lv + 1]) { const L2 = effL(G.selected.type, G.selected.lv + 1); if (L2.range) showRange(G.selected.x, G.selected.y, L2.range, 'rgba(140,220,140,0.95)'); if (G.selected.type === 'mine') showRange(G.selected.x, G.selected.y, L2.r, 'rgba(140,220,140,0.95)'); }
   }
-  if (G.selected) { const L = effL(G.selected.type, G.selected.lv); if (L.range) { showRange(G.selected.x, G.selected.y, L.range, 'rgba(214,184,92,0.8)'); if (fog < 1 && FOGGED.has(G.selected.type)) showRange(G.selected.x, G.selected.y, L.range * fog, 'rgba(200,206,212,0.9)'); } ctx.strokeStyle = '#d6b85c'; ctx.lineWidth = 1.6; ctx.strokeRect(G.selected.c * T + 1, G.selected.r * T + 1, T - 2, T - 2); }
+  if (G.selected) { const L = effL(G.selected.type, G.selected.lv, G.selected.spec); if (L.range) { showRange(G.selected.x, G.selected.y, L.range, 'rgba(214,184,92,0.8)'); if (fog < 1 && FOGGED.has(G.selected.type)) showRange(G.selected.x, G.selected.y, L.range * fog, 'rgba(200,206,212,0.9)'); } ctx.strokeStyle = '#d6b85c'; ctx.lineWidth = 1.6; ctx.strokeRect(G.selected.c * T + 1, G.selected.r * T + 1, T - 2, T - 2); }
   if (G.panelOpen && G.tab === 'bastion') showRange(BX, BY, ws(G.equipped).range, 'rgba(214,184,92,0.45)');
   screenT();
   if (G.focus && !G.focus.dead) {
@@ -5039,7 +5147,8 @@ function guideStep() {
     const z = G.zombies.filter(q => !q.dead && q.d > 90).sort((a, b) => b.d - a.d)[0];
     return z ? { k: 'cibler', n: 6, s: "L'homme du bastion tire seul. Touchez un zombie pour en faire sa cible.", z } : null;
   }
-  if (G.mode === 'build' && G.wave >= 1) return G.treeOpen || G.slotMenu ? null : { k: 'suite', n: 6, s: `Première nuit tenue. Votre prime vous attend : posez un deuxième nid, ou débloquez autre chose dans l'arbre. Toutes les ${DRAFT_EVERY} vagues, vous choisirez une carte.`, el: '.tab[data-tab=arbre]', fin: true };
+  if (G.wave > 1) { META.guide = 1; saveMeta(); return null; }
+  if (G.mode === 'build' && G.wave === 1) return G.treeOpen || G.slotMenu ? null : { k: 'suite', n: 6, s: `Première nuit tenue. Votre prime vous attend : posez un deuxième nid, ou débloquez autre chose dans l'arbre. Toutes les ${DRAFT_EVERY} vagues, vous choisirez une carte.`, el: '.tab[data-tab=arbre]', fin: true };
   return null;
 }
 function guideTick(dt) {
@@ -5065,7 +5174,7 @@ function guideTick(dt) {
 const TAC = { key: '', L: [] };
 function tactic() {
   const nx = G.wave + 1, met = nightOf(nx).meteo, key = nx + '|' + G.light + '|' + met + '|' + G.defs.map(d => d.type + d.c + ',' + d.r + d.lv).join(); if (TAC.key === key) return TAC;
-  const M = Object.assign({}, NUL, met ? METEO[met] : null), nt = G.nt, tours = G.defs.filter(d => DEF[d.type].place === 'side').map(d => { const L = effL(d.type, d.lv); return { x: d.x, y: d.y, R: L.range * (FOGGED.has(d.type) ? M.range : 1), m: L.min || 0 }; });
+  const M = Object.assign({}, NUL, met ? METEO[met] : null), nt = G.nt, tours = G.defs.filter(d => DEF[d.type].place === 'side').map(d => { const L = effL(d.type, d.lv, d.spec); return { x: d.x, y: d.y, R: L.range * (FOGGED.has(d.type) ? M.range : 1), m: L.min || 0 }; });
   G.nt = { meteo: met, horde: null, mod: M };       // les lampes de la nuit prochaine
   TAC.L = PATHS.filter(p => p.opens <= nx).map(p => { const L = []; let cov = 0, lum = 0; for (let d = 0; d <= p.total - 26; d += 8) { const q = pathPos(p, d, 0), n = tours.reduce((a, t) => { const k = Math.hypot(t.x - q.x, t.y - q.y); return a + (k <= t.R && k >= t.m ? 1 : 0); }, 0), l = Math.max(lightAt(q.x, q.y), M.moon); L.push([q.x, q.y, Math.min(3, n), l]); if (n) cov++; if (l >= 0.4) lum++; } return { p, L, cov: Math.round(cov / L.length * 100), lum: Math.round(lum / L.length * 100) }; });
   G.nt = nt; TAC.key = key; return TAC;
@@ -5248,7 +5357,7 @@ requestAnimationFrame(frame);
 
 // Accès pour les tests automatisés
 window.__DB = {
-  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, SYN, MIX, zPort, KMARK, guideStep, tactic, bestNest, flushKills, startDemo, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
+  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, canChance, secondChance, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, SYN, MIX, SPEC, buySpec, zPort, KMARK, guideStep, tactic, bestNest, flushKills, startDemo, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
 };
 })();
 </script>
