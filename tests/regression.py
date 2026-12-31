@@ -192,6 +192,19 @@ async def t_musique():
         await J(page, "() => { __DB.SET.mus = 0; __DB.SND.level(); }"); await page.wait_for_timeout(700); r = await J(page, "() => { NOTES.length = 0; return [__DB.SND.mu.gain.value, __DB.MUS.sec === null]; }"); await page.wait_for_timeout(500); ok(r == [0, True] and await J(page, "() => NOTES.length") == 0, 'musique à zéro : plus aucune note, le reste du son continue')
         await sans_erreur(err, 'musique')
 
+async def t_tours():
+    """Tours, servants et armes : tous niveaux, voies et directions dans les trois styles, images de l'interface, orientation d'une tour neuve."""
+    async with page_jeu(w=390, h=760) as (page, err):
+        await J(page, "() => { __DB.META.guide = 1; __DB.newGame(null, 'normal'); __DB.G.mode = 'wave'; __DB.draw(); }")
+        for st in ('realiste', 'encre', 'thermique'):
+            r = await J(page, """st => { const D = __DB, G = D.G, V = { mgnest: ['appui', 'perfo'], sniper: ['tete', 'guet'], mortar: ['eclair', 'frag'], flamer: ['nappe', 'jet'] }; D.choisirStyle(st); let n = 0;
+              for (const t in V) for (const [lv, sp] of [[0], [1], [2], [2, V[t][0]], [2, V[t][1]]]) for (let i = 0; i < 8; i++) { D.PB(3); D.drawTower({ type: t, lv, spec: sp || null, x: 100, y: 100, ang: i * 0.8 - 2, cd: 0.3 * (i % 3), heat: i / 7, oh: i === 5 ? 1 : 0, flash: i === 1 ? 0.05 : 0, on: i % 2, no: i, stress: i / 8, fat: 0, shotT: G.time - [0.02, 0.2, 9][i % 3] }); n++; }
+              for (const w of D.WEAPONS) for (const b of [0, 1, 2, 4]) { G.equipped = w.id; G.bunkerLv = b; G.heroAng = n; G.wst[w.id] = { n: 3, rl: b === 1 ? 1 : 0 }; D.drawHero(); n++; } return n; }""", st)
+            ok(r == 204, f'{st} : {r} dessins de tours et de l\'homme')
+        r = await J(page, "() => { const I = ['mgnest', 'mgnest:1', 'mgnest:2', 'sniper', 'sniper:2', 'mortar', 'flamer:1', 'hk416', 'hecate'].map(k => __DB.icon(k)); return [new Set(I).size, Math.min(...I.map(q => q.length)) > 3000]; }"); ok(r == [9, True], f'images des tours et des armes {r}')
+        r = await J(page, """() => { const D = __DB; D.newGame(null, 'normal'); const G = D.G; G.money = 9999; G.unlocked.mgnest = true; const L = D.SLOTS.slice(0, 6).map(([c, r]) => { D.buildAt('mgnest', c, r); const d = G.defMap.get(c + ',' + r); return d ? [Math.round(Math.cos(d.ang) * 10) / 10, Math.round(Math.sin(d.ang) * 10) / 10] : null; }); return [L.every(Boolean), new Set(L.map(String)).size]; }"""); ok(r[0] and r[1] >= 2, f'une tour neuve regarde sa route {r}')
+        await sans_erreur(err, 'tours')
+
 async def t_styles():
     """Styles visuels : changement, mémoire, cinq décors, météos, jour et nuit, retour exact au réaliste."""
     async with page_jeu(w=390, h=760) as (page, err):

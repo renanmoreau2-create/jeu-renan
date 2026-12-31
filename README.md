@@ -19,7 +19,8 @@ Tower defense post-apocalyptique pour téléphone, en vue 3/4 de nuit : un homme
 - Aperçu de la prochaine vague, appel anticipé contre une prime, bilan des dégâts par défense, priorité de tir réglable par tour.
 - Les hordes attaquent de nuit : éclairage améliorable en 3 niveaux, lampes que les zombies cassent, stress et fatigue des équipes qui font partir des tirs à côté. Le jour revient à la fin de chaque vague.
 - Des nuits qui ne se ressemblent pas : pluie, orage, brouillard, pleine lune, gel, hordes à thème, annoncées six nuits à l'avance.
-- Au niveau 3, chaque tour choisit définitivement une voie parmi deux.
+- Au niveau 3, chaque tour choisit définitivement une voie parmi deux. Chaque niveau et chaque voie se voient sur la carte : fortification, arme, fanion.
+- Des servants tous différents, qui se tournent vers leur cible, rechargent et tremblent quand le stress monte.
 - Vue tactique avant la nuit : ce que les tours couvrent, ce qui sera dans le noir.
 - Une seconde chance par partie : reprendre à l'aube avec l'argent gagné (sauf en Cauchemar et au défi du jour).
 - Un bestiaire avec portraits, faiblesses et paliers.

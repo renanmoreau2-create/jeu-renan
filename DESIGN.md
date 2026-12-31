@@ -1,4 +1,4 @@
-# DERNIER BASTION — document de conception (V5.1)
+# DERNIER BASTION — document de conception (V5.2)
 
 Tower defense post-apocalyptique. Un homme seul tient un bastion central contre des hordes de zombies qui arrivent par plusieurs chemins. Toute la progression passe par **un arbre d'évolution unique** : armes de l'homme, tours, pièges et bunker.
 
@@ -75,6 +75,39 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Fin de partie** : entre les vagues 30 et 70 selon le profil et la composition des hordes, avec une médiane d'environ 50.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
+
+## 2 quatervicies. Changement V5.2 : tourelles, servants et armes (jeu 2D)
+
+**Demande de Renan** : « Je pense que tu pourrais aussi améliorer la qualité visuelle des tourelles aussi maintenant ».
+
+**Diagnostic** : à côté des zombies de la V5.1, les tours étaient restées des schémas. Canons en bâtons noirs, servant sans bras, sacs de sable en ovales identiques, mortier sans personne, et trois niveaux qui se ressemblaient.
+
+### Trois couches
+- **Le poste** : la fortification, peinte une fois par niveau, voie, décor et style, puis gardée en image (sol, arrière, avant). Le détail ne coûte donc rien à chaque image.
+- **Le servant** : un squelette projeté dans la vue 3/4. Il se tourne vraiment vers sa cible (face, dos, profil), tient son arme à deux mains, respire, balaie son secteur au repos et tremble quand il est très stressé. Huit visages et tenues, tirés du numéro de la tour. La lampe des servants les rend visibles la nuit sans éclairer la route.
+- **L'arme** : une liste de petits volumes orientés, triés du plus loin au plus près. Recul, douilles, canon qui rougit avec la chaleur, vapeur en surchauffe, fumée du mortier et du fusil. Les traçantes partent de la bouche du canon.
+
+### Ce que raconte chaque niveau
+
+| Tour | Niveau 1 | Niveau 2 | Niveau 3 | Les deux voies |
+|---|---|---|---|---|
+| Nid de mitrailleuse | sacs, 7,62 sur trépied | muret haut, tôle, filet, arme jumelée | gabions, 12,7 sous bouclier | appui-feu : manchon refroidi à l'eau ; perforante : canon long, frein de bouche |
+| Tireur d'élite | échafaudage de bois | cabane au toit de tôle | pylône d'acier blindé | tir à la tête : silencieux, encoches ; guetteur : un second homme aux jumelles |
+| Mortier | 60 mm, chargeur debout | 81 mm, caisses d'obus | 120 mm sur roues, chargeur sur sa caisse | obus éclairants blancs et jaunes ; fragmentation cerclée d'orange |
+| Lance-flammes | servant à la lance, bouteilles au dos | tourelle rouge, deux réservoirs | tourelle blindée à deux buses, manomètre | mur de feu : buse large ; haute pression : lance longue, réservoirs bleus |
+
+Les voies se lisent aussi au fanion de couleur, gardé dans les styles Encre et Thermique : c'est une information. Le niveau s'affiche en chevrons sur une plaque ; la jauge de chaleur ou de réservoir passe dessous.
+
+### Même moteur pour l'homme et le bastion
+L'homme (casque, écharpe rouge) tient ses onze vraies armes et baisse la sienne pour recharger. La mitrailleuse, le lance-flammes et le lance-roquettes du bastion utilisent les mêmes volumes. Les trois premiers stades du bastion reprennent les nouveaux sacs et planches.
+
+### Interface
+Le menu de construction, l'arbre, le bouton et la liste des armes montrent la vraie tour à son vrai niveau et la vraie arme.
+
+### Coût
+Dessin d'une image de nuit chargée : inchangé à la précision de la mesure (63 à 72 ms sans carte graphique, contre 63). Un poste se fabrique une seule fois, en 5 à 8 ms sur ordinateur. « Effets visuels : réduits » retire les reflets.
+
+---
 
 ## 2 tervicies. Changement V5.1 : son, musique, zombies, styles visuels, menu (jeu 2D)
 
