@@ -104,8 +104,23 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Couronne** : de vrais rouleaux autour du fort, le côté sud passe devant les jambes. **Claymores** en volume, tournées vers l'extérieur.
 
 ### Bastion
-- **Porte à taille d'homme** à tous les stades. Le stade 4 est une forteresse de deux étages : portail blindé, passerelle, meurtrières, plaques rivetées, projecteurs, drapeau.
-- **Les dégâts se voient** : à moins des deux tiers des points de vie, impacts, griffures et mains sanglantes ; à moins du tiers, brèches, fers à nu et fumée. Une réparation les efface.
+- **Porte à taille d'homme** à tous les stades. Le stade 2 porte enfin son nom : de vrais gabions HESCO de part et d'autre d'une entrée enterrée. Le stade 4 est une forteresse de deux étages : portail blindé, passerelle, meurtrières, plaques rivetées, projecteurs, drapeau.
+- **Les dégâts se voient** : à moins des deux tiers des points de vie, impacts, griffures et mains sanglantes ; à moins du tiers, brèche, fers à nu et fumée. Une réparation les efface.
+- **Les nuits survécues sont comptées à la craie sur le mur**, par paquets de cinq. Un bâton de plus à chaque aube : c'est une trace de la partie, pas une récompense ni une série à entretenir.
+- Peint en deux images (corps, parapet avant qui passe devant l'homme), refaites seulement quand l'état change : 6 ms.
+
+### Sol, feu, explosions
+- **Routes** : traces de roues, joints de goudron, dérapages, grilles d'égout, sang séché, papiers, douilles. Emplacements en vraies dalles de béton avec couronne de fixation ; emplacements de pièges en peinture routière usée.
+- **Routes encore fermées** : le noir se dissipe en approchant du bastion au lieu de s'arrêter net.
+- **Une seule flamme** pour tout le jeu (fûts, épaves, fossés, sol en feu) et **une seule explosion**, en 14 images peintes : éclair, gerbe de terre, boule de feu, fumée. Elle laisse un cratère. Elle dure moins d'une seconde et s'efface d'un bloc, plus vite encore quand les explosions s'enchaînent : une première version cachait la horde après une salve de roquettes.
+- **Projectiles** en volume : obus à ailettes, roquettes avec leur flamme et leur lueur, grenades qui tournent, crachats d'acide.
+- Images de l'arbre et des menus tirées des vrais dessins : pièges, stades du bastion, modules, pouvoirs.
+
+### Petits écrans
+Points de vie, bouton de vague et tuiles de l'accueil ne sont plus coupés, de 320 à 390 px et téléphone couché. Au-delà de 100 000, l'argent s'écrit en milliers (128,4 k).
+
+### Contrôles
+Quatre tests ajoutés ou refaits : décors (au pixel près), pièges, bastion, effets et petits écrans. Coût mesuré sans carte graphique : 41 ms par image de jour contre 37, 69 contre 63 pour une nuit chargée.
 
 ## 2 quatervicies. Changement V5.2 : tourelles, servants et armes (jeu 2D)
 

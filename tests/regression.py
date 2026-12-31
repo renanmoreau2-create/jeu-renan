@@ -421,6 +421,20 @@ async def t_bastion():
             await J(page, r"""st => { const D = __DB; D.newGame(null, 'normal'); if (D.SET.style !== st) D.choisirStyle(st); const G = D.G; for (let lv = 0; lv < 5; lv++) for (const k of [1, 0.5, 0.2]) for (const n of [0, 1]) for (const z of [1, 2.5]) { G.bunkerLv = lv; G.hp = D.bunkerMax() * k; G.night = n; G.wave = lv * 7; G.mods = lv > 1 ? { wire: 2, claymore: 1, mg: lv > 2 ? 1 : 0, flame: lv > 2 ? 1 : 0, rockets: lv > 3 ? 1 : 0 } : {}; D.setZoom(z, 180, 260); D.draw(); D.draw(); } D.setZoom(1, 180, 260); }""", st)
         await J(page, "() => __DB.choisirStyle('realiste')"); await sans_erreur(err, 'bastion')
 
+async def t_effets():
+    """Explosions, feux, routes fermées, images des menus (V5.3) ; rien de coupé dans la barre du haut sur les petits téléphones."""
+    async with page_jeu() as (page, err):
+        r = await J(page, r"""() => { const D = __DB; D.META.guide = 1; D.newGame(null, 'normal'); const G = D.G; D.draw(); const moy = c => { const p = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, r = 0; for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 90) { n++; r += p[i] - p[i + 2]; } return [n / (p.length / 4), n ? r / n : 0]; };
+            const V = [0, 1].map(v => [1, 5, 8, 13].map(f => moy(D.imgBoom(v, f)))); D.explodeFx(150, 200, 50); const n = G.booms.length, vie = G.booms[0].life, tard = G.parts.filter(p => p.kind === 'smoke').every(p => p.t < 0); for (let i = 0; i < 12; i++) { D.draw(); G.booms.forEach(b => { b.t += 0.08; }); } return { V, n, vie, tard, ico: ['muret', 'hesco', 'casemate', 'blinde', 'mWire', 'mClay', 'mMg', 'mFlame', 'mRock', 'arty', 'repair', 'superTir'].map(k => D.icon(k).length) }; }""")
+        ok(all(v[1][0] > 0.05 and v[1][1] > 90 and v[2][1] < v[1][1] and v[3][1] < 40 for v in r['V']), f"explosion : boule de feu, puis fumée {[round(x[1]) for x in r['V'][0]]}"); ok(r['n'] == 1 and r['vie'] < 1.2 and r['tard'], 'une explosion dure moins de 1,2 s, sa fumée sort après la boule de feu'); ok(min(r['ico']) > 3000 and len(set(r['ico'])) == 12, 'douze images de menu distinctes')
+        for st in ['encre', 'thermique', 'realiste']: await J(page, "st => { const D = __DB; D.choisirStyle(st); D.explodeFx(150, 200, 40, true); D.G.feux = [{ x: 100, y: 300, r: 20, t: 1, life: 9 }]; for (let i = 0; i < 10; i++) { D.draw(); D.G.booms.forEach(b => { b.t += 0.09; }); } D.G.feux = []; }", st)
+        await sans_erreur(err, 'effets')
+    for w, h in [(320, 568), (340, 600), (375, 667), (390, 760), (760, 390)]:
+        async with page_jeu(w=w, h=h) as (page, err):
+            t = await J(page, "() => [...document.querySelectorAll('.tuile b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)")
+            r = await J(page, """() => { const D = __DB; D.META.guide = 1; D.newGame(null, 'normal'); const G = D.G; G.money = 128450; G.wave = 24; G.bunkerLv = 4; G.hp = D.bunkerMax(); D.renderAll(); return ['hudWave', 'hudMoney', 'hpText', 'wSmall', 'wBig'].filter(id => { const e = document.getElementById(id); return e.scrollWidth > e.clientWidth + 1; }).concat(document.getElementById('hud').scrollWidth > document.getElementById('hud').clientWidth + 1 ? ['hud'] : []); }""")
+            ok(not t and not r, f'{w} px : rien de coupé à l\'accueil ni en jeu {t} {r}')
+
 async def t_sable():
     """Bac à sable : lancé et réglé au doigt, sans aucun effet sur la progression, reprise après une défaite, sauvegarde à part."""
     async with page_jeu(tactile=True) as (page, err):
