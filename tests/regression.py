@@ -409,6 +409,18 @@ async def t_pieges():
             await J(page, r"""st => { const D = __DB; D.newGame(null, 'normal'); if (D.SET.style !== st) D.choisirStyle(st); const G = D.G; D.TRAP_SLOTS.forEach(([c, r], i) => D.addDef(['wire', 'mine', 'ditch'][i % 3], c, r, i % 3 === 0 ? 2 : i % 3)); G.bunkerLv = 3; G.mods.wire = 3; G.mods.claymore = 1; G.wave = 4; G.next = D.buildWave(5); D.startWave(); for (let i = 0; i < 1500; i++) { D.update(1 / 60); if (i % 25 === 0) D.draw(); } }""", st)
         await J(page, "() => __DB.choisirStyle('realiste')"); await sans_erreur(err, 'pieges')
 
+async def t_bastion():
+    """Bastion V5.3 : stades, dégâts et nuits visibles, effacés par une réparation ; dessiné sans erreur avec ses modules dans les trois styles, de près et de loin."""
+    async with page_jeu() as (page, err):
+        r = await J(page, r"""() => { const D = __DB; D.META.guide = 1; D.newGame(null, 'normal'); D.draw(); const G = D.G;
+            const px = c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data, ecart = (a, b) => { const p = px(a), q = px(b); let n = 0; for (let i = 3; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) > 40 || Math.abs(p[i - 1] - q[i - 1]) + Math.abs(p[i - 2] - q[i - 2]) + Math.abs(p[i - 3] - q[i - 3]) > 60) n++; return n / (p.length / 4); };
+            const o = { dm: 1, nt: 1, ms: 0 }; for (const lv of [2, 3, 4]) { const f = (dm, nt) => { const t = performance.now(), q = D.fabBastion(lv, 2, { dm, nt, rk: lv === 4, fl: false }).c; q.getContext('2d').getImageData(0, 0, 1, 1); o.ms = Math.max(o.ms, performance.now() - t); return q; }; const a = f(0, 0), b = f(1, 0), c = f(2, 0); o.dm = Math.min(o.dm, ecart(a, b), ecart(b, c)); o.nt = Math.min(o.nt, ecart(a, f(0, 12))); }
+            const M = D.bunkerMax(), E = [1, 0.7, 0.5, 0.3, 0.05].map(k => { G.hp = M * k; return D.etatBastion(); }); G.hp = M; E.push(D.etatBastion()); o.etats = E.join(''); return o; }""")
+        ok(r['dm'] > 0.01 and r['nt'] > 0.0005, f"dégâts et nuits visibles à chaque stade [{r['dm']:.3f}, {r['nt']:.4f}]"); ok(r['etats'] == '001220', f"trois états selon les points de vie, réparation comprise {r['etats']}"); ok(r['ms'] < 400, f"peint en {r['ms']:.0f} ms au pire")
+        for st in ['realiste', 'encre', 'thermique']:
+            await J(page, r"""st => { const D = __DB; D.newGame(null, 'normal'); if (D.SET.style !== st) D.choisirStyle(st); const G = D.G; for (let lv = 0; lv < 5; lv++) for (const k of [1, 0.5, 0.2]) for (const n of [0, 1]) for (const z of [1, 2.5]) { G.bunkerLv = lv; G.hp = D.bunkerMax() * k; G.night = n; G.wave = lv * 7; G.mods = lv > 1 ? { wire: 2, claymore: 1, mg: lv > 2 ? 1 : 0, flame: lv > 2 ? 1 : 0, rockets: lv > 3 ? 1 : 0 } : {}; D.setZoom(z, 180, 260); D.draw(); D.draw(); } D.setZoom(1, 180, 260); }""", st)
+        await J(page, "() => __DB.choisirStyle('realiste')"); await sans_erreur(err, 'bastion')
+
 async def t_sable():
     """Bac à sable : lancé et réglé au doigt, sans aucun effet sur la progression, reprise après une défaite, sauvegarde à part."""
     async with page_jeu(tactile=True) as (page, err):

@@ -103,6 +103,10 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Fossé** : une vraie profondeur, avec étais et paroi éclairée. Les zombies s'y enfoncent et la lèvre avant leur cache les jambes. Ensuite des pieux, puis de l'huile en feu alimentée par un fût. Rien ne change dans les règles : c'est du dessin.
 - **Couronne** : de vrais rouleaux autour du fort, le côté sud passe devant les jambes. **Claymores** en volume, tournées vers l'extérieur.
 
+### Bastion
+- **Porte à taille d'homme** à tous les stades. Le stade 4 est une forteresse de deux étages : portail blindé, passerelle, meurtrières, plaques rivetées, projecteurs, drapeau.
+- **Les dégâts se voient** : à moins des deux tiers des points de vie, impacts, griffures et mains sanglantes ; à moins du tiers, brèches, fers à nu et fumée. Une réparation les efface.
+
 ## 2 quatervicies. Changement V5.2 : tourelles, servants et armes (jeu 2D)
 
 **Demande de Renan** : « Je pense que tu pourrais aussi améliorer la qualité visuelle des tourelles aussi maintenant ».

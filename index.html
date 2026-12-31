@@ -4799,10 +4799,12 @@ const trepied = (g, h, r) => { [[-2.4, 2.6], [0.4, 2.4], [2.4, 2.6]].forEach(([a
 const PETIT = { fort: 34, mgnest: 36, mortar: 36, flamer: 40, sniper: 80 };
 const POSTES = {
   // le bastion à ses deux premiers stades : anneau de fortune, puis anneau haut avec estrade
-  fort(g, R, lv, c, k) {
+  fort(g, R, lv, c, k, e) {
     const rad = lv ? 20 : 17.4, n = lv ? 14 : 12; if (k === 0) { sol3(g, R, rad + 4, (rad + 4) * 0.8, 0); disque(g, 0, PY(0), 6, 3.6, 'rgba(12,9,6,0.4)'); return; }
     if (k === 1) { rang(g, R, rad, 2.3, n, 0, false); if (lv) rang(g, R, rad - 0.3, 6.5, n, 0.5, false); caisse(g, R, -14, -6.6, -10, -5.4, 0, 4.4, '#4c5634', 'rgba(232,222,176,0.7)'); futCyl(g, 10, -8, 2.7, 0, 7.4, '#5b3a26', [[4.2, 0.6, 'rgba(0,0,0,0.35)']]); if (lv) { boite(g, -7.4, 7.4, -5.6, 5.6, 0, 5, '#5f4629'); planches(g, R, -7.4, 7.4, -5.6, 5.6, 5, '#8a6440', 6); filet(g, R, [-22, PY(-8, 9), -6, PY(-20.6, 14), -4, PY(-18.6, 6), -21, PY(-2, 3)], 56); } return; }
     rang(g, R, rad, 2.3, n, 0, true); if (lv) rang(g, R, rad - 0.3, 6.4, n, 0.5, true); caisse(g, R, 13.4, 21, 13, 17.4, 0, 4, '#5a4a2c', 'rgba(232,222,176,0.5)');
+    // sacs griffés, tachés, éventrés selon les points de vie
+    if (e) { const m = e === 'd2' ? 2 : 1, bas = q => [(R() - 0.5) * 36, PY(6 + R() * 12, R() * (lv ? 8 : 3))]; g.save(); g.globalCompositeOperation = 'source-atop'; for (let i = 0; i < m * 3; i++) { const [x, y] = bas(); g.fillStyle = '#16110b'; g.beginPath(); g.ellipse(x, y, 1.6 + R() * 1.6, 0.8 + R(), R() * 3, 0, 7); g.fill(); g.fillStyle = '#c2a874'; g.beginPath(); g.moveTo(x - 1, y + 0.6); g.lineTo(x + 1.2, y + 0.5); g.lineTo(x + 2.6, y + 5); g.lineTo(x - 2, y + 5.2); g.fill(); } for (let i = 0; i < m * 6; i++) { const [x, y] = bas(); mainS(g, R, x, y, 0.85 + R() * 0.4); } for (let i = 0; i < m * 2; i++) { const [x, y] = bas(); griffes(g, R, x, y, 3.4); } g.restore(); }
   },
   mgnest(g, R, lv, c, k) {
     if (lv < 2) {
@@ -5474,118 +5476,142 @@ function drawGauges() {
 }
 
 /* ---------- Le bastion central (5 stades) et l'homme ---------- */
-/* ---------- Le bastion central (V3.0) : corps peint une fois par stade et par échelle ----------
-   Stade 2 : fortin de sacs de sable, plancher en bois. Stade 3 : casemate en béton coffré.
-   Stade 4 : forteresse à étages, fenêtres, créneaux et antenne. L'homme, les modules,
-   le parapet avant et les feux animés restent dessinés à chaque image. */
-let BKC = null;
-function bunkerBody(lv) {
-  const S = VK0 * (VK > VK0 * 1.35 ? 1.8 : 1), key = lv + ':' + BX + ':' + BY + ':' + S + ':' + (G.mods.rockets ? 1 : 0);
-  if (BKC && BKC.key === key && BKC.st === SET.style) return BKC;
-  const H2 = HERO_H[lv], f = 23, x = BX, y = BY, x0 = x - f, x1 = x + f, y0 = y - f, y1 = y + f;
-  const L = x - 34, R = x + 34, Tp = PY(y0, H2 + 30), B = PY(y1) + 8;
-  const c = document.createElement('canvas'); c.width = Math.ceil((R - L) * S); c.height = Math.ceil((B - Tp) * S);
-  const g = c.getContext('2d'); g.setTransform(S, 0, 0, S, -L * S, -Tp * S); g.lineCap = 'round';
-  const R0 = mulberry(lv * 97 + 13);
-  const rect = (a, b, w, h, col) => { g.fillStyle = col; g.fillRect(a, b, w, h); };
-  const line = (a, b, cc, d, col, w) => { g.strokeStyle = col; g.lineWidth = w || 0.6; g.beginPath(); g.moveTo(a, b); g.lineTo(cc, d); g.stroke(); };
-  const vgrad = (a, b, col0, col1) => { const gr = g.createLinearGradient(0, a, 0, b); gr.addColorStop(0, col0); gr.addColorStop(1, col1); return gr; };
-  const fy = PY(y1, H2), fb = PY(y1), ty = PY(y0, H2);       // haut et bas de la façade, fond du toit
-  // ombre portée et occlusion au pied
-  g.fillStyle = 'rgba(0,0,0,0.42)'; g.beginPath(); g.ellipse(x + 4, fb + 1, f + 9, 6, 0, 0, Math.PI * 2); g.fill();
-  if (lv === 2) {
-    // façade : rangs de sacs décalés
-    rect(x0, fy, f * 2, H2, '#3f3524');
-    for (let row = 0; row < 5; row++) { const cy = fb - 2.3 - row * 4.15, dec = row % 2 ? 4.4 : 0; for (let k = -1; k < 7; k++) { const cx = x0 + 4 + dec + k * 8.5; if (cx < x0 + 0.5 || cx > x1 - 0.5) continue; sac3(g, clamp(cx, x0 + 3.4, x1 - 3.4), cy, 0, R0, 4.7, 2.55); } }
-    // meurtrière et porte
-    rect(x0 + 4, fy + 5.6, 14, 2, '#0e0c09'); rect(x1 - 18, fy + 5.6, 14, 2, '#0e0c09');
-    rect(x - 4.5, fb - 11, 9, 11, '#5a4128'); rect(x - 3.5, fb - 10, 7, 10, '#110e0a'); rect(x - 4.5, fb - 11.6, 9, 1.4, '#3a2a18');
-    // toit : plancher de bois, parapet de sacs au fond et sur les côtés
-    planches(g, R0, x0, x1, y0, y1, H2, '#7d5c38', 11);
-    for (let k = ty + 6; k < fy - 1; k += 6.6) [x0 + 2.2, x1 - 2.2].forEach(sx => sac3(g, sx, k, Math.PI / 2, R0, 3.9, 2.5)); for (let k = 0; k < 6; k++) sac3(g, x0 + 4 + k * 7.6, ty + 0.6, 0, R0, 4.3, 2.5); filet(g, R0, [x1 - 17, ty - 1, x1 + 2, ty + 1, x1 + 3, ty + 15, x1 - 14, ty + 9], 44);
-    rect(x0, fy - 1, f * 2, 1.2, 'rgba(0,0,0,0.25)');
-  } else if (lv === 3) {
-    // casemate : béton coffré, joints, trous de banches, coulures de rouille, éclats
-    g.fillStyle = vgrad(fy, fb, '#80827b', '#5b5d58'); g.fillRect(x0, fy, f * 2, H2);
-    for (let k = fy + 10; k < fb; k += 10) line(x0, k, x1, k, 'rgba(40,42,38,0.45)', 0.6);
-    for (let k = x0 + 11.5; k < x1 - 1; k += 11.5) line(k, fy, k, fb, 'rgba(40,42,38,0.3)', 0.5);
-    for (let k = x0 + 5.75; k < x1; k += 11.5) for (let h = fy + 5; h < fb; h += 10) rect(k - 0.5, h - 0.5, 1, 1, 'rgba(30,30,28,0.55)');
-    rect(x0 + 6, fy + 8, f * 2 - 12, 4.5, '#0b0c0d'); rect(x0 + 5, fy + 6.8, f * 2 - 10, 1.3, '#9a9c95');
-    for (let i = 0; i < 5; i++) { const sx = x0 + 9 + i * 7 + R0() * 3, gr = g.createLinearGradient(0, fy + 12.5, 0, fy + 12.5 + 8 + R0() * 7); gr.addColorStop(0, 'rgba(110,60,30,0.45)'); gr.addColorStop(1, 'rgba(110,60,30,0)'); g.fillStyle = gr; g.fillRect(sx, fy + 12.5, 1.4, 15); }
-    for (let i = 0; i < 18; i++) rect(x0 + R0() * f * 2, fy + R0() * H2, 1 + R0() * 2, 0.8 + R0(), 'rgba(40,40,36,0.25)');
-    // éclats aux angles, fers apparents
-    [[x0, 1], [x1, -1]].forEach(([cx, sd]) => { g.fillStyle = '#3e403b'; g.beginPath(); g.moveTo(cx, fy); g.lineTo(cx + sd * 5, fy); g.lineTo(cx + sd * 2.5, fy + 3); g.lineTo(cx, fy + 5.5); g.closePath(); g.fill(); line(cx + sd * 1.5, fy + 0.5, cx + sd * 1.5, fy - 3, '#6a3a22', 0.6); line(cx + sd * 3.2, fy + 0.5, cx + sd * 3.6, fy - 2.4, '#6a3a22', 0.6); });
-    // porte blindée et sacs au pied
-    rect(x0 + 6, fb - 13, 9, 13, '#2c3034'); rect(x0 + 6.6, fb - 12.4, 7.8, 12.4, '#3a3f44');
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) rect(x0 + 7.6 + i * 2.8, fb - 11 + j * 3, 0.6, 0.6, '#1e2124');
-    g.fillStyle = 'rgba(235,225,190,0.55)'; g.font = '700 4.4px system-ui'; g.fillText('B-1', x1 - 13, fy + 22);
-    [[x1 - 15, 0], [x1 - 9, 0], [x1 - 12, -3.2]].forEach(([bx2, dh]) => { sac3(g, bx2, fb - 2.2 + dh, 0, R0, 3.5, 2.3); });
-    // toit : dalle, rebord, trappe, ventilation
-    g.fillStyle = vgrad(ty, fy, '#7c7e77', '#92948c'); g.fillRect(x0, ty, f * 2, f * 2 * K);
-    rect(x0, ty, f * 2, 2, '#9fa199'); rect(x0, ty, 2, f * 2 * K, '#9fa199'); rect(x1 - 2, ty, 2, f * 2 * K, '#6e706a');
-    rect(x0, fy - 2, f * 2, 2, '#a7a9a1'); rect(x0, fy - 0.4, f * 2, 0.8, 'rgba(0,0,0,0.3)');
-    g.fillStyle = 'rgba(40,46,56,0.35)'; g.beginPath(); g.ellipse(x1 - 9, ty + 9, 5, 2.4, 0.2, 0, Math.PI * 2); g.fill();
-    rect(x0 + 6, ty + 5, 8, 6, '#5a5c57'); rect(x0 + 6, ty + 5, 8, 1, '#4a4c48'); line(x0 + 7, ty + 8, x0 + 13, ty + 8, '#3a3c38', 0.5);
-    rect(x1 - 7, ty + 15, 3, 6, '#4a4c48'); rect(x1 - 7.6, ty + 14, 4.2, 1.6, '#5a5c57');
-  } else {
-    // forteresse : béton armé sombre à étages, fenêtres, porte blindée
-    g.fillStyle = vgrad(fy, fb, '#4a5058', '#30353b'); g.fillRect(x0, fy, f * 2, H2);
-    rect(x0, fy, 1.6, H2, 'rgba(255,255,255,0.08)'); rect(x1 - 2, fy, 2, H2, 'rgba(0,0,0,0.25)');
-    for (let h = 13; h < H2; h += 13) { rect(x0, fb - h - 1.6, f * 2, 1.6, '#555c66'); rect(x0, fb - h, f * 2, 1, 'rgba(0,0,0,0.35)'); }
-    for (let r = 0; r < 3; r++) for (let cc = 0; cc < 4; cc++) {
-      const wx = x0 + 5 + cc * 10.5, wh = 9 + r * 13, lit = (r * 4 + cc) % 5 === 1, board = (r * 4 + cc) % 4 === 2, wy = fb - wh - 7;
-      rect(wx - 0.8, wy - 0.8, 6.6, 8.6, '#262a30');
-      if (lit) { const gr = g.createLinearGradient(0, wy, 0, wy + 7); gr.addColorStop(0, '#f0c070'); gr.addColorStop(1, '#b87a34'); g.fillStyle = gr; g.fillRect(wx, wy, 5, 7); line(wx + 2.5, wy, wx + 2.5, wy + 7, 'rgba(60,36,14,0.7)', 0.5); line(wx, wy + 3.5, wx + 5, wy + 3.5, 'rgba(60,36,14,0.7)', 0.5); }
-      else if (board) { rect(wx, wy, 5, 7, '#13161a'); [0.95, -0.95].forEach(a => { g.save(); g.translate(wx + 2.5, wy + 3.5); g.rotate(a); rect(-4.2, -0.8, 8.4, 1.6, '#8a6a3e'); rect(-4.2, -0.8, 8.4, 0.5, '#a8885a'); g.restore(); }); }
-      else { rect(wx, wy, 5, 7, '#13161a'); line(wx + 0.8, wy + 5.5, wx + 3.5, wy + 1, 'rgba(160,180,200,0.25)', 0.6); }
-      rect(wx - 0.8, wy + 7, 6.6, 0.9, '#5a616b');
-    }
-    rect(x - 5.5, fb - 10, 11, 10, '#22262b'); for (let k = 0; k < 6; k++) rect(x - 5.5 + k * 2, fb - 11.2, 1, 1.2, k % 2 ? '#d8b030' : '#1a1a1a');
-    rect(x - 4.5, fb - 9, 9, 9, '#3a4046'); line(x, fb - 9, x, fb, '#22262b', 0.6);
-    // toit, créneaux du fond, projecteur d'angle
-    g.fillStyle = vgrad(ty, fy, '#4c535c', '#5c636d'); g.fillRect(x0, ty, f * 2, f * 2 * K);
-    for (let k = x0 + 6; k < x1; k += 6) line(k, ty, k, fy, 'rgba(30,34,40,0.45)', 0.5);
-    for (let k = x0; k < x1; k += 9) { rect(k, ty - 4, 5, 4, '#6a717b'); rect(k, ty - 4, 5, 1, '#7c838d'); }
-    rect(x0, ty - 1.4, f * 2, 1.4, '#6a717b');
-    rect(x1 - 6, ty + 2, 4, 3, '#2f343a'); rect(x1 - 5.5, ty + 1, 3, 1.4, '#c8c8b8');
-    rect(x0, fy - 2, f * 2, 2, '#6a717b');
-  }
-  if (G.mods.rockets) { const rx = x - 11, ry = y - 9; boite(g, rx - 7.6, rx + 7.6, ry - 5.4, ry + 5, H2, H2 + 9, '#3a4a38'); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const X = rx - 4 + i * 4, Y = PY(ry + 5, H2 + 2.4 + j * 3.2); disque(g, X, Y, 1.75, 1.75, '#20271f'); disque(g, X, Y, 1.35, 1.35, '#060706'); } RAYE(g, rx - 7.6, PY(ry + 5, H2 + 9), 15.2, 1.1); g.fillStyle = '#4d5f4a'; g.fillRect(rx - 6, PY(ry - 3, H2 + 9), 5, 3); g.fillRect(rx + 1, PY(ry - 3, H2 + 9), 5, 3); g.strokeStyle = 'rgba(10,12,10,0.8)'; g.lineWidth = 0.5; g.strokeRect(rx - 7.6, PY(ry - 5.4, H2 + 9), 15.2, 9 + 10.4 * K); }
-  traiter(c, true, true);
-  BKC = { st: SET.style, key, c, L, Tp, w: R - L, h: B - Tp };
-  return BKC;
+/* =========================================================
+   BASTION (V5.3) : stades 2 à 4 repeints à l'échelle de l'homme (porte de 18, étages de 27)
+   fabBastion peint tout ce qui ne bouge pas, en deux images : le corps, puis le parapet avant qui passe devant l'homme.
+   dm : 0 intact, 1 abîmé (moins des deux tiers des points de vie), 2 éventré (moins du tiers). nt : nuits survécues, comptées à la craie sur le mur.
+   ========================================================= */
+const BL = 37, BHT = 34, BBS = 17;
+const etatBastion = () => { const k = G.hp / bunkerMax(); return k < 0.34 ? 2 : k < 0.67 ? 1 : 0; };
+const rivet = (g, x, y) => { disque(g, x + 0.2, y + 0.25, 0.62, 0.62, 'rgba(0,0,0,0.55)'); disque(g, x, y, 0.5, 0.5, '#8b939b'); disque(g, x - 0.15, y - 0.18, 0.2, 0.2, '#d5dbe0'); };
+// plaque d'acier rivetée, de (x0, h1) à (x1, h0) sur la façade
+function plaque(g, R, x0, x1, h0, h1, c, y) { const a = PY(y, h1), b = PY(y, h0), gr = g.createLinearGradient(0, a, 0, b); gr.addColorStop(0, shade(c, 18)); gr.addColorStop(0.5, c); gr.addColorStop(1, shade(c, -18)); g.fillStyle = gr; g.fillRect(x0, a, x1 - x0, b - a); for (let i = 0; i < 5; i++) { g.fillStyle = R() < 0.5 ? 'rgba(12,14,18,0.14)' : 'rgba(210,220,230,0.07)'; g.fillRect(x0 + R() * (x1 - x0) * 0.7, a + R() * (b - a), 2 + R() * 7, 0.5 + R() * 1.4); } g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(x0, a, x1 - x0, 0.5); g.fillRect(x0, a, 0.5, b - a); g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(x0, b - 0.6, x1 - x0, 0.6); g.fillRect(x1 - 0.6, a, 0.6, b - a); const nx = Math.max(2, Math.round((x1 - x0) / 4.6)); for (let i = 0; i <= nx; i++) { const x = lerp(x0 + 1.4, x1 - 1.4, i / nx); rivet(g, x, a + 1.5); rivet(g, x, b - 1.7); } const gr2 = g.createLinearGradient(0, a, 0, b); gr2.addColorStop(0, 'rgba(126,66,34,0.5)'); gr2.addColorStop(1, 'rgba(126,66,34,0)'); g.fillStyle = gr2; for (let i = 0; i < 2; i++) g.fillRect(x0 + 1.2 + R() * (x1 - x0 - 3), a + 1.6, 0.7 + R(), (b - a) * (0.4 + R() * 0.5)); }
+// meurtrière : redans qui rentrent vers la fente, auvent, canon qui dépasse
+function fente(g, x0, x1, h0, h1, c, y, canon) { for (let i = 0; i < 3; i++) { const e = i * 0.9; g.fillStyle = shade(c, [16, -14, -40][i]); g.fillRect(x0 + e * 1.4, PY(y, h1) + e, x1 - x0 - e * 2.8, h1 - h0 - e * 2); g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x0 + e * 1.4, PY(y, h1) + e, x1 - x0 - e * 2.8, 0.6); } g.fillStyle = '#050506'; g.fillRect(x0 + 3.4, PY(y, h1) + 2.4, x1 - x0 - 6.8, h1 - h0 - 4.6); if (canon != null) { const cy = PY(y, (h0 + h1) / 2 - 0.2); poutre(g, canon, cy, canon - 1.4, cy + 4.4, 1.3, '#2b2f34'); disque(g, canon - 1.5, cy + 4.6, 0.9, 0.7, '#0a0b0c'); } g.fillStyle = shade(c, 34); g.fillRect(x0 - 0.6, PY(y, h1) - 1, x1 - x0 + 1.2, 1.2); g.fillStyle = 'rgba(0,0,0,0.42)'; g.fillRect(x0 - 0.6, PY(y, h1) + 0.2, x1 - x0 + 1.2, 0.9); }
+// porte blindée à taille d'homme : un ou deux vantaux, volant, judas, gonds
+function blindee(g, R, x, w, h, c, y, deux) {
+  const b = PY(y), t = PY(y, h), l = x - w / 2; g.fillStyle = '#14171a'; g.fillRect(l - 1.8, t - 1.8, w + 3.6, h + 1.8); g.fillStyle = '#59616a'; g.fillRect(l - 1.8, t - 1.8, w + 3.6, 0.8); g.fillRect(l - 1.8, t - 1.8, 0.8, h + 1.8); (deux ? [[l, l + w / 2 - 0.3], [l + w / 2 + 0.3, l + w]] : [[l, l + w]]).forEach(([a, z], i) => { plaque(g, R, a, z, 0, h, c, y); g.fillStyle = shade(c, -26); g.fillRect(a + 1.8, t + h * 0.3, z - a - 3.6, h * 0.16); g.fillStyle = 'rgba(255,255,255,0.14)'; g.fillRect(a + 1.8, t + h * 0.46, z - a - 3.6, 0.5); g.fillStyle = shade(c, -26); g.fillRect(a + 1.8, t + h * 0.72, z - a - 3.6, h * 0.14); const m = (a + z) / 2; g.fillStyle = '#060708'; g.fillRect(m - 1.7, t + h * 0.17, 3.4, 1.1); g.fillStyle = '#9aa2aa'; g.fillRect(m - 2.1, t + h * 0.17 - 0.7, 4.2, 0.6); const gx = i || !deux ? z - 0.4 : a - 0.6; g.fillStyle = '#7b838b'; [0.14, 0.5, 0.84].forEach(k => g.fillRect(gx, t + h * k, 1.1, 1.9)); });
+  const vx = deux ? x : x - w * 0.24, vy = t + h * 0.58, r = deux ? 2.7 : 2; g.strokeStyle = '#111315'; g.lineWidth = 1.5; g.beginPath(); g.arc(vx, vy + 0.3, r, 0, 7); g.stroke(); g.strokeStyle = '#c9a23a'; g.lineWidth = 0.75; g.beginPath(); g.arc(vx, vy, r, 0, 7); for (let k = 0; k < 3; k++) { const a = k * 1.047 + 0.4; g.moveTo(vx - Math.cos(a) * r, vy - Math.sin(a) * r); g.lineTo(vx + Math.cos(a) * r, vy + Math.sin(a) * r); } g.stroke(); disque(g, vx, vy, 0.7, 0.7, '#e2c26a'); g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(l, b - 0.9, w, 0.9);
 }
-function drawBunker() {
-  const lv = G.bunkerLv, x = BX, y = BY;
-  if (lv <= 1) {
-    shadowAt(x, y, lv ? 24 : 21, lv ? 16 : 11); const so = poste('fort', lv); poser(so, 0, x, y); poser(so, 1, x, y);
-    drawHero(() => poser(so, 2, x, y));
-    return;
+// les nuits survécues, à la craie, par paquets de cinq
+function batons(g, R, x, y, n, par, ech) { g.save(); g.lineCap = 'round'; for (let i = 0; i < n; i++) { const p = Math.floor(i / 5), k = i % 5, X = x + (p % par) * 5.4 * ech, Y = y + Math.floor(p / par) * 4.3 * ech; g.strokeStyle = `rgba(236,232,218,${0.72 + R() * 0.25})`; g.lineWidth = 0.48 * ech; g.beginPath(); if (k < 4) { const j = (R() - 0.5) * 0.4; g.moveTo(X + k * 0.95 * ech + j, Y); g.lineTo(X + k * 0.95 * ech - j, Y + 2.9 * ech); } else { g.moveTo(X - 0.6 * ech, Y + 2.3 * ech); g.lineTo(X + 3.5 * ech, Y + 0.5 * ech); } g.stroke(); } g.restore(); }
+// main sanglante plaquée puis traînée vers le bas ; griffures ; lézarde ; impact
+function mainS(g, R, x, y, s) { const a = (R() - 0.5) * 0.9, c = `rgba(${112 + R() * 30},14,10,${0.62 + R() * 0.3})`; g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); g.fillStyle = c; g.beginPath(); g.ellipse(0, 0, 1.05, 1.25, 0, 0, 7); g.fill(); g.strokeStyle = c; g.lineCap = 'round'; g.lineWidth = 0.52; [[-0.9, -0.6, -1.7, -1.5], [-0.45, -1, -0.8, -2.7], [0.1, -1.1, 0.15, -3], [0.6, -0.9, 0.95, -2.5], [0.9, 0.1, 1.9, -0.5]].forEach(([p, q, u, v]) => { g.beginPath(); g.moveTo(p, q); g.lineTo(u, v); g.stroke(); }); const L = 2 + R() * 5.5, gr = g.createLinearGradient(0, 0.6, 0, L + 1); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(112,14,10,0)'); g.fillStyle = gr; [-0.8, -0.1, 0.55].forEach(d => g.fillRect(d, 0.6, 0.5, L * (0.6 + R() * 0.4))); g.restore(); }
+function griffes(g, R, x, y, l) { const a = 1.1 + (R() - 0.5) * 0.7; for (let k = 0; k < 4; k++) { const X = x + k * 1.25, q = l * (0.75 + R() * 0.4); g.lineCap = 'round'; trait(g, X, y, X + Math.cos(a) * q * 0.4, y + Math.sin(a) * q, 'rgba(12,10,8,0.62)', 0.7); trait(g, X + 0.35, y + 0.1, X + Math.cos(a) * q * 0.4 + 0.35, y + Math.sin(a) * q, 'rgba(235,228,210,0.3)', 0.3); } }
+function lezarde(g, R, x, y, a, l, br) { const P = [[x, y]]; let m = R() < 0.5 ? 1 : -1; for (let i = 0; i < l; i++) { const q = a + m * (0.35 + R() * 0.65), d = 1.2 + R() * 2.2; m = -m; x += Math.cos(q) * d; y += Math.sin(q) * d; P.push([x, y]); if (!br && R() < 0.3) lezarde(g, R, x, y, q + (R() < 0.5 ? 0.9 : -0.9), 2 + Math.floor(R() * 2), 1); } for (let i = 1; i < P.length; i++) { const w = (br ? 0.36 : 0.62) * (1 - i / P.length * 0.7); trait(g, P[i - 1][0] + 0.4, P[i - 1][1] + 0.3, P[i][0] + 0.4, P[i][1] + 0.3, 'rgba(236,232,220,0.26)', w * 0.7); trait(g, P[i - 1][0], P[i - 1][1], P[i][0], P[i][1], 'rgba(8,8,8,0.8)', w); } }
+const impact = (g, x, y, r, R) => { g.fillStyle = 'rgba(214,208,194,0.34)'; g.beginPath(); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28, q = r * (1.3 + R() * 0.9); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q * 0.9); } g.fill(); disque(g, x, y, r * 0.95, r * 0.8, 'rgba(12,11,10,0.86)'); g.strokeStyle = 'rgba(238,232,216,0.4)'; g.lineWidth = r * 0.3; g.beginPath(); g.ellipse(x, y, r * 0.95, r * 0.8, 0, 0.5, 2.4); g.stroke(); };
+// dégâts : peints seulement là où il y a déjà un mur
+function degats(g, R, lv, dm, H) {
+  if (!dm) return; const y = 23, b = PY(y), w = 21, e = lv === 3 ? 24.2 : 23; g.save(); chemin(g, [[-23, b - H], [23, b - H], [23, b - 5.4], [e, b + 0.6], [-e, b + 0.6], [-23, b - 5.4]]); g.clip(); g.globalCompositeOperation = 'source-atop';
+  for (let i = 0; i < (dm > 1 ? 7 : 4); i++) lezarde(g, R, (R() - 0.5) * 2 * w, b - 3 - R() * (H - 5), R() * 6.28, lv === 2 ? 2 : 6 + Math.floor(R() * 5)); for (let i = 0; i < (dm > 1 ? 22 : 11); i++) impact(g, (R() - 0.5) * 2 * w, b - 2 - R() * (H - 4), 0.4 + R() * 0.62, R);
+  for (let i = 0; i < (dm > 1 ? 5 : 2); i++) griffes(g, R, -w + R() * (w * 2 - 5), b - 8 - R() * 9, 4 + R() * 3); for (let i = 0; i < (dm > 1 ? 15 : 7); i++) mainS(g, R, (R() - 0.5) * 2 * w, b - 5 - R() * 12, 0.9 + R() * 0.5);
+  let gr = g.createLinearGradient(0, b - (dm > 1 ? 9 : 5), 0, b); gr.addColorStop(0, 'rgba(70,10,8,0)'); gr.addColorStop(1, `rgba(70,10,8,${dm > 1 ? 0.62 : 0.4})`); g.fillStyle = gr; g.fillRect(-26, b - 10, 52, 10);
+  if (dm > 1) { [[-15, 6, 13], [17, H * 0.62, 12]].forEach(([x, h, r]) => { gr = g.createRadialGradient(x, b - h, 1, x, b - h, r); gr.addColorStop(0, 'rgba(8,7,6,0.85)'); gr.addColorStop(1, 'rgba(8,7,6,0)'); g.fillStyle = gr; g.fillRect(x - r, b - h - r, r * 2, r * 2); });
+    // brèche : trou, fers tordus, planches clouées à la hâte
+    const X = 15, Y = b - 7.4; g.beginPath(); for (let k = 0; k < 13; k++) { const a = k / 13 * 6.28, q = 0.75 + R() * 0.45; g.lineTo(X + Math.cos(a) * 6.4 * q, Y + Math.sin(a) * 6 * q); } g.closePath(); g.fillStyle = '#050505'; g.fill(); g.strokeStyle = 'rgba(190,184,168,0.45)'; g.lineWidth = 0.8; g.stroke(); if (lv > 2) { g.strokeStyle = '#7a4630'; g.lineWidth = 0.7; [-3, 0, 3.2].forEach(d => { g.beginPath(); g.moveTo(X + d, Y - 6); g.quadraticCurveTo(X + d + (R() - 0.5) * 5, Y - 1, X + d + (R() - 0.5) * 3, Y + 1 + R() * 3); g.stroke(); }); } [[-0.28, -2.6], [0.2, 1.6]].forEach(([a, d]) => { g.save(); g.translate(X, Y + d); g.rotate(a); g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(-8, -0.9, 16, 3); g.fillStyle = '#7d5f3a'; g.fillRect(-8, -1.4, 16, 2.7); g.fillStyle = 'rgba(255,230,190,0.25)'; g.fillRect(-8, -1.4, 16, 0.5); g.fillStyle = '#17130d'; [-7, 6.4].forEach(q => g.fillRect(q, -0.4, 0.7, 0.7)); g.restore(); }); }
+  g.restore();
+}
+MATS.casemate = ['#7e807a', '#64665f', '#94968e', '#4b4d48']; MATS.donjon = ['#565d64', '#40464c', '#69717a', '#2b2f34'];
+function fabBastion(lv, S, o) {      // o : dm, nt, rk (caisson de roquettes), fl (trappe du lance-flammes)
+  const H = HERO_H[lv], y = 23, up = 18.4 + H + BHT, w = Math.ceil(BL * 2 * S), h = Math.ceil((up + 18.4 + BBS) * S), C = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }), g = C[0].getContext('2d'), a = C[1].getContext('2d'), R = mulberry(lv * 97 + 13), B = MATS.beton;
+  [g, a].forEach(q => { q.setTransform(S, 0, 0, S, BL * S, (up - TOP) * S); q.lineCap = 'round'; q.lineJoin = 'round'; }); const b = PY(y), t = PY(y, H), ty = PY(-y, H), rect = (x, yy, ww, hh, c) => { g.fillStyle = c; g.fillRect(x, yy, ww, hh); }, bet = (mat, x0, x1, h0, h1) => { MATS.beton = MATS[mat]; g.save(); g.beginPath(); g.rect(x0, PY(y, h1), x1 - x0, h1 - h0); g.clip(); texture(g, R, x0, x1, PY(y, h1), PY(y, h0), 'beton'); g.restore(); MATS.beton = B; };
+  let gr = g.createRadialGradient(0, 0, 12, 0, 0, 34); gr.addColorStop(0, 'rgba(0,0,0,0.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.save(); g.translate(3, b); g.scale(1, 0.3); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 34, 0, 7); g.fill(); g.restore();
+  // trappe du lance-flammes, dans le mur
+  const trappe = (x, hh) => { rect(x - 6.4, PY(y, hh + 5), 12.8, 10, '#14171a'); rect(x - 6.4, PY(y, hh + 5), 12.8, 0.9, '#6a727a'); rect(x - 5.2, PY(y, hh + 3.8), 10.4, 7.4, '#060606'); g.save(); g.beginPath(); g.rect(x - 6.4, PY(y, hh - 3.4), 12.8, 1.8); g.clip(); RAYE(g, x - 6.4, PY(y, hh - 3.4), 12.8, 1.8); g.restore(); };
+  const lampe = (x, hh) => { gr = g.createRadialGradient(x, PY(y, hh), 0.5, x, PY(y, hh), 8); gr.addColorStop(0, 'rgba(255,206,120,0.6)'); gr.addColorStop(1, 'rgba(255,206,120,0)'); g.fillStyle = gr; g.fillRect(x - 8, PY(y, hh) - 8, 16, 16); rect(x - 1.5, PY(y, hh + 2.2), 3, 1.1, '#22262a'); disque(g, x, PY(y, hh), 1.35, 1.7, '#ffdf9a'); g.strokeStyle = '#2a2e33'; g.lineWidth = 0.35; g.beginPath(); g.moveTo(x, PY(y, hh + 1.6)); g.lineTo(x, PY(y, hh - 1.8)); g.moveTo(x - 1.4, PY(y, hh)); g.lineTo(x + 1.4, PY(y, hh)); g.stroke(); };
+  const echelle = (x, h0, h1) => { [-1.9, 1.9].forEach(d => trait(g, x + d, PY(y, h0), x + d, PY(y, h1), '#1b1e21', 1.3)); [-1.9, 1.9].forEach(d => trait(g, x + d - 0.15, PY(y, h0), x + d - 0.15, PY(y, h1), '#8a9198', 0.6)); for (let k = h0 + 2; k < h1; k += 3.2) { trait(g, x - 1.9, PY(y, k) + 0.4, x + 1.9, PY(y, k) + 0.4, 'rgba(0,0,0,0.6)', 0.7); trait(g, x - 1.9, PY(y, k), x + 1.9, PY(y, k), '#9aa1a8', 0.6); } };
+  if (lv === 2) {
+    rect(-23, t, 46, H, '#3f3524'); for (let r = 0; r < 5; r++) { const cy = b - 2.3 - r * 4.15, dec = r % 2 ? 4.4 : 0; for (let k = -1; k < 7; k++) { const cx = -19 + dec + k * 8.5; if (cx < -22.5 || cx > 22.5) continue; sac3(g, clamp(cx, -19.6, 19.6), cy, 0, R, 4.7, 2.55); } }
+    // créneaux de tir sous linteau de bois
+    [[-20.4, -8.6], [8.6, 20.4]].forEach(([p, q], i) => { rect(p, PY(y, 15.4), q - p, 3.6, '#0b0906'); rect(p, PY(y, 12.2), q - p, 0.8, '#a08a5c'); boite(g, p - 1.2, q + 1.2, 22, 23.6, 15.2, 17.2, '#6b4b2a'); if (i || !o.fl) { const cx = (p + q) / 2, cy = PY(y, 13.8); poutre(g, cx, cy, cx + (i ? 1.8 : -1.8), cy + 4.2, 1.2, '#2b2f34'); disque(g, cx + (i ? 1.9 : -1.9), cy + 4.5, 0.85, 0.65, '#08090a'); } });
+    // entrée enterrée : marches, couverture tirée, lanterne
+    rect(-6, PY(y, 16), 12, 16, '#0a0806'); gr = g.createRadialGradient(3, PY(y, 9), 0.4, 3, PY(y, 9), 8.5); gr.addColorStop(0, 'rgba(255,184,92,0.75)'); gr.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gr; g.fillRect(-6, PY(y, 16), 12, 16); rect(-6, PY(y, 1.5), 12, 1.5, '#5b452b'); rect(-5.2, PY(y, 3.2), 10.4, 1.6, '#3f2f1d'); rect(-4.4, PY(y, 4.6), 8.8, 1.3, '#291e12');
+    g.fillStyle = '#4e5637'; g.beginPath(); g.moveTo(-6, PY(y, 16)); g.lineTo(0.6, PY(y, 16)); g.quadraticCurveTo(-0.4, PY(y, 9), -3, PY(y, 2.6)); g.lineTo(-6, PY(y, 1.8)); g.fill(); g.strokeStyle = 'rgba(20,24,12,0.55)'; g.lineWidth = 0.6; [-4.6, -2.8, -1].forEach((x, i) => { g.beginPath(); g.moveTo(x, PY(y, 16)); g.quadraticCurveTo(x - 0.2, PY(y, 9), x - 1 - i * 0.5, PY(y, 3)); g.stroke(); }); trait(g, 3.2, PY(y, 16), 3.2, PY(y, 11.6), '#1a1410', 0.5); rect(2.1, PY(y, 11.6), 2.2, 3, '#ffd98c'); rect(1.8, PY(y, 12), 2.8, 0.7, '#2b2d30'); rect(1.8, PY(y, 8.7), 2.8, 0.7, '#2b2d30');
+    [-6.8, 6.8].forEach(x => poutre(g, x, b + 0.6, x, PY(y, 16.6), 2.4, '#6b4b2a')); boite(g, -9.4, 9.4, 21.6, 24.4, 16, 18.6, '#75532f'); g.fillStyle = 'rgba(238,232,206,0.82)'; g.font = '700 2.6px system-ui'; g.textAlign = 'center'; g.fillText('ABRI 1', 0, PY(24.4, 16.5));
+    // au pied : caisse, jerrican, pelle, planche des nuits
+    caisse(g, R, 12.4, 20, 24, 29, 0, 5, '#4c5634', 'rgba(232,222,176,0.7)'); boite(g, 21, 24.2, 25, 27.6, 0, 6, '#5c2f22'); trait(g, 21.4, PY(27.6, 1), 23.8, PY(27.6, 5), 'rgba(0,0,0,0.4)', 0.5); trait(g, 21.4, PY(27.6, 5), 23.8, PY(27.6, 1), 'rgba(0,0,0,0.4)', 0.5); poutre(g, -22.6, PY(27, 0), -19.8, PY(24, 13), 0.9, '#8b6a42'); g.fillStyle = '#7d858c'; g.beginPath(); g.ellipse(-22.8, PY(27, -0.4), 1.7, 2.3, 0.2, 0, 7); g.fill();
+    if (o.nt) { g.save(); g.translate(-14.4, PY(y, 8.6)); g.rotate(-0.03); g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(-6.6, -2.8, 13.8, 8.6); g.fillStyle = '#5b4327'; g.fillRect(-7, -3.2, 13.8, 8.4); g.fillStyle = 'rgba(255,230,190,0.16)'; g.fillRect(-7, -3.2, 13.8, 0.5); g.fillStyle = 'rgba(20,12,6,0.5)'; g.fillRect(-7, 0.9, 13.8, 0.4); batons(g, R, -5.7, -2.2, Math.min(o.nt, o.nt > 20 ? 40 : 20), o.nt > 20 ? 5 : 2, o.nt > 20 ? 0.46 : 0.86); g.restore(); }
+    // toit : plancher, parapets, caisses, filet
+    planches(g, R, -23, 23, -23, 23, H, '#7d5c38', 11); for (let i = 0; i < 26; i++) { g.fillStyle = R() < 0.5 ? 'rgba(30,20,10,0.22)' : 'rgba(180,150,104,0.18)'; g.fillRect(-20 + R() * 40, ty + R() * 35, 1 + R() * 3, 0.5 + R()); } gr = g.createLinearGradient(0, ty, 0, ty + 12); gr.addColorStop(0, 'rgba(0,0,0,0.42)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(-23, ty, 46, 12);
+    for (let k = ty + 6; k < t - 1; k += 6.6) [-20.8, 20.8].forEach(x => sac3(g, x, k, Math.PI / 2, R, 3.9, 2.5)); for (let r = 0; r < 2; r++) for (let k = 0; k < 6 - r; k++) sac3(g, -19 + r * 3.8 + k * 7.6, ty + 0.6 - r * 3.6, 0, R, 4.3, 2.5); caisse(g, R, -17.4, -9.4, -15, -9, H, H + 5.4, '#4c5634', 'rgba(232,222,176,0.7)'); caisse(g, R, -16.6, -10.6, -14, -10, H + 5.4, H + 9.4, '#5a4a2c', 'rgba(232,222,176,0.6)'); boite(g, -17.6, -11.4, 9, 15, H, H + 0.8, '#3b2c1b'); [-16.6, -12.6].forEach(x => poutre(g, x, PY(12, H), x, PY(12, H + 6), 0.9, '#8b6a42')); trait(g, -16.6, PY(12, H + 4.4), -12.6, PY(12, H + 4.4), '#a4814f', 0.8);
+    filet(g, R, [6, ty - 1, 25, ty + 1, 26, ty + 15, 9, ty + 9], 44); couche(g, -18.4, 3, -23, H + 4.4, 1);
+  } else if (lv === 3) {
+    bet('casemate', -23, 23, 0, H); g.save(); g.beginPath(); g.rect(-23, t, 46, H); g.clip(); [['rgba(74,84,52,0.42)', [[-23, 21, 9], [9, 6, 10], [20, 25, 8]]], ['rgba(88,64,42,0.36)', [[-9, 12, 8], [16, 15, 7], [-20, 4, 7]]]].forEach(([c, L]) => { g.fillStyle = c; L.forEach(([x, hh, r]) => { g.beginPath(); for (let k = 0; k <= 12; k++) { const q = k / 12 * 6.28, e = r * (0.75 + R() * 0.5); g.lineTo(x + Math.cos(q) * e * 1.35, PY(y, hh) + Math.sin(q) * e * 0.7); } g.fill(); }); }); g.restore();
+    // pied de mur épais
+    chemin(g, [[-24.6, b + 1], [24.6, b + 1], [23, PY(y, 5.4)], [-23, PY(y, 5.4)]]); gr = g.createLinearGradient(0, PY(y, 5.4), 0, b + 1); gr.addColorStop(0, '#9a9c93'); gr.addColorStop(0.2, '#7f817a'); gr.addColorStop(1, '#4e504b'); g.fillStyle = gr; g.fill(); trait(g, -23, PY(y, 5.4), 23, PY(y, 5.4), 'rgba(0,0,0,0.3)', 0.4);
+    fente(g, -20, 20, 21, 27.6, '#84867f', y, 15.4); for (let i = 0; i < 5; i++) { const x = -17 + i * 8 + R() * 3; gr = g.createLinearGradient(0, PY(y, 21), 0, PY(y, 8)); gr.addColorStop(0, 'rgba(116,62,30,0.5)'); gr.addColorStop(1, 'rgba(116,62,30,0)'); g.fillStyle = gr; g.fillRect(x, PY(y, 21), 1.2, 6 + R() * 8); }
+    // éclats aux angles, fers apparents
+    [[-23, 1], [23, -1]].forEach(([x, m]) => { chemin(g, [[x, t], [x + m * 5, t], [x + m * 2.5, t + 3], [x, t + 5.5]]); g.fillStyle = '#3e403b'; g.fill(); trait(g, x + m * 1.5, t + 0.5, x + m * 1.5, t - 3, '#7a4630', 0.7); trait(g, x + m * 3.2, t + 0.5, x + m * 3.8, t - 2.4, '#7a4630', 0.7); });
+    blindee(g, R, 0, 11, 18.4, '#4a5158', y); lampe(9, 17); if (o.fl) trappe(-13, 13.5); g.fillStyle = 'rgba(238,230,196,0.72)'; g.font = '800 5.6px system-ui'; g.textAlign = 'center'; if (!o.fl) g.fillText('B-1', -14.4, PY(y, 11)); if (o.nt) batons(g, R, 10, PY(y, 14.4), Math.min(o.nt, 45), o.nt > 20 ? 4 : 2, o.nt > 20 ? 0.5 : 0.86);
+    [[12, 0], [19, 0], [15.6, 3.4]].forEach(([x, d]) => sac3(g, x, PY(26, 1.6) - d, 0, R, 3.9, 2.4)); [[-19.4, 0], [-12.4, 0]].forEach(([x, d]) => sac3(g, x, PY(26, 1.6) - d, 0, R, 3.9, 2.4));
+    // toit : dalle, rebords, trappe ouverte, champignon d'aération, caisses, flaque
+    gr = g.createLinearGradient(0, ty, 0, t); gr.addColorStop(0, '#6f716a'); gr.addColorStop(1, '#94968e'); g.fillStyle = gr; g.fillRect(-23, ty, 46, 36.8); g.fillStyle = 'rgba(40,42,38,0.28)'; [-7.6, 7.6].forEach(x => g.fillRect(x, ty, 0.5, 36.8)); [12, 24].forEach(d => g.fillRect(-23, ty + d, 46, 0.5)); for (let i = 0; i < 30; i++) { g.fillStyle = R() < 0.5 ? 'rgba(30,30,26,0.2)' : 'rgba(220,220,208,0.16)'; g.fillRect(-21 + R() * 42, ty + 2 + R() * 33, 0.8 + R() * 3, 0.5 + R()); }
+    boite(g, -23, 23, -23, -20.6, H, H + 3.4, '#8f918a'); [-23, 20.8].forEach(x => boite(g, x, x + 2.2, -21, 22, H, H + 3.4, '#8f918a')); couche(g, -23, 23, -21.4, H + 3.4, 1.4); g.fillStyle = 'rgba(38,46,56,0.4)'; g.beginPath(); g.ellipse(11, ty + 14, 5.6, 2.3, 0.2, 0, 7); g.fill();
+    boite(g, -18.6, -10, -15, -7.6, H, H + 1, '#4b4e4a'); rect(-17.4, PY(-14, H + 1), 6.2, 4.6, '#0a0b0b'); boite(g, -18.6, -10, -16.4, -15, H + 0.6, H + 8, '#5b6168'); rivet(g, -17, PY(-15, H + 6.6)); rivet(g, -11.6, PY(-15, H + 6.6)); futCyl(g, 16, -6, 1.7, H, H + 4.4, '#5b6168'); disque(g, 16, PY(-6, H + 5), 3.1, 1.6, '#23272b'); disque(g, 16, PY(-6, H + 5.7), 2.9, 1.4, '#7d858c'); caisse(g, R, -18.6, -11.4, 5, 10.4, H, H + 5, '#4c5634', 'rgba(232,222,176,0.7)');
+  } else {
+    // rez-de-chaussée de béton, étage blindé
+    bet('donjon', -23, 23, 0, 29); plaque(g, R, -23, -9.6, 0, 8.6, '#4b545d', y); plaque(g, R, 9.6, 23, 0, 8.6, '#4b545d', y); [[-23, -7.8], [-7.8, 7.8], [7.8, 23]].forEach(([p, q]) => plaque(g, R, p, q, 29, H - 6, '#55606b', y));
+    gr = g.createLinearGradient(0, PY(y, 28), 0, PY(y, 20)); gr.addColorStop(0, 'rgba(0,0,0,0.62)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(-23, PY(y, 28), 46, 8);
+    // portail, bandeau rayé, lampe, nuits
+    blindee(g, R, 0, 15, 20, '#4a535c', y, true); RAYE(g, -9.4, PY(y, 24.4), 18.8, 2.5); rect(-9.4, PY(y, 24.4), 18.8, 0.4, 'rgba(255,255,255,0.35)'); lampe(12.4, 20.6); if (o.fl) trappe(-15.4, 17); if (o.nt) batons(g, R, 11.6, PY(y, 16.6), Math.min(o.nt, 60), o.nt > 10 ? 4 : 2, o.nt > 10 ? 0.5 : 0.86); if (!o.fl) echelle(-19.4, 1, 29);
+    // étage : meurtrières, porte de la passerelle, nom du lieu
+    fente(g, -20.4, -8.2, 37.4, 43, '#5b6671', y, -13.6); fente(g, 8.2, 20.4, 37.4, 43, '#5b6671', y, 15);
   }
-  const f = 23, H2 = HERO_H[lv], x0 = x - f, x1 = x + f, y0 = y - f, y1 = y + f;
+  if (lv === 4) {
+    // la porte de l'étage est peinte à sa hauteur
+    const Y0 = PY(y, 29); g.save(); g.beginPath(); g.rect(-8, PY(y, 47), 16, 18); g.clip(); g.translate(0, -29); blindee(g, R, 0, 9, 16.4, '#5c6771', y); g.restore();
+    rect(-23, PY(y, H), 46, 6.2, '#2f353b'); rect(-23, PY(y, H - 6), 46, 0.7, 'rgba(0,0,0,0.5)'); g.fillStyle = 'rgba(232,220,176,0.88)'; g.font = '800 4.3px system-ui'; g.textAlign = 'center'; const tx = [...'DERNIER BASTION'], esp = 0.5, lt = tx.reduce((q, k) => q + g.measureText(k).width + esp, -esp), ke = Math.min(1, 40 / lt); g.save(); g.translate(0, PY(y, H - 4.7)); g.scale(ke, ke); let xx = -lt / 2; for (const q of tx) { const m = g.measureText(q).width; g.fillText(q, xx + m / 2, 0); xx += m + esp; } g.restore();
+    // passerelle : console, caillebotis, garde-corps, sacs, boîtes de conserve en alarme
+    [-20, 0, 20].forEach(x => poutre(g, x, PY(y, 22.6), x, PY(30, 28.2), 1.6, '#3a4148')); boite(g, -25, 25, 23, 30, 28, 29.6, '#59626b'); g.strokeStyle = 'rgba(16,18,20,0.5)'; g.lineWidth = 0.35; g.beginPath(); for (let x = -24; x < 25; x += 1.7) { g.moveTo(x, PY(23, 29.6)); g.lineTo(x, PY(30, 29.6)); } g.stroke(); [[-15, 0], [15.4, 0]].forEach(([x]) => { sac3(g, x - 3.4, PY(28, 31.4), 0, R, 3.7, 2.3); sac3(g, x + 3.4, PY(28, 31.4), 0, R, 3.7, 2.3); }); for (let x = -24; x <= 24.1; x += 8) poutre(g, x, PY(30, 29.6), x, PY(30, 37), 0.9, '#7c858d'); [33.2, 37].forEach(hh => { trait(g, -24.4, PY(30, hh) + 0.5, 24.4, PY(30, hh) + 0.5, 'rgba(0,0,0,0.5)', 1); trait(g, -24.4, PY(30, hh), 24.4, PY(30, hh), '#98a1a9', 0.7); }); [[-10, 1.2], [-4, 2], [3.6, 1.8], [9.6, 1.1]].forEach(([x, d]) => { trait(g, x, PY(30, 33.2), x, PY(30, 33.2) + d, '#1b1d1f', 0.35); rect(x - 0.7, PY(30, 33.2) + d, 1.4, 1.8, '#a5563a'); rect(x - 0.7, PY(30, 33.2) + d, 1.4, 0.4, '#c9ced2'); }); couche(g, -24.6, 24.6, 27, 29.6, 0.9);
+    // toit d'acier, créneaux du fond, trappe, caisses, projecteurs, câble
+    gr = g.createLinearGradient(0, ty, 0, t); gr.addColorStop(0, '#434b53'); gr.addColorStop(1, '#69737d'); g.fillStyle = gr; g.fillRect(-23, ty, 46, 36.8); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = -23 + i * 11.5, Y = ty + j * 12.3; g.fillStyle = `rgba(${R() < 0.5 ? '14,16,20' : '200,210,220'},0.07)`; g.fillRect(x, Y, 11.5, 12.3); g.strokeStyle = 'rgba(14,16,20,0.5)'; g.lineWidth = 0.45; g.strokeRect(x, Y, 11.5, 12.3); [[1.2, 1.2], [10.3, 1.2], [1.2, 11.1], [10.3, 11.1]].forEach(([p, q]) => rivet(g, x + p, Y + q)); }
+    for (let x = -23; x < 22; x += 9.25) boite(g, x, x + 5.4, -23, -19.8, H, H + 6, '#626c76', '#7d8791'); boite(g, -23, 23, -23, -21.4, H, H + 2.2, '#626c76', '#7d8791'); [-23, 20.8].forEach(x => boite(g, x, x + 2.2, -20, 22, H, H + 3, '#626c76', '#7d8791')); couche(g, -23, 23, -21.6, H + 2.2, 1.3);
+    boite(g, -18.4, -10.4, 6, 13, H, H + 1, '#3c434a'); rect(-17.2, PY(7, H + 1), 5.6, 4.4, '#08090a'); rivet(g, -17.6, PY(13, H + 0.5)); caisse(g, R, 9, 16.6, -15, -9.4, H, H + 5.2, '#4c5634', 'rgba(232,222,176,0.7)'); caisse(g, R, 10.4, 15.4, -14, -10.4, H + 5.2, H + 8.6, '#5a4a2c', 'rgba(232,222,176,0.6)');
+    [-19.4, 19.4].forEach(x => { poutre(g, x, PY(17, H), x, PY(17, H + 5.4), 1.3, '#2b3036'); boite(g, x - 2.8, x + 2.8, 15.4, 18.4, H + 5, H + 9.6, '#343b42', '#59636c'); disque(g, x, PY(18.4, H + 7.2), 2, 2, '#1a1d20'); disque(g, x, PY(18.4, H + 7.2), 1.6, 1.6, '#e9e2c4'); });
+    poutre(g, 18.6, PY(-17, H), 18.6, PY(-17, H + 27), 1.1, '#454d55'); [8, 15, 21].forEach(k => trait(g, 15.6, PY(-17, H + k), 21.6, PY(-17, H + k), '#5d666f', 0.6)); trait(g, 18.6, PY(-17, H + 20), 9, PY(-20, H + 1), 'rgba(16,18,20,0.7)', 0.4); trait(g, 18.6, PY(-17, H + 20), 24, PY(-4, H + 2), 'rgba(16,18,20,0.7)', 0.4);
+  }
+  if (o.rk) { const rx = -11, ry = -9; boite(g, rx - 7.6, rx + 7.6, ry - 5.4, ry + 5, H, H + 9, '#3a4a38'); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const X = rx - 4 + i * 4, Y = PY(ry + 5, H + 2.4 + j * 3.2); disque(g, X, Y, 1.75, 1.75, '#20271f'); disque(g, X, Y, 1.35, 1.35, '#060706'); } RAYE(g, rx - 7.6, PY(ry + 5, H + 9), 15.2, 1.1); g.fillStyle = '#4d5f4a'; g.fillRect(rx - 6, PY(ry - 3, H + 9), 5, 3); g.fillRect(rx + 1, PY(ry - 3, H + 9), 5, 3); g.strokeStyle = 'rgba(10,14,10,0.7)'; g.lineWidth = 0.5; g.strokeRect(rx - 7.6, PY(ry - 5.4, H + 9), 15.2, 9 + 10.4 * K); }
+  degats(g, R, lv, o.dm, H);
+  // parapet avant, devant les pieds de l'homme
+  if (lv === 2) for (let r = 0; r < 2; r++) for (let k = 0; k < 6 - r; k++) sac3(a, -19.4 + r * 3.8 + k * 7.75, PY(21, H + 1.8 + r * 3.4), 0, R, 4.3, 2.5);
+  else if (lv === 3) { boite(a, -23, 23, 20.4, 23, H, H + 3.6, '#8f918a', '#a8aaa2'); for (let k = 0; k < 5; k++) sac3(a, -15.8 + k * 7.9, PY(20.6, H + 5.4), 0, R, 4.2, 2.4); }
+  else { boite(a, -23, 23, 21.4, 23, H, H + 2.4, '#59636d', '#7d8791'); for (let x = -23; x < 22; x += 9.25) { boite(a, x, x + 5.4, 20.4, 23, H, H + 6.2, '#59636d', '#86919b'); rivet(a, x + 1.2, PY(23, H + 5)); rivet(a, x + 4.2, PY(23, H + 5)); } }
+  if (THM.couvre) couche(a, -22, 22, 21, H + (lv === 2 ? 6.4 : lv === 3 ? 7 : 2.4), 1.2);
+  C.forEach(c => traiter(c, true, true)); return { c: C[0], d: C[1], w, h, up };
+}
+let BKC = {};
+function bunkerBody(lv) {
+  const LV = zLevel(), S = VK0 * LV, o = { dm: etatBastion(), nt: G.mode === 'wave' ? Math.max(0, G.wave - 1) : G.wave, rk: !!G.mods.rockets, fl: !!G.mods.flame }, key = [lv, S, SET.style, THM.n, o.dm, o.nt, o.rk, o.fl].join(); if (BKC[LV] && BKC[LV].key === key) return BKC[LV];
+  return BKC[LV] = Object.assign(fabBastion(lv, S, o), { key });
+}
+const poserB = (q, k) => ctx.drawImage(k ? q.d : q.c, BX - BL, PY(BY) - q.up, BL * 2, q.h / q.w * BL * 2);
+function drawBunker() {
+  const lv = G.bunkerLv, x = BX, y = BY, dm = etatBastion(), t = performance.now() / 1000;
+  if (lv <= 1) {
+    shadowAt(x, y, lv ? 24 : 21, lv ? 16 : 11); const so = poste('fort', lv, dm ? 'd' + dm : null); poser(so, 0, x, y); poser(so, 1, x, y);
+    drawHero(() => poser(so, 2, x, y)); if (dm > 1) fumeeN(x + 9, PY(y + 12, 6), 0.7); return;
+  }
+  const f = 23, H2 = HERO_H[lv], y0 = y - f, y1 = y + f, q = bunkerBody(lv);
   if (G.mods.claymore) [[x - 28, y - 9, true], [x + 28, y - 9, false], [x - 28, y + 13, true], [x + 28, y + 13, false]].forEach(([cx, cy, m]) => { const s = objet('claymore', { v: 0, m, n: 1, k: G.ms.clayCd <= 0 ? 1 : 0 }); ctx.drawImage(s.c, cx - s.l, PY(cy) - s.u, s.w, s.h); });
   if (G.night < 0.5) sunShadow(BX + 12, BY + 14, 26, H2 * 1.15); else if (G.wx.k === 'lune') sunShadow(BX + 12, BY + 14, 26, H2 * 1.15, 0.3 * G.wx.a);
-  const bk = bunkerBody(lv);
-  ctx.drawImage(bk.c, bk.L, bk.Tp, bk.w, bk.h);
+  poserB(q, 0);
   // salve prête : les têtes des roquettes dépassent des tubes
   if (G.mods.rockets && G.ms.rocketCd < 1.2) for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const rx = x - 15 + i * 4, ry = PY(y - 4, H2 + 2.4 + j * 3.2); disque(ctx, rx, ry, 0.95, 0.95, '#b5402c'); disque(ctx, rx - 0.25, ry - 0.3, 0.35, 0.35, '#f0c9a0'); }
-  if (lv === 4) {
-    // antenne et feu rouge clignotant
-    ctx.strokeStyle = '#1c1f23'; ctx.lineWidth = 1; seg(x1 - 4, PY(y0 + 4, H2), x1 - 4, PY(y0 + 4, H2 + 26)); seg(x1 - 4, PY(y0 + 4, H2 + 18), x1 - 8, PY(y0 + 4, H2 + 12));
-    ctx.fillStyle = Math.sin(performance.now() / 300) > 0.6 ? '#ff3b2e' : '#4a1410'; ell(x1 - 4, PY(y0 + 4, H2 + 27), 1.3, 1.3); ctx.fill();
+  if (lv === 4) {      // drapeau déchiré, feu d'antenne
+    const mx = x + 18.6, my = PY(y - 17, H2 + 26); [['#2b4a7c', 0], ['#dcd8cc', 4.2], ['#a8322a', 8.4]].forEach(([c, a]) => { ctx.fillStyle = c; ctx.beginPath(); const w = k => Math.sin(t * 3.4 - k * 0.42) * (0.25 + k * 0.1); for (let k = a; k <= a + 4.21; k += 1.05) ctx.lineTo(mx + 0.5 + k, my + w(k)); for (let k = a + 4.2; k >= a - 0.01; k -= 1.05) ctx.lineTo(mx + 0.5 + k - (a > 8 && k > 10 ? (Math.round(k) % 2) * 1.4 : 0), my + 7.6 + w(k)); ctx.fill(); });
+    ctx.fillStyle = Math.sin(t * 3.33) > 0.6 ? '#ff3b2e' : '#4a1410'; ell(mx, my - 1.4, 1.3, 1.3); ctx.fill();
   }
-  drawHero();
-  // parapet avant, devant les pieds de l'homme
-  if (lv === 2) for (let k = x0 + 4; k < x1; k += 6.4) bag(k, PY(y1 - 2, H2 + 1.5));
-  else if (lv === 3) for (let k = x0 + 6; k < x1 - 4; k += 7.5) bag(k, PY(y1 - 2.5, H2 + 1.2));
-  else for (let k = x0; k < x1; k += 9) { box3(k, k + 5, y1 - 3, y1, H2, H2 + 4, '#5c636d', '#7c838d'); }
+  drawHero(); poserB(q, 1);
+  if (lv === 4 && G.night > 0.3) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.7 * G.night; [-19.4, 19.4].forEach(d => ctx.drawImage(puff('#ffe6a8'), x + d - 7, PY(y + 18.4, H2 + 7.2) - 7, 14, 14)); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   // modules à l'avant
   if (G.mods.mg) { const mx = x + 13, my = y + 9; toitMg(mx, my, H2); bag(mx - 4.4, PY(my + 4, H2 + 2)); bag(mx + 4.4, PY(my + 4, H2 + 2)); }
   if (G.mods.flame) {
-    const fh = Math.max(8, H2 * 0.45), R = rep3(x - 11.5, y1 - 1, G.ms.flameAng, fh - 3); ctx.fillStyle = '#17181a'; ctx.fillRect(x - 17, PY(y1, fh + 4), 11, 9); ctx.fillStyle = '#4a4f55'; ctx.fillRect(x - 16.4, PY(y1, fh + 3.4), 9.8, 1.2);
-    arme3(ctx, R, 'flM', { h: 3 }); const b = boutArme(R, 'flM', { h: 3 }), f = G.ms.flameOn > 0 ? 4.6 : 1.7; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85; ctx.drawImage(puff('#ff8a2a'), b[0] - f, b[1] - f, f * 2, f * 2); ctx.drawImage(puff('#ffe08a'), b[0] - f * 0.5, b[1] - f * 0.5, f, f); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    const fx = lv === 4 ? x - 15.4 : x - 13, fh = lv === 4 ? 17 : 13.5, R = rep3(fx, y1 - 1, G.ms.flameAng, fh - 3); arme3(ctx, R, 'flM', { h: 3 }); const b = boutArme(R, 'flM', { h: 3 }), r = G.ms.flameOn > 0 ? 4.6 : 1.7; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85; ctx.drawImage(puff('#ff8a2a'), b[0] - r, b[1] - r, r * 2, r * 2); ctx.drawImage(puff('#ffe08a'), b[0] - r * 0.5, b[1] - r * 0.5, r, r); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
+  if (dm > 1) fumeeN(x + 15, PY(y1, 9), 1);
 }
+// fumée noire d'une brèche
+function fumeeN(x, y, k) { const t = performance.now() / 1000; for (let i = 0; i < 6; i++) { const q = (t * 0.2 + i / 6) % 1, r = (3 + q * 11) * k; ctx.globalAlpha = 0.8 * Math.sin(q * Math.PI); ctx.drawImage(puff(q < 0.2 ? '#4a2d1c' : '#17181b'), x + Math.sin(t * 0.9 + i * 2) * 3 + q * 13 * k - r * 1.5, y - q * 58 * k - r * 1.4, r * 3, r * 2.8); } ctx.globalAlpha = 1; }
 
 /* ---------- Zombies (V5.1) : squelette articulé, tenues d'avant, visages de cadavres ----------
    Tout est peint tourné vers la droite, en unités de r (le rayon du zombie), puis retourné selon le sens de marche.
@@ -5948,7 +5974,7 @@ function voileStyle() {
   TEINTE = T0;
 }
 function choisirStyle(k) {
-  SET.style = STYLES[k] ? k : 'realiste'; saveSet(); TEINTE = TEINTES[SET.style] || null; TMEM.forEach(m => m.clear()); ZSPR = new Map(); ZWARM = null; WXC.no = -1; TRP = null; BKC = null; PSPR_K = '';
+  SET.style = STYLES[k] ? k : 'realiste'; saveSet(); TEINTE = TEINTES[SET.style] || null; TMEM.forEach(m => m.clear()); ZSPR = new Map(); ZWARM = null; WXC.no = -1; TRP = null; BKC = {}; PSPR_K = '';
   habiller(DECOR_IDS.find(d => DECORS[d] === THM)); document.body.dataset.style = SET.style;
 }
 
@@ -6653,7 +6679,7 @@ requestAnimationFrame(frame);
 // Accès pour les tests automatisés
 window.__DB = {
   AL, alLv, alMul, alOn, alerte, repairRate, saveGame, bunkerHit, choisirStyle, STYLES, GEN, DECORS, DECOR_IDS, decorOf, habiller, DIMS, PEINTRES, fabObjet, drawDecor, DECOR, get THM() { return THM; }, mapOf, mapName, dailyMap, SABLE0, SADD, openPaths, nightOf, codeNet, codeHasard, pick, pickMap, recOf, shareText, lienRecu, miniSvg,
-  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, drawTower, drawTrap, fabPoste, couronne, auFond, drawHero, icon, ctx, PB: n => { PBUD = n; }, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, canChance, secondChance, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, MUS, PUPITRE, SYN, MIX, progCode, progLire, progResume, SPEC, buySpec, zPort, KMARK, guideStep, tactic, bestNest, flushKills, startDemo, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
+  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, drawTower, drawTrap, fabPoste, couronne, auFond, fabBastion, etatBastion, drawHero, icon, ctx, PB: n => { PBUD = n; }, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, canChance, secondChance, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, MUS, PUPITRE, SYN, MIX, progCode, progLire, progResume, SPEC, buySpec, zPort, KMARK, guideStep, tactic, bestNest, flushKills, startDemo, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
 };
 })();
 </script>
