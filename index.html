@@ -503,7 +503,23 @@
   #guide i{position:absolute;bottom:-7px;width:16px;height:16px;background:#dcc684;transform:rotate(45deg);border-radius:3px}
   #guide.bas i{bottom:auto;top:-7px;background:#f0e2b4}
   #tacBtn{position:absolute;right:8px;bottom:8px;z-index:4;width:44px;height:42px;border-radius:13px;background:rgba(19,22,24,.93);border:1px solid #3a4247;color:#b9b6a8;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.5)}
-  #tacBtn svg{width:23px;height:23px}
+  #tacBtn svg,#sandBtn svg{width:23px;height:23px}
+  #sandBtn{position:absolute;right:60px;bottom:8px;z-index:4;width:44px;height:42px;border-radius:13px;background:linear-gradient(180deg,#3a3420,#26231a);border:1px solid var(--khaki2);color:var(--gold1);display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  #sandBtn.hide{display:none}
+  .sz{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .szb{position:relative;min-width:0;padding:5px 2px 6px;border-radius:12px;background:linear-gradient(180deg,#2b3134,#202528);border:1px solid #3a4247;color:var(--txt);text-align:center}
+  .szb img{display:block;width:38px;height:38px;margin:0 auto;object-fit:contain}
+  .szb b{display:block;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .szb i{position:absolute;right:3px;top:3px;font-style:normal;font-size:10px;font-weight:800;color:#17130a;background:var(--khaki);border-radius:7px;padding:1px 5px}
+  .szb:active{transform:translateY(1px);background:#323a3e}
+  .sz+.row,.sl+.row{margin-top:11px}
+  .sl{display:flex;gap:9px;align-items:flex-start;margin-top:8px}
+  .sl>span{flex:0 0 70px;font-size:12.500px;color:var(--mute);padding-top:7px}
+  .schips{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+  .schips .wchip{padding:6px 11px;font-size:12.500px}
+  .spas{display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr 1fr;gap:6px;align-items:center}
+  .spas b{text-align:center;font-size:23px;font-weight:900;color:var(--gold1)}
+  .spas .btn{padding:10px 0;font-size:15px}
   #tacBtn.on{background:#302c1e;border-color:var(--khaki2);color:var(--gold1)}
   #tacBtn.hide,#tacLeg.hide{display:none}
   #tacLeg{position:absolute;left:8px;right:8px;bottom:58px;z-index:3;max-width:420px;margin:0 auto;padding:8px 11px;border-radius:12px;background:rgba(15,17,18,.94);border:1px solid #3a3a2c;font-size:11.500px;color:#c9c4b4;pointer-events:none}
@@ -683,6 +699,7 @@
     <button id="zoomReset" class="hide" aria-label="Revenir à la vue entière de la carte" title="Vue entière"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#e2cd8a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="compass" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" fill="rgba(16,18,20,.86)" stroke="#5a4f30" stroke-width="1.5"/><circle cx="24" cy="24" r="15" fill="none" stroke="#2f3437" stroke-width="1"/><path d="M24 3.5v4M24 40.5v4M3.5 24h4M40.5 24h4" stroke="#5a4f30" stroke-width="1.4"/><path d="M24 11.5 27.2 24 24 22 20.8 24z" fill="#e2cd8a"/><path d="M24 36.5 20.8 24 24 26 27.2 24z" fill="#6b716b"/><circle cx="24" cy="24" r="1.8" fill="#16181a" stroke="#e2cd8a" stroke-width="1"/><g font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle" fill="#a59f8b" font-size="7.5"><text x="24" y="10" fill="#e2cd8a">N</text><text x="24" y="44.2">S</text><text x="41" y="26.7">E</text><text x="7" y="26.7">O</text></g></svg></div>
     <button id="tacBtn" class="hide" data-act="tac" aria-label="Vue tactique : couverture des tours et zones noires"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/></g></svg></button>
+    <button id="sandBtn" class="hide" data-act="sOpen" aria-label="Réglages du bac à sable"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h8M18 7h2M4 12h2M12 12h8M4 17h9M19 17h1"/><circle cx="15" cy="7" r="2.500"/><circle cx="9" cy="12" r="2.500"/><circle cx="16" cy="17" r="2.500"/></g></svg></button>
     <div id="tacLeg" class="hide"></div>
     <button id="nightPill" class="hide" data-act="nights"></button>
     <div id="nightTip" class="hide"></div>
@@ -791,13 +808,14 @@ const GOALS = [
 // bestiaire : éliminations cumulées, trois paliers par zombie
 const KMARK = { walker: [100, 1000, 5000], runner: [100, 1000, 5000], crawler: [60, 600, 3000], bloater: [40, 400, 2000], armored: [50, 500, 2500], spitter: [40, 400, 2000], screamer: [20, 200, 1000], brute: [5, 50, 250], boss: [1, 10, 40] }, KINS = [2, 4, 8];
 function flushKills() {
+  if (G.sand) { G.kz = {}; return; }
   const K = META.kz || (META.kz = {}), msg = []; let any = false;
   Object.keys(G.kz).forEach(t => { const a = K[t] || 0, b = a + G.kz[t]; K[t] = b; any = true; (KMARK[t] || []).forEach((m, i) => { if (a < m && b >= m) { META.ins += KINS[i]; G.insRun += KINS[i]; msg.push(`${fmt(m)} ${ZT[t].name}${m > 1 ? 's' : ''}, +${KINS[i]} insignes`); } }); });
   G.kz = {}; if (any) saveMeta();
   if (msg.length) setTimeout(() => { toast('Bestiaire : ' + msg.slice(0, 2).join(' · ') + '.', 3600); SND.play('carte', null, { v: 0.94 }); }, 5200);
 }
 function completeGoal(id) {
-  if (META.done[id]) return;
+  if (META.done[id] || (G && G.sand)) return;
   const g = GOALS.find(x => x.id === id); if (!g) return;
   META.done[id] = true; META.ins += g.ins; if (G) G.insRun += g.ins; saveMeta();
   setTimeout(() => { toast(`Défi réussi : ${g.name}. +${g.ins} insignes`, 3800); SND.play('carte', null, { v: 1.12 }); }, 400);
@@ -1127,6 +1145,52 @@ const ZTIP = {
   screamer:'accélère les zombies autour de lui. À abattre en priorité.',
   brute:   'énorme et résistant. Concentrez le feu.',
 };
+/* =========================================================
+   BAC À SABLE (V5.0) : une partie où tout se règle, sans insignes, records, défis ni bestiaire.
+   G.sand : or (argent illimité), inv (bastion invincible), k (résistance), n (nombre), base (horde normale ou non),
+   routes (0 : comme sur la carte), m et h (météo et horde à thème, ou 'auto'), add (zombies ajoutés à la prochaine vague).
+   ========================================================= */
+const SABLE0 = () => ({ or: 1, inv: 0, k: 1, n: 1, base: 1, routes: 0, m: 'auto', h: 'auto', add: {}, sum: 1 });
+const SADD = { walker: 10, runner: 10, crawler: 10, bloater: 5, armored: 5, spitter: 5, screamer: 3, brute: 1, boss: 1 };
+const SOR = 999999;
+const sandTot = () => Object.values(G.sand.add).reduce((a, b) => a + b, 0);
+function sandRoutes() {
+  const n = G.sand.routes, M = mapOf(G.map), L = M.paths.map((q, i) => i).sort((a, b) => M.paths[a].opens - M.paths[b].opens || a - b);
+  L.forEach((i, r) => { PATHS[i].opens = n ? (r < n ? 1 : 999) : M.paths[i].opens; });
+}
+// mêle les zombies ajoutés à la horde, par paquets de six sur chaque route (Brutes et Abominations : une par une) ; x : ils s'ajoutent au budget de PV au lieu de le partager
+function sandMix(out, w) {
+  const S = G.sand, P = openPaths(w), L = []; S.sum = out.reduce((a, it) => a + ZT[it.type].hp * (it.type === 'boss' ? bossK() : 1), 0);
+  Object.keys(S.add).forEach(t => { for (let i = 0; i < S.add[t]; i++) L.push({ type: t, gap: 0.15 + rand() * 0.2, x: 1, o: rand() }); });
+  if (!L.length) return S.base ? out : []; L.sort((a, b) => a.o - b.o); L.forEach((it, i) => { it.path = P[(ZT[it.type].w < 1 ? i : Math.floor(i / 6)) % P.length].idx; });
+  if (!S.base) return L; const R = [], q = L.length / out.length; let j = 0; out.forEach((it, i) => { R.push(it); while (j < L.length && j < (i + 1) * q) R.push(L[j++]); }); return R;
+}
+const sandNext = () => { G.next = buildWave(G.wave + 1); };
+function sandSet(k, v) {
+  const S = G.sand; S[k] = k === 'm' || k === 'h' ? v : +v;
+  if (k === 'or') G.money = S.or ? SOR : 5000;
+  if (k === 'routes') { sandRoutes(); lightDirty = true; }
+  if (k === 'm' && G.mode === 'wave') { const h = G.nt.horde; setNight(G.wave); G.nt.horde = h; }
+  sandNext();
+}
+function sandAdd(t) {
+  const S = G.sand, n = SADD[t]; if (!n) return;
+  if (G.mode === 'wave') {
+    if (G.queue.length + G.zombies.length > 700) { toast('La carte est pleine : laissez-en tomber quelques-uns.'); return; }
+    const P = openPaths(G.wave); for (let i = 0; i < n; i++) G.queue.unshift({ type: t, path: P[Math.floor(rand() * P.length)].idx, gap: 0.12, x: 1 });
+    G.waveCount += n; G.spawnT = Math.min(G.spawnT, 0.1); return;
+  }
+  if (sandTot() >= 400) { toast('400 zombies ajoutés, c\'est le maximum.'); return; }
+  S.add[t] = (S.add[t] || 0) + n; sandNext();
+}
+function sandWave(d) { if (G.mode !== 'build') return; const n = clamp(G.wave + 1 + d, 1, 60); G.wave = n - 1; G.nextDraft = (Math.floor(G.wave / DRAFT_EVERY) + 1) * DRAFT_EVERY; G.report = null; sandNext(); }
+function sandTree() {
+  TREE.forEach(n => {
+    if (n.kind === 'weapon') G.weapons[n.ref].owned = true; else if (n.kind === 'def') G.unlocked[n.ref] = true; else if (n.kind === 'tech') G.defTech[n.ref] = Math.max(G.defTech[n.ref], n.lv);
+    else if (n.kind === 'bonus') G.bonus[n.ref] = Math.max(1, G.bonus[n.ref]); else if (n.kind === 'bunker') G.bunkerLv = Math.max(G.bunkerLv, n.ref); else G.mods[n.ref] = Math.max(1, G.mods[n.ref]);
+  });
+  if (G.equipped === 'glock') G.equipped = 'minimi'; G.hp = bunkerMax(); G.light = 3; lightDirty = true; EFF = {}; SND.play('progres'); toast('Tout est débloqué : armes, tours, pièges, pouvoirs et bastion.', 2600);
+}
 const hpMult  = w => Math.pow(1.07, w - 1) * Math.pow(1.06, Math.max(0, w - 15));
 /* Rythme : une partie se gagne en 25 vagues. Chaque vague vaut 1,6 vague de l'ancienne échelle de 40 :
    difficulté, taille des hordes et revenus suivent eff(w). */
@@ -1187,11 +1251,15 @@ const HORDES = {
 const PROG = { 5: 'm', 8: 'm', 10: 'h', 11: 'm', 14: 'm', 15: 'h', 16: 'm', 17: 'h', 18: 'm', 20: 'mh', 21: 'h', 22: 'm', 23: 'mh', 24: 'm', 25: 'mh' };
 const NIGHT_BONUS = 0.25;      // prime de fin de vague : +25 % par particularité
 function nightOf(w) {
+  const n = nightPlan(w), S = G && G.sand; if (!S || (S.m === 'auto' && S.h === 'auto')) return n;
+  return { meteo: S.m === 'auto' ? n.meteo : S.m || undefined, horde: S.h === 'auto' ? n.horde : S.h || undefined };
+}
+function nightPlan(w) {
   if (w < 1) return {};
   const M = curMission(); if (M) return (M.nuits && M.nuits[w]) || {};
   if (G.nplan[w]) return G.nplan[w];
   const r = seeded((G.daily || G.seed) + ':n' + w), k = w <= 25 ? PROG[w] || '' : ['', 'm', 'h', 'mh', 'mh'][Math.floor(r() * 5)], n = {};
-  const before = (key, len) => { const a = []; for (let i = 1; i <= len; i++) a.push(nightOf(w - i)[key]); return a; };
+  const before = (key, len) => { const a = []; for (let i = 1; i <= len; i++) a.push(nightPlan(w - i)[key]); return a; };
   if (k.includes('m')) {
     const old = before('meteo', 6).filter(Boolean).slice(0, 2);
     const pool = (w <= 5 ? ['pluie', 'lune'] : w < 11 ? ['pluie', 'brume', 'lune', 'gel'] : Object.keys(METEO)).filter(x => !old.includes(x));
@@ -1387,7 +1455,7 @@ function freshState() {
     cards: {}, draft: null, draftsDue: 0, nextDraft: DRAFT_EVERY, rerolls: 0, insRun: 0, slotMenu: null,
     feux: [], nt: { meteo: null, horde: null, mod: NUL }, nplan: {}, seed: Math.floor(Math.random() * 1e9), wx: { k: null, a: 0 }, snow: 0, wet: 0, nightTip: false, boltT: 5, flashL: 0, bolts: [], rings: [],
     night: 0.6, light: 0, flares: [], flareT: 0, crew: { stress: 0, fat: 0 }, shotW: 0, missW: 0,
-    menace: 0, daily: null, map: 'carrefour', mz: makeMz(0, null), draftN: 0, prevBest: 0, mission: null, hide: new Set(), ban: new Set(), noPlace: new Set(), dmgTot: 0,
+    menace: 0, daily: null, map: 'carrefour', sand: null, mz: makeMz(0, null), draftN: 0, prevBest: 0, mission: null, hide: new Set(), ban: new Set(), noPlace: new Set(), dmgTot: 0,
     chance: 0, snap: null, gainW: 0, kz: {}, demo: false, tac: false, trk: { sniper: false, repaired: false, early: 0, streak: 0 }, breach: { path: {}, type: {} }, bossLeft: 0,
     st: { hero: newSt(), foudre: newSt(), arty: newSt(), wire: newSt(), claymore: newSt(), mg: newSt(), flame: newSt(), rockets: newSt() },
   };
@@ -1696,7 +1764,7 @@ const AL = {
   normal:    { vise: 0.44, monte: 1.8, seuil: 0.98, max: 18, hp: 0.10, doux: 0.06, dur: 0.20, baisse: 1 },
   cauchemar: { vise: 0.46, monte: 1.8, seuil: 0.70, max: 20, hp: 0.085, doux: 0.15, dur: 0.40, baisse: 0 },
 };
-const alOn = () => !!AL[G.diff] && !G.daily && !G.mission && !G.demo;
+const alOn = () => !!AL[G.diff] && !G.daily && !G.mission && !G.demo && !G.sand;
 const alLv = () => Math.floor(G.al + 1e-6);
 const alMul = () => alOn() ? 1 + AL[G.diff].hp * alLv() : 1;
 // après une vague : rend la variation du niveau affiché
@@ -1719,11 +1787,11 @@ function hordeBudget(w) {
   const e = eff(w);
   // NIGHT_K : les tirs ratés de nuit (15 à 30 %) sont compensés par des hordes un peu moins résistantes
   const th = nightOf(w).horde;
-  return NIGHT_K * shape(w) * (th ? HORDES[th].b : 1) * lateMult(w) * DIR.K * Math.pow(refPower(e), DIR.beta) * (1 + DIR.gamma * (e - 1)) * (1 + DIR.ramp * Math.max(0, e - 10)) * hpMul() * G.mz.horde * G.pressure * alMul();
+  return NIGHT_K * shape(w) * (th ? HORDES[th].b : 1) * lateMult(w) * DIR.K * Math.pow(refPower(e), DIR.beta) * (1 + DIR.gamma * (e - 1)) * (1 + DIR.ramp * Math.max(0, e - 10)) * hpMul() * G.mz.horde * G.pressure * alMul() * (G.sand ? G.sand.k : 1);
 }
 // Puissance repère affichée au joueur pour la difficulté choisie
 // repère affiché : 0,8 depuis la V2.2 (chargeurs, surchauffe et réservoirs comptés dans la puissance de feu)
-const advisedPower = w => 0.8 * refPower(eff(w)) * Math.pow(hpMul() * G.mz.horde * lateMult(w) * shape(w) * alMul() / DIFF.cauchemar.hp, 1 / DIR.beta);
+const advisedPower = w => 0.8 * refPower(eff(w)) * Math.pow(hpMul() * G.mz.horde * lateMult(w) * shape(w) * alMul() * (G.sand ? G.sand.k : 1) / DIFF.cauchemar.hp, 1 / DIR.beta);
 const bunkerMax = () => Math.round(BUNKER_LV[G.bunkerLv].hp * (1 + 0.2 * cardN('sacs')) * (1 + 0.1 * perk('reserve')) * G.mz.hp);
 const bunkerArmor = () => BUNKER_LV[G.bunkerLv].armor + 2 * cardN('blind');
 
@@ -1735,7 +1803,7 @@ const openPaths = w => PATHS.filter(p => p.opens <= w);
 function buildWave(w) {
   const rand = G && G.daily ? seeded(G.daily + ':v' + w) : Math.random;
   const we = eff(w);
-  const count = Math.round(12 + we * 5 + 0.35 * Math.pow(we, 1.7));
+  const count = Math.min(900, Math.round((12 + we * 5 + 0.35 * Math.pow(we, 1.7)) * (G && G.sand ? G.sand.n : 1)));
   const types = Object.keys(ZT).filter(k => !ZT[k].boss && zFrom(k) <= w);
   const th = G ? nightOf(w).horde : null, TH = th && types.includes(HORDES[th].z) ? HORDES[th] : null;
   const weight = k => TH && k === TH.z ? TH.k : (k === 'walker' ? Math.max(3, 10 - we * 0.3) : ZT[k].w) * (TH ? 0.6 : 1);
@@ -1766,7 +1834,7 @@ function buildWave(w) {
   }
   const nb = bossCount(w);
   if (nb) for (let k = 0; k < nb + G.mz.boss; k++) out.push({ type: 'boss', path: paths[k % paths.length].idx, gap: 2.5 });
-  return out;
+  return G && G.sand ? sandMix(out, w) : out;
 }
 
 /* Fin de partie (V2.3) : en Normal, les hordes grossissent de 3,5 % par vague après la vague 19 (x1,21 à la vague 25) ;
@@ -1798,6 +1866,7 @@ const alLine = () => `hordes +${alPct(alLv())} % de PV, insignes +${10 * alLv()}
 function startWave() {
   if (G.mode === 'wave') { if (canEarly()) launchWave(true); return; }
   if (G.mode !== 'build') return;
+  if (G.sand && !G.next.length) { toast('La horde est coupée : ajoutez des zombies, ou rétablissez-la dans le bac à sable.', 3200); return; }
   launchWave(false);
 }
 function waveSummary(q, w) {
@@ -1824,11 +1893,12 @@ function launchWave(early) {
     G.ms.clayCd = 0;
   }
   G.queue = q;
-  const baseSum = G.queue.reduce((a, it) => a + ZT[it.type].hp * (it.type === 'boss' ? bossK() : 1), 0);
+  const baseSum = G.sand ? G.sand.sum : G.queue.reduce((a, it) => a + ZT[it.type].hp * (it.type === 'boss' ? bossK() : 1), 0);
   G.budget = hordeBudget(G.wave); G.hpScale = G.budget / Math.max(1, baseSum);
   setNight(G.wave);
   G.waveCount += G.queue.length; G.spawnT = early ? 0.5 : 2;
   G.mode = 'wave'; G.gateTip = null; G.nightTip = false; G.alTip = false; G.panelOpen = false;
+  if (G.sand) G.sand.add = {};
   G.next = buildWave(G.wave + 1);
   const np = PATHS.find(p => p.opens === G.wave && G.wave > 1);
   const S0 = waveSummary(q, G.wave);
@@ -1859,7 +1929,7 @@ function endWave() {
   if (lost > 0.3) f = 0.93;
   else if (lost > 0.15) f = 0.97;
   else if (lost < 0.02 && depth < 0.55) f = 1.03;
-  G.pressure = clamp(G.pressure * f, DIR.pMin, DIR.pMax); G.lastDepth = depth;
+  G.pressure = G.sand ? 1 : clamp(G.pressure * f, DIR.pMin, DIR.pMax); G.lastDepth = depth;
   const alDone = alOn() ? alLv() : 0, dAl = alerte(lost, depth);      // les insignes sont payés au niveau de la vague tenue
   // bilan de la vague
   const src = statSources().filter(x => x.st.wd > 0).sort((a, b) => b.st.wd - a.st.wd);
@@ -1878,7 +1948,7 @@ function endWave() {
   if (!G.won && G.wave >= VICTORY) { G.won = true; victory = true; }
   recordBest();
   // insignes permanents : selon les vagues tenues et la difficulté
-  const ins = DIFF[G.diff].ins * (1 + 0.25 * G.menace) * (1 + 0.1 * alDone) * (PACE * (G.wave - G.waveFrom + 1) + (victory && !G.mission ? 16 : 0));
+  const ins = G.sand ? 0 : DIFF[G.diff].ins * (1 + 0.25 * G.menace) * (1 + 0.1 * alDone) * (PACE * (G.wave - G.waveFrom + 1) + (victory && !G.mission ? 16 : 0));
   META.ins += ins; G.insRun += ins; saveMeta(); flushKills();
   G.trk.streak = G.waveDmg > 0.5 ? 0 : G.trk.streak + (G.wave - G.waveFrom + 1);
   if (G.trk.streak >= 8) completeGoal('perfect8');
@@ -2003,7 +2073,8 @@ function kill(z, reward) {
 
 function bunkerHit(dmg, z) {
   const eff = Math.max(dmg * 0.2, dmg - bunkerArmor());
-  G.hp -= eff; G.waveDmg += eff; G.shake = Math.min(6, G.shake + 1.2);
+  if (!(G.sand && G.sand.inv)) G.hp -= eff;
+  G.waveDmg += eff; G.shake = Math.min(6, G.shake + 1.2);
   G.dmgTot = (G.dmgTot || 0) + eff;
   G.crew.stress = Math.min(1, G.crew.stress + 0.03);
   if (z) { const B = G.breach; B.path[z.path.idx] = (B.path[z.path.idx] || 0) + eff; B.type[z.type] = (B.type[z.type] || 0) + eff; }
@@ -2435,9 +2506,9 @@ function gameOver() {
   G.mode = 'over'; flushKills();
   if (G.daily) { recordDaily(); completeGoal('daily'); }
   recordBest();
-  dropSave(slotOf(G));
+  if (!G.sand) dropSave(slotOf(G)); else if (G.snap) try { localStorage.setItem(SAVE_KEYS.sable, G.snap); } catch (e) { /* stockage plein */ }
   explodeFx(BX, BY, 70, true); G.shake = 10; SND.play('boum', BX, { v: 0.75, g: 1.3 }); SND.play('defaite');
-  setTimeout(() => showOverlay('over'), 900);
+  setTimeout(() => showOverlay(G.sand ? 'sfin' : 'over'), 900);
   renderAll();
 }
 
@@ -2569,7 +2640,7 @@ function loadBest() {
 const recCartes = () => META.cartes || (META.cartes = { carrefour: loadBest() });
 const recOf = (id, d) => (recCartes()[id] || {})[d] || { w: 0, won: false };
 function recordBest() {
-  if (G.daily || G.mission) return;
+  if (G.daily || G.mission || G.sand) return;
   const C = recCartes(), m = C[G.map] || (C[G.map] = {});
   [G.best[G.diff], m[G.diff] || (m[G.diff] = { w: 0, won: false })].forEach(r => {
     if (G.wave > r.w) r.w = G.wave;
@@ -2635,7 +2706,7 @@ function defeatHtml() {
   let h = '';
   // presque gagné : des faits réels seulement
   const lines = [];
-  if (!G.daily) {
+  if (!G.daily && !G.sand) {
     if (G.wave > G.prevBest && G.prevBest > 0) lines.push(`Nouveau record en ${DIFF[G.diff].name}${G.map === 'carrefour' ? '' : ' sur cette carte'} !`);
     else if (G.prevBest - G.wave > 0 && G.prevBest - G.wave <= 3) lines.push(`À ${G.prevBest - G.wave} vague${G.prevBest - G.wave > 1 ? 's' : ''} de votre record (vague ${G.prevBest}).`);
   }
@@ -2647,7 +2718,7 @@ function defeatHtml() {
   }
   // gradient vers le but : le prochain avantage du Quartier général
   const nxt = PERK_ORDER.map(id => ({ id, r: META.perks[id] || 0 })).filter(x => x.r < PERKS[x.id].cost.length).map(x => ({ ...x, c: PERKS[x.id].cost[x.r] })).sort((a, b) => a.c - b.c)[0];
-  if (nxt) { const miss = Math.ceil(nxt.c - META.ins); h += `<div class="rec">${miss > 0 ? `Plus que <span class="ins">${miss} insigne${miss > 1 ? 's' : ''}</span> pour « ${PERKS[nxt.id].name} »` : `« ${PERKS[nxt.id].name} » est à votre portée au Quartier général`}.</div>`; }
+  if (nxt && !G.sand) { const miss = Math.ceil(nxt.c - META.ins); h += `<div class="rec">${miss > 0 ? `Plus que <span class="ins">${miss} insigne${miss > 1 ? 's' : ''}</span> pour « ${PERKS[nxt.id].name} »` : `« ${PERKS[nxt.id].name} » est à votre portée au Quartier général`}.</div>`; }
   return nbsp(h);
 }
 /* Seconde chance (V4.0) : une fois par partie, reprendre à l'aube de la vague perdue avec l'argent gagné cette nuit.
@@ -2660,8 +2731,8 @@ function secondChance() {
   banner('Seconde chance', `Retour à l'aube de la vague ${G.wave + 1} · +${fmt(gain)}`, false, 2600);
 }
 /* Une sauvegarde par mode (V4.0) : partie libre, mission, défi du jour. Lancer l'un n'efface plus les autres. */
-const SAVE_KEYS = { libre: SKEY, mission: SKEY + '.mission', defi: SKEY + '.defi' };
-const slotOf = g => g.mission ? 'mission' : g.daily ? 'defi' : 'libre';
+const SAVE_KEYS = { libre: SKEY, mission: SKEY + '.mission', defi: SKEY + '.defi', sable: SKEY + '.sable' };
+const slotOf = g => g.sand ? 'sable' : g.mission ? 'mission' : g.daily ? 'defi' : 'libre';
 function readSave(k) {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEYS[k]) || 'null');
@@ -2674,8 +2745,8 @@ const dropSave = k => { try { localStorage.removeItem(SAVE_KEYS[k]); } catch (e)
 // avant la V4.0, tout partageait la même place : ranger la partie en cours au bon endroit
 (() => { const d = readSave('libre'); if (!d || !(d.mission || d.daily)) return; try { localStorage.setItem(SAVE_KEYS[slotOf(d)], JSON.stringify(d)); } catch (e) {} dropSave('libre'); })();
 const allSaves = () => Object.keys(SAVE_KEYS).map(k => ({ k, s: readSave(k) })).filter(x => x.s).sort((a, b) => (b.s.t || 0) - (a.s.t || 0));
-const saveLabel = ({ k, s }) => k === 'mission' ? `Mission ${(MIS(s.mission.id) || {}).n || ''} · vague ${s.wave + 1}` : k === 'defi' ? `Défi du jour · vague ${s.wave + 1}` : `Partie libre · vague ${s.wave + 1} · ${DIFF[s.diff || 'normal'].name}${s.map && s.map !== 'carrefour' ? ' · ' + mapName(mapOk(s.map)) : ''}`;
-const saveData = () => ({ v:6, map:G.map, chance:G.chance || 0, t:Date.now(), wave:G.wave, money:G.money, bunkerLv:G.bunkerLv, hp:G.hp, mods:G.mods, modKit:G.modKit, light:G.light, crew:G.crew, seed:G.seed,
+const saveLabel = ({ k, s }) => k === 'mission' ? `Mission ${(MIS(s.mission.id) || {}).n || ''} · vague ${s.wave + 1}` : k === 'defi' ? `Défi du jour · vague ${s.wave + 1}` : k === 'sable' ? `Bac à sable · vague ${s.wave + 1} · ${mapName(mapOk(s.map))}` : `Partie libre · vague ${s.wave + 1} · ${DIFF[s.diff || 'normal'].name}${s.map && s.map !== 'carrefour' ? ' · ' + mapName(mapOk(s.map)) : ''}`;
+const saveData = () => ({ v:6, map:G.map, sand:G.sand || undefined, chance:G.chance || 0, t:Date.now(), wave:G.wave, money:G.money, bunkerLv:G.bunkerLv, hp:G.hp, mods:G.mods, modKit:G.modKit, light:G.light, crew:G.crew, seed:G.seed,
       weapons:G.weapons, equipped:G.equipped, unlocked:G.unlocked, defTech:G.defTech, bonus:G.bonus, pressure:G.pressure, al:Math.round(G.al * 100) / 100, alMax:G.alMax,
       diff:G.diff, won:G.won, st:G.st, defNo:G.defNo, menace:G.menace, daily:G.daily, trk:G.trk, draftN:G.draftN, prevBest:G.prevBest, mission:G.mission, dmgTot:G.dmgTot || 0, cards:G.cards, draft:G.draft, draftsDue:G.draftsDue, nextDraft:G.nextDraft, rerolls:G.rerolls, insRun:G.insRun,
       defs:G.defs.map(d => ({ type:d.type, c:d.c, r:d.r, lv:d.lv, spent:d.spent, st:d.st, no:d.no, tgt:d.tgt, kit:d.kit || 0, spec:d.spec || null, fat:d.fat || 0, now:d.now || 0 })) });
@@ -2699,6 +2770,7 @@ function newGame(fromSave, diff, opts) {
   VICTORY = MS ? MS.waves : FREE_WAVES; PACE = MS ? MS.pace : 1.6; EFF0 = MS ? MS.eff0 : 1;
   G.map = MS ? MS.map : mapOk(fromSave ? fromSave.map : G.daily ? dailyMap(G.daily) : opts.map);      // une partie d'avant la V5.0 n'a pas de carte : le carrefour
   loadMap(G.map, MS ? MS.opens : null);
+  const sab = G.mission || G.daily ? null : fromSave ? fromSave.sand : opts.sand; if (sab) { G.sand = Object.assign(SABLE0(), sab); G.sand.add = fromSave ? G.sand.add : {}; sandRoutes(); }
   setRules(MS, G.mission && G.mission.ch);
   clearDecals();
   if (fromSave) {
@@ -2718,6 +2790,7 @@ function newGame(fromSave, diff, opts) {
     G.nextDraft = d.nextDraft || (Math.floor(G.wave / DRAFT_EVERY) + 1) * DRAFT_EVERY;
   } else {
     if (MS) G.money = MS.money;
+    if (G.sand) { G.won = true; if (G.sand.or) G.money = SOR; }      // pas de victoire ni de « vague 7/25 » : seul le numéro de la vague compte
     G.money += 100 * perk('tresor'); G.rerolls = perk('relance'); G.prevBest = G.daily || G.mission ? 0 : recOf(G.map, G.diff).w;
     if (perk('briefing')) { G.draftsDue = 1; makeDraft(false); }
   }
@@ -2730,6 +2803,7 @@ function newGame(fromSave, diff, opts) {
   renderAll();
   if (G.draft) showOverlay('draft');
   if (G.mission) toast(fromSave ? `Mission ${MS.n} reprise : prochaine vague ${G.wave + 1}` : `Mission ${MS.n} · ${MS.name}${G.mission.ch ? ' · défi ' + (G.mission.ch === 'genie' ? 'Génie' : 'Arsenal unique') : ''}. Tenez ${MS.waves} vagues.`, 3800);
+  else if (G.sand) toast(fromSave ? `Bac à sable repris : prochaine vague ${G.wave + 1}` : 'Bac à sable : le bouton aux curseurs, en bas à droite, règle tout. Rien ne compte ici.', 4200);
   else toast(fromSave ? `Partie reprise (${G.daily ? 'défi du jour' : DIFF[G.diff].name}) : prochaine vague ${G.wave + 1}` : G.daily ? `Défi du ${frDate(G.daily)} : ${dailyMod(G.daily).name} (${dailyMod(G.daily).desc}). Sans avantages du Quartier général.` : `${DIFF[G.diff].name}${G.menace ? ' · Menace ' + G.menace : ''}. Ouvrez l'arbre : premier choix, le nid de mitrailleuse.`, 3800);
 }
 
@@ -2845,7 +2919,7 @@ function canPlace(type, c, r) {
   const onPath = PATH_CELLS.has(k);
   return DEF[type].place === 'path' ? TRAP_SET.has(k) : SLOT_SET.has(k);
 }
-function spend(n) { if (G.money < n) { toast('Pas assez d\'argent.'); SND.play('refus'); return false; } G.money -= n; SND.play('piece'); return true; }
+function spend(n) { if (G.sand && G.sand.or) { G.money = SOR; SND.play('piece'); return true; } if (G.money < n) { toast('Pas assez d\'argent.'); SND.play('refus'); return false; } G.money -= n; SND.play('piece'); return true; }
 
 const TREE_LOCK_MSG = "L'arbre s'ouvre entre deux vagues. Pendant l'assaut, achetez sur la carte ce qui est déjà débloqué.";
 function openTree(sel) {
@@ -2915,12 +2989,22 @@ function act(a, ds) {
     case 'tcenter': treeCenter(G.treeSel || ROOT); return;
     case 'new': showOverlay('diff'); return;
     case 'newDiff': { RECUE = null; dropSave('libre'); newGame(null, ds.d, { menace: META.menacePick || 0, map: pickMap() }); return; }
+    case 'sable': RECUE = null; dropSave('sable'); newGame(null, pick().d, { map: pickMap(), sand: SABLE0() }); G.tab = 'sable'; G.panelOpen = true; saveGame(); renderAll(); return;
+    case 'sOpen': G.tab = 'sable'; G.panelOpen = true; G.selected = null; G.slotMenu = null; G.placing = null; G.tac = false; G.wpOpen = false; break;
+    case 'sSet': if (G.sand) sandSet(ds.k, ds.v); break;
+    case 'sAdd': if (G.sand) sandAdd(ds.t); break;
+    case 'sZero': if (G.sand) { G.sand.add = {}; sandNext(); } break;
+    case 'sWave': if (G.sand) sandWave(+ds.v); break;
+    case 'sTree': if (G.sand) sandTree(); break;
+    case 'sCard': if (G.sand && G.mode === 'build') { G.panelOpen = false; if (!G.draft) { G.draftsDue = Math.max(1, G.draftsDue); makeDraft(false); } saveGame(); renderAll(); showOverlay('draft'); } return;
+    case 'sVide': if (G.sand && G.mode === 'wave') { G.queue = []; G.zombies = []; G.projs = []; G.panelOpen = false; } break;
+    case 'sBack': { if (!G.snap) return; const s = JSON.parse(G.snap); if (ds.inv) s.sand.inv = 1; newGame(s); G.hp = bunkerMax(); saveGame(); renderAll(); return; }
     case 'pickD': pick().d = ds.d; saveMeta(); showOverlay('diff'); return;
     case 'pickM': { const k = pick(); k.m = ds.m; if (ds.c) k.code = ds.c; saveMeta(); showOverlay('diff'); return; }
     case 'codeDe': { const k = pick(); k.m = 'hasard'; k.code = codeHasard(Math.random); RECUE = null; saveMeta(); showOverlay('diff'); return; }
     case 'codePart': shareMap(ds.id || pickMap()); return;
     case 'chance': secondChance(); return;
-    case 'replay': { const o = { menace: G.menace, daily: G.daily ? todayKey() : null, mission: G.mission, map: G.map }; dropSave(slotOf(G)); newGame(null, G.daily || G.mission ? 'normal' : G.diff, o); return; }
+    case 'replay': { const o = { menace: G.menace, daily: G.daily ? todayKey() : null, mission: G.mission, map: G.map, sand: G.sand }; dropSave(slotOf(G)); newGame(null, G.daily || G.mission ? 'normal' : G.diff, o); return; }
     case 'campaign': showOverlay('camp'); return;
     case 'mBrief': BRIEF = { id: ds.id, ch: ds.ch || null }; showOverlay('brief'); return;
     case 'mStart': { dropSave('mission'); newGame(null, 'normal', { mission: { id: BRIEF.id, ch: BRIEF.ch } }); return; }
@@ -3083,7 +3167,7 @@ function renderAlTip() {
       `<div class="ne">Elle monte quand votre puissance dépasse le repère et que les zombies tombent loin du bastion.</div>` +
       `<div class="ne">${C ? 'En Cauchemar, elle ne redescend jamais.' : 'Elle redescend quand le bastion perd des PV.'}</div>` +
       (n >= AL[G.diff].max ? '<div class="note">Niveau maximal.</div>' : `<div class="altb"><i style="width:${Math.round((G.al - n) * 100)}%"></i></div><div class="note">vers l'alerte ${n + 1}</div>`)
-    : `<small class="tk">Niveau d'alerte</small><b class="tt">Difficulté fixe</b><div class="ne">${G.diff === 'facile' && !G.mission && !G.daily ? "En Facile, les hordes ne s'adaptent pas à votre niveau." : 'En mission et au défi du jour, tout le monde affronte les mêmes hordes.'}</div>`;
+    : `<small class="tk">Niveau d'alerte</small><b class="tt">Difficulté fixe</b><div class="ne">${G.sand ? 'Au bac à sable, vous réglez vous-même la résistance des hordes.' : G.diff === 'facile' && !G.mission && !G.daily ? "En Facile, les hordes ne s'adaptent pas à votre niveau." : 'En mission et au défi du jour, tout le monde affronte les mêmes hordes.'}</div>`;
   t.classList.remove('hide');
 }
 // médaillon à droite de la rose des vents : la nuit qui vient (le jour) ou la nuit en cours
@@ -3272,8 +3356,26 @@ const sheetHead = t => `<div class="shead"><span class="grab"></span><b>${t}</b>
 function panelBuild() {
   if (G.tab === 'bastion') return sheetBastion();
   if (G.tab === 'report') return sheetReport();
+  if (G.tab === 'sable' && G.sand) return sheetSable();
   if (!G.selected) { G.panelOpen = false; return ''; }
   return sheetHead('Défense') + sheetDef();
+}
+// panneau du bac à sable
+function sheetSable() {
+  const S = G.sand, w = G.wave + 1, nuit = G.mode === 'wave', tot = sandTot();
+  const ch = (k, L) => `<div class="schips">${L.map(([v, t]) => `<button class="wchip ${String(S[k]) === String(v) ? 'eq' : ''}" data-act="sSet" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k]) === String(v)}">${t}</button>`).join('')}</div>`;
+  const ligne = (t, h) => `<div class="sl"><span>${t}</span>${h}</div>`, fois = L => L.map(v => [v, 'x' + String(v).replace('.', ',')]);
+  return sheetHead('Bac à sable') +
+    `<div class="sect">${nuit ? 'Lâcher maintenant' : `Ajouter à la vague ${w}`}</div><div class="sz">${Object.keys(ZT).map(t => `<button class="szb" data-act="sAdd" data-t="${t}" aria-label="Ajouter ${SADD[t]} ${ZT[t].name}"><img src="${zPort(t)}" alt=""><b>${ZT[t].name}</b><i>${S.add[t] && !nuit ? S.add[t] : '+' + SADD[t]}</i></button>`).join('')}</div>` +
+    (nuit ? `<div class="row"><button class="btn" data-act="sVide">Vider la carte</button></div>` : tot ? `<div class="row"><button class="btn" data-act="sZero">Retirer les ${tot} zombies ajoutés</button></div>` : '') +
+    `<div class="sect">Vague</div>` +
+    (nuit ? `<div class="note">Vague ${G.wave} en cours. Le numéro se change entre deux nuits.</div>` : `<div class="spas">${[-5, -1].map(v => `<button class="btn" data-act="sWave" data-v="${v}" ${w <= 1 ? 'disabled' : ''}>${v}</button>`).join('')}<b>${w}</b>${[1, 5].map(v => `<button class="btn" data-act="sWave" data-v="${v}">+${v}</button>`).join('')}</div>`) +
+    ligne('Horde', ch('base', [[1, 'Normale'], [0, 'Seulement mes ajouts']])) + ligne('Nombre', ch('n', fois([0.5, 1, 2, 3]))) + ligne('Résistance', ch('k', fois([0.5, 1, 1.5, 2, 3, 5]))) +
+    `<div class="sect">Nuit</div>` + ligne('Météo', ch('m', [['auto', 'Auto'], ['', 'Claire']].concat(Object.keys(METEO).map(k => [k, METEO[k].s])))) + ligne('Thème', ch('h', [['auto', 'Auto'], ['', 'Aucun']].concat(Object.keys(HORDES).map(k => [k, HORDES[k].s])))) +
+    ligne('Routes', ch('routes', [[0, 'Auto']].concat(PATHS.map((q, i) => [i + 1, i + 1])))) +
+    `<div class="sect">Bastion</div>` + ligne('Argent', ch('or', [[1, 'Illimité'], [0, 'Normal']])) + ligne('Bastion', ch('inv', [[0, 'Normal'], [1, 'Invincible']])) +
+    (nuit ? '' : `<div class="row"><button class="btn buy" data-act="sTree">Tout débloquer</button><button class="btn" data-act="sCard">Tirer une carte</button></div>`) +
+    `<div class="note" style="margin-top:10px">Ni insignes, ni records, ni défis dans ce mode.</div>`;
 }
 function nextWaveCard() {
   if (!G.next) return '';
@@ -3465,6 +3567,7 @@ function renderAll() { renderTac(); renderAlTip(); renderNight(); renderGates();
 
 let hudCache = '';
 function hud(force) {
+  if (G.sand && G.sand.or) G.money = SOR;
   const max = bunkerMax();
   const key = G.wave + '|' + Math.floor(G.money) + '|' + Math.ceil(G.hp) + '|' + G.mode + '|' + (G.queue.length + G.zombies.length) + '|' + G.queue.length + '|' + G.paused + '|' + alLv() + G.diff;
   if (!force && key === hudCache) return;
@@ -3472,7 +3575,7 @@ function hud(force) {
   $('hudWave').textContent = G.won || G.mode === 'title' ? G.wave : `${G.wave}/${VICTORY}`;
   const ab = $('alBadge'), an = alOn() ? alLv() : 0;
   if (ab.dataset.n !== String(an)) { const up = an > (+ab.dataset.n || 0); ab.dataset.n = an; ab.classList.toggle('hide', !an); ab.innerHTML = AICO.alerte + an; ab.classList.remove('up'); if (up) { void ab.offsetWidth; ab.classList.add('up'); } }
-  $('hudMoney').textContent = fmt(G.money);
+  $('hudMoney').textContent = G.sand && G.sand.or ? '∞' : fmt(G.money);
   $('hpFill').style.width = clamp(G.hp / max * 100, 0, 100) + '%';
   $('hpText').textContent = fmt(Math.ceil(G.hp));
   $('hpWrap').classList.toggle('low', G.hp < max * 0.35 && G.mode === 'wave');
@@ -3524,7 +3627,7 @@ function showOverlay(kind) {
       G.draft.map(id => { const C = CARDS[id], n = cardN(id); return `<button class="dcard" style="--c:${CAT_COL[C.cat]}" data-act="card" data-id="${id}"><span class="dk">${C.cat}</span><b>${C.name}</b><div class="dd">${cardDesc(id)}</div>${n && id !== 'ravit' ? `<div class="ds">Déjà prise ${n} fois · maximum ${C.max}</div>` : ''}</button>`; }).join('') +
       (G.rerolls > 0 ? `<button class="big alt" data-act="reroll">Relancer le tirage (${G.rerolls})</button>` : '');
   } else if (kind === 'pause') {
-    h += `<h2>Pause</h2><div class="sub">${G.mode === 'wave' ? `Vague ${G.wave} en cours` : `Avant la vague ${G.wave + 1}`} · ${G.daily ? 'défi du jour' : DIFF[G.diff].name + (G.menace ? ' · Menace ' + G.menace : '')}${G.mission ? '' : ` · <span style="white-space:nowrap">${mapName(G.map)}</span>`}</div>` +
+    h += `<h2>Pause</h2><div class="sub">${G.mode === 'wave' ? `Vague ${G.wave} en cours` : `Avant la vague ${G.wave + 1}`} · ${G.daily ? 'défi du jour' : (G.sand ? 'bac à sable · ' : '') + DIFF[G.diff].name + (G.menace ? ' · Menace ' + G.menace : '')}${G.mission ? '' : ` · <span style="white-space:nowrap">${mapName(G.map)}</span>`}</div>` +
       `<button class="big" data-act="resume">Reprendre</button>` +
       `<div class="row2"><button class="big alt" data-act="reglages">Réglages</button><button class="big alt" data-act="aide">Aide</button></div>` +
       `<div class="row2"><button class="big alt" data-act="restart">Recommencer</button><button class="big alt" data-act="quit">Quitter</button></div>` +
@@ -3553,6 +3656,9 @@ function showOverlay(kind) {
       `<button class="big ${canChance() ? 'alt' : ''}" data-act="replay">Rejouer · ${MS ? 'la mission' : G.daily ? 'défi du jour' : DIFF[G.diff].name}</button>` +
       `<div class="row2"><button class="big alt" data-act="${MS ? 'campaign' : 'new'}">${MS ? 'Campagne' : 'Autre carte'}</button><button class="big alt" data-act="hq">Quartier général</button></div>` +
       `<button class="big alt" data-act="share">Partager le résultat</button>` + (rt ? `<div class="rec">Records · ${rt}</div>` : '');
+  } else if (kind === 'sfin') {
+    h += `<h2>Le bastion est tombé</h2><div class="sub">Bac à sable · vague ${G.wave}. Rien n'est perdu.</div>` + defeatHtml() +
+      `<button class="big" data-act="sBack">Reprendre à l'aube de la vague ${G.wave}</button><button class="big alt" data-act="sBack" data-inv="1">Reprendre, bastion invincible</button><button class="big alt" data-act="quit">Quitter</button>`;
   } else if (kind === 'victory') {
     h += `<h1>VICTOIRE</h1><div class="sub">Vague ${VICTORY} tenue ${G.daily ? 'au défi du jour' : 'en ' + DIFF[G.diff].name + (G.menace ? ', Menace ' + G.menace : '')}${G.daily ? '' : ', ' + mapName(G.map)}. Le bastion tient toujours.</div>` +
       `<p>La partie peut continuer en mode infini : les hordes ne s'arrêtent plus, seul compte votre record.</p>` +
@@ -3598,7 +3704,7 @@ function showOverlay(kind) {
       (META.menace > 0 ? `<div class="mz">${Array.from({ length: META.menace + 1 }, (_, l) => `<button class="wchip ${(META.menacePick || 0) === l ? 'eq' : ''}" data-act="mzPick" data-l="${l}">${l ? 'M' + l : 'Sans menace'}</button>`).join('')}</div>` +
         (META.menacePick ? `<div class="rec cinfo">${MENACE.slice(0, META.menacePick).map(x => x.desc).join(' · ') + ` · insignes +${25 * META.menacePick} %`}</div>` : '') : '') +
       (sv('libre') ? `<div class="rec warn">Votre partie libre en cours (vague ${sv('libre').wave + 1}) sera remplacée.</div>` : '') +
-      `<button class="big" data-act="newDiff" data-d="${k.d}">Jouer</button><button class="big alt" data-act="back">Retour</button>`;
+      `<button class="big" data-act="newDiff" data-d="${k.d}">Jouer</button><div class="row2"><button class="big alt" data-act="sable">Bac à sable</button><button class="big alt" data-act="back">Retour</button></div>`;
   } else if (kind === 'daily') {
     const key = todayKey(), M = dailyMod(key), D = META.daily && META.daily.date === key ? META.daily : null;
     h += `<h2 style="color:var(--khaki)">Défi du ${frDate(key)}</h2><div class="sub">La même partie pour tout le monde : même carte, mêmes vagues, même contrainte. Demain, une autre.</div>` +
@@ -3656,7 +3762,7 @@ function showOverlay(kind) {
       (first ? `<button class="go" data-act="continue" data-slot="${first.k}"><span class="gi2">${AICO.play}</span><span><b>Reprendre</b><small>${saveLabel(first)}</small></span></button>`
         : neuf ? `<button class="go" data-act="mBrief" data-id="m1"><span class="gi2">${AICO.play}</span><span><b>Commencer</b><small>Mission 1, avec un guide pas à pas</small></span></button>`
         : `<button class="go" data-act="new"><span class="gi2">${AICO.play}</span><span><b>Jouer</b><small>Partie libre, ${FREE_WAVES} nuits à tenir</small></span></button>`) +
-      (saves.length > 1 ? `<div class="also">${saves.slice(1).map(x => `<button data-act="continue" data-slot="${x.k}">${x.k === 'libre' ? 'Partie libre' : x.k === 'defi' ? 'Défi du jour' : 'Mission ' + ((MIS(x.s.mission.id) || {}).n || '')} · vague ${x.s.wave + 1}</button>`).join('')}</div>` : '') +
+      (saves.length > 1 ? `<div class="also">${saves.slice(1).map(x => `<button data-act="continue" data-slot="${x.k}">${x.k === 'libre' ? 'Partie libre' : x.k === 'sable' ? 'Bac à sable' : x.k === 'defi' ? 'Défi du jour' : 'Mission ' + ((MIS(x.s.mission.id) || {}).n || '')} · vague ${x.s.wave + 1}</button>`).join('')}</div>` : '') +
       `<div class="tuiles">` +
       tuile('campaign', 'camp', 'Campagne', `${st} étoile${st > 1 ? 's' : ''} sur ${MISSIONS.length * 3}`) +
       tuile('new', 'libre', 'Partie libre', top ? `Record : vague ${best[top].w}` : `${FREE_WAVES} nuits`) +
@@ -5344,7 +5450,7 @@ function draw() {
     const g = GATES[p.idx];
     ctx.fillStyle = 'rgba(225,215,185,0.9)'; ctx.font = '600 10px system-ui'; ctx.textAlign = 'center';
     const lx = clamp(g.x, 64, W - 64), ly = g.vertical ? (g.y < H / 2 ? PY(g.y, -18) : PY(g.y, 28)) : PY(g.y, 34);
-    const lab = `Route ${p.name} : vague ${p.opens}`, lw = ctx.measureText(lab).width;
+    const lab = p.opens > 900 ? `Route ${p.name} : fermée` : `Route ${p.name} : vague ${p.opens}`, lw = ctx.measureText(lab).width;
     ctx.fillStyle = 'rgba(14,16,17,0.78)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(lx - lw / 2 - 6, ly - 10, lw + 12, 14, 7); else ctx.rect(lx - lw / 2 - 6, ly - 10, lw + 12, 14); ctx.fill();
     ctx.fillStyle = 'rgba(232,222,190,0.95)'; ctx.fillText(lab, lx, ly);
   });
@@ -5470,7 +5576,7 @@ function guideStep() {
 }
 function guideTick(dt) {
   if ((GUIDE.t -= dt) > 0) return; GUIDE.t = 0.1;
-  const S = guideStep(), g = $('guide'), a = $('guideRing');
+  const S = G.sand ? null : guideStep(), g = $('guide'), a = $('guideRing');
   if (!S || (S.el && !document.querySelector(S.el))) { if (GUIDE.k) { GUIDE.k = null; g.classList.add('hide'); a.classList.add('hide'); } return; }
   const st = stage.getBoundingClientRect(); let x, y, w, h;
   if (S.el) { const r = document.querySelector(S.el).getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; w = r.width + 10; h = r.height + 10; }
@@ -5507,6 +5613,7 @@ function drawTactic() {
   }
 }
 function renderTac() {
+  $('sandBtn').classList.toggle('hide', !G.sand || G.treeOpen || G.panelOpen || !(G.mode === 'build' || G.mode === 'wave'));
   const b = $('tacBtn'), l = $('tacLeg'), can = G.mode === 'build' && !G.treeOpen && !G.panelOpen && G.defs.length > 0; if (!can && G.mode !== 'build') G.tac = false;
   b.classList.toggle('hide', !can); b.classList.toggle('on', !!G.tac); const on = can && G.tac && !G.slotMenu; l.classList.toggle('hide', !on);
   if (on) l.innerHTML = `<div class="tk"><span><i style="background:${TCOL[0]}"></i>aucune tour</span><span><i style="background:${TCOL[1]}"></i>une</span><span><i style="background:${TCOL[2]}"></i>deux</span><span><i style="background:${TCOL[3]}"></i>trois et plus</span><span><i class="ha"></i>dans le noir</span></div>` +
@@ -5618,7 +5725,7 @@ panel.addEventListener('click', e => { const b = e.target.closest('[data-act]');
 $('weaponBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('placeBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('slotMenu').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); });
-['gates', 'gateTip', 'recap', 'pauseBar', 'nightPill', 'nightTip', 'tacBtn', 'guide', 'hud', 'alTip'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); }));
+['gates', 'gateTip', 'recap', 'pauseBar', 'nightPill', 'nightTip', 'tacBtn', 'sandBtn', 'guide', 'hud', 'alTip'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); }));
 $('bonusBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('overlay').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 // curseurs des réglages
@@ -5677,7 +5784,7 @@ requestAnimationFrame(frame);
 
 // Accès pour les tests automatisés
 window.__DB = {
-  AL, alLv, alMul, alOn, alerte, repairRate, GEN, mapOf, mapName, dailyMap, codeNet, codeHasard, pick, pickMap, recOf, shareText, lienRecu, miniSvg,
+  AL, alLv, alMul, alOn, alerte, repairRate, saveGame, bunkerHit, GEN, mapOf, mapName, dailyMap, SABLE0, SADD, openPaths, nightOf, codeNet, codeHasard, pick, pickMap, recOf, shareText, lienRecu, miniSvg,
   get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, canChance, secondChance, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, SYN, MIX, progCode, progLire, progResume, SPEC, buySpec, zPort, KMARK, guideStep, tactic, bestNest, flushKills, startDemo, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
 };
 })();

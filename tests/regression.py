@@ -310,6 +310,32 @@ async def t_cartes():
         ok(30 < l < 60, f"médaillon de la nuit réduit à son icône pendant l'assaut ({l} px)")
         await sans_erreur(err, 'cartes')
 
+async def t_sable():
+    """Bac à sable : lancé et réglé au doigt, sans aucun effet sur la progression, reprise après une défaite, sauvegarde à part."""
+    async with page_jeu(tactile=True) as (page, err):
+        await bot(page); await J(page, "() => { __DB.META.guide = 1; __DB.META.nh = 1; __DB.META.alh = 1; __DB.newGame(null, 'normal'); __DB.G.wave = 6; __DB.saveGame(); __DB.act('quit', {}); }")
+        avant = await J(page, "() => { __DB.recOf('carrefour', 'normal'); const m = JSON.parse(JSON.stringify(__DB.META)); delete m.pick; return JSON.stringify(m) + JSON.stringify(__DB.G.best); }")
+        await page.tap('#overlay [data-act=new]'); await page.tap('#overlay [data-act=sable]'); await page.wait_for_timeout(250)
+        ok(await J(page, "() => !!__DB.G.sand && __DB.G.panelOpen && __DB.G.money === 999999 && document.getElementById('hudWave').innerText === '0'"), 'lancé depuis Partie libre, argent illimité, pas de « /25 »')
+        await page.tap('#panel [data-act=sWave][data-v="5"]'); await page.tap('#panel [data-act=sWave][data-v="5"]'); await page.tap('#panel [data-act=sTree]'); await page.wait_for_timeout(100)
+        ok(await J(page, "() => __DB.G.wave === 10 && Object.keys(__DB.DEF).every(k => __DB.G.unlocked[k]) && __DB.G.bunkerLv === 4"), 'vague 11 choisie, tout débloqué')
+        n0 = await J(page, "() => __DB.G.next.length"); await page.tap('#panel [data-act=sAdd][data-t=boss]'); await page.tap('#panel [data-act=sAdd][data-t=runner]'); await page.wait_for_timeout(80)
+        r = await J(page, "() => { const D = __DB, G = D.G; return [G.next.length, G.next.filter(z => z.x && z.type === 'boss').length]; }"); ok(r[1] == 1 and r[0] >= n0, f'une Abomination et dix Coureurs ajoutés {n0} -> {r[0]}')
+        await page.tap('#panel [data-act=sSet][data-k=m][data-v=orage]'); await page.tap('#panel [data-act=sSet][data-k=k][data-v="3"]'); await page.wait_for_timeout(80)
+        r = await J(page, "() => { const D = __DB, G = D.G, b3 = D.hordeBudget(11); G.sand.k = 1; const b1 = D.hordeBudget(11); G.sand.k = 3; return [D.nightOf(11).meteo, D.nightOf(12).meteo, Math.round(b3 / b1 * 10) / 10]; }"); ok(r == ['orage', 'orage', 3], f'météo et résistance réglées {r}')
+        await page.tap('#panel [data-act=sSet][data-k=base][data-v="0"]'); await page.wait_for_timeout(60); ok(await J(page, "() => __DB.G.next.length") == 11, 'horde coupée : seulement les ajouts')
+        r = await J(page, "() => { const D = __DB; D.act('sSet', { k: 'base', v: '1' }); D.act('sSet', { k: 'routes', v: '1' }); const a = D.openPaths(30).length; D.act('sSet', { k: 'routes', v: '3' }); const b = D.openPaths(1).length; D.act('sSet', { k: 'routes', v: '0' }); return [a, b, D.openPaths(1).length, D.openPaths(9).length]; }"); ok(r == [1, 3, 1, 3], f'nombre de routes {r}')
+        await J(page, "() => { JOUEUR.acheter('equilibre'); __DB.act('sSet', { k: 'k', v: '1' }); __DB.act('closeSheet', {}); }"); await page.tap('#btnWave'); await page.wait_for_timeout(250); await page.tap('#sandBtn'); await page.wait_for_timeout(200)
+        q = await J(page, "() => __DB.G.waveCount"); await page.tap('#panel [data-act=sAdd][data-t=brute]'); await page.wait_for_timeout(120); ok(await J(page, "() => __DB.G.waveCount") == q + 1, "une Brute lâchée en plein assaut")
+        r = await J(page, "() => { const D = __DB, G = D.G; G.sand.inv = 1; const h = G.hp; D.bunkerHit(500, null); const a = G.hp === h; G.sand.inv = 0; D.act('sVide', {}); for (let i = 0; i < 90 && G.mode === 'wave'; i++) D.update(1 / 60); return [a, G.mode, G.al, G.insRun]; }"); ok(r == [True, 'build', 0, 0], f'bastion invincible, carte vidée {r}')
+        r = await J(page, "() => { const D = __DB, G = D.G, w = G.wave; G.draft = null; D.startWave(); D.update(1 / 60); G.hp = 1; D.bunkerHit(9999, G.zombies[0] || null); return [G.mode, w]; }"); await page.wait_for_timeout(1100)
+        ok(r[0] == 'over' and 'Bac à sable' in await J(page, "() => document.getElementById('overlay').innerText"), 'défaite sans conséquence')
+        await page.tap('#overlay [data-act=sBack]:not([data-inv])'); await page.wait_for_timeout(200); ok(await J(page, "() => __DB.G.mode === 'build' && __DB.G.wave") == r[1] and await J(page, "() => __DB.G.hp === __DB.bunkerMax()"), "reprise à l'aube, bastion réparé")
+        apres = await J(page, "() => { const m = JSON.parse(JSON.stringify(__DB.META)); delete m.pick; return JSON.stringify(m) + JSON.stringify(__DB.G.best); }"); ok(avant == apres, 'ni insignes, ni records, ni bestiaire, ni défis')
+        await page.reload(); await page.wait_for_timeout(300); s = await J(page, "() => __DB.allSaves().map(x => x.k).sort()"); ok(s == ['libre', 'sable'], f'la partie libre est toujours là {s}')
+        r = await J(page, "() => { const D = __DB; D.act('continue', { slot: 'sable' }); return [!!D.G.sand, D.G.sand.m, D.G.money, D.nightOf(20).meteo]; }"); ok(r == [True, 'orage', 999999, 'orage'], 'réglages repris avec la partie')
+        await sans_erreur(err, 'sable')
+
 async def t_missions():
     async with page_jeu() as (page, err):
         await bot(page)
