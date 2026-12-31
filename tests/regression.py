@@ -306,6 +306,8 @@ async def t_cartes():
         ok(c[0] == '#TANGO-482', 'rejouer garde la carte'); ok(c[1] == 'carrefour', "une sauvegarde d'avant la V5.0 reprend sur le carrefour"); ok(c[2], f'défi du jour sur sa carte {c[3]}')
         await page.goto(JEU + '#carte=%C3%A9cho%20204'); await page.reload(); await page.wait_for_timeout(300)
         ok(await J(page, "() => __DB.pickMap() + '|' + (document.getElementById('codeTxt') || {}).value + '|' + location.hash") == '#ECHO-204|ECHO-204|', 'un lien reçu ouvre sa carte')
+        l = await J(page, "() => { const D = __DB; D.newGame(null, 'normal'); D.G.nplan[1] = { meteo: 'orage' }; D.G.next = D.buildWave(1); D.startWave(); return document.getElementById('nightPill').offsetWidth; }")
+        ok(30 < l < 60, f"médaillon de la nuit réduit à son icône pendant l'assaut ({l} px)")
         await sans_erreur(err, 'cartes')
 
 async def t_missions():

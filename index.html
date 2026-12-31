@@ -628,10 +628,10 @@
   .cartes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .carte{padding:0;min-width:0;background:none;border:0;color:var(--mute);font-size:11px;font-weight:700;text-align:center}
   .carte span{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mini{display:block;width:100%;height:auto;border-radius:9px;box-shadow:0 0 0 1px #373e42}
-  .carte .mini{opacity:.72}
+  .mapv{display:block;width:100%;height:auto;border-radius:9px;box-shadow:0 0 0 1px #373e42}
+  .carte .mapv{opacity:.72}
   .carte.eq{color:var(--gold1)}
-  .carte.eq .mini{opacity:1;box-shadow:0 0 0 2.5px var(--khaki),0 4px 12px rgba(0,0,0,.5)}
+  .carte.eq .mapv{opacity:1;box-shadow:0 0 0 2.5px var(--khaki),0 4px 12px rgba(0,0,0,.5)}
   .code{display:flex;gap:7px;margin-top:11px}
   .code input{flex:1;min-width:0;background:#0f1214;border:1px solid #3a4247;border-radius:12px;color:var(--gold1);font:800 17px/1 inherit;font-family:inherit;letter-spacing:.06em;text-align:center;padding:11px 6px}
   .code button{flex:0 0 46px;border-radius:12px;background:linear-gradient(180deg,#2b3134,#22272a);border:1px solid #3a4247;color:var(--gold1);display:flex;align-items:center;justify-content:center}
@@ -642,7 +642,7 @@
   .choix button{padding:11px 2px;border-radius:11px;background:none;border:1px solid transparent;color:var(--mute);font-size:14px;font-weight:800}
   .choix button.eq{background:linear-gradient(180deg,#38331f,#26231a);border-color:var(--khaki2);color:var(--gold1)}
   .jourc{display:flex;gap:13px;align-items:center;text-align:left;margin:2px 0 4px}
-  .jourc .mini{flex:0 0 78px;width:78px}
+  .jourc .mapv{flex:0 0 78px;width:78px}
   .jourc b{display:block;color:var(--gold1);font-size:16px}
   .jourc span{display:block;font-size:12.5px;color:var(--mute);line-height:1.45;margin-top:3px}
   .ov .kick{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#a59f8b;margin-bottom:2px}
@@ -946,7 +946,7 @@ const pathRank = M => { const L = [...new Set(M.paths.map(p => p.opens))].sort((
 // vignette d'une carte : routes numérotées dans l'ordre d'ouverture, emplacements de tours, bastion
 function miniSvg(id) {
   const M = mapOf(id), q = v => v * 10 + 5, L = M.paths.map(p => `<polyline points="${p.wp.map(w => q(w[0]) + ',' + q(w[1])).join(' ')}"/>`).join(''), rk = pathRank(M);
-  return `<svg class="mini" viewBox="0 0 90 130" aria-hidden="true"><rect width="90" height="130" fill="#4a3f2f"/><g fill="none" stroke-linejoin="round"><g stroke="#6d675a" stroke-width="12">${L}</g><g stroke="#2b2f39" stroke-width="8.500">${L}</g></g>` +
+  return `<svg class="mapv" viewBox="0 0 90 130" aria-hidden="true"><rect width="90" height="130" fill="#4a3f2f"/><g fill="none" stroke-linejoin="round"><g stroke="#6d675a" stroke-width="12">${L}</g><g stroke="#2b2f39" stroke-width="8.500">${L}</g></g>` +
     M.slots.map(s => `<rect x="${q(s[0]) - 2.6}" y="${q(s[1]) - 2.6}" width="5.200" height="5.200" rx="1" fill="#d9bd68"/>`).join('') +
     `<rect x="${q(M.bc[0]) - 8}" y="${q(M.bc[1]) - 8}" width="16" height="16" rx="3" fill="#8d8f88" stroke="#17191b" stroke-width="2"/><rect x="${q(M.bc[0]) - 4}" y="${q(M.bc[1]) - 1.5}" width="8" height="3" fill="#17191b"/>` +
     M.paths.map((p, i) => { const x = Math.max(7.5, Math.min(82.5, q(p.wp[0][0]))), y = Math.max(7.5, Math.min(122.5, q(p.wp[0][1]))); return `<circle cx="${x}" cy="${y}" r="7" fill="#17191b" stroke="#e6c25e" stroke-width="1.200"/><text x="${x}" y="${y + 3.4}" text-anchor="middle" font-size="9.500" font-weight="800" fill="#f1d98a">${rk[i]}</text>`; }).join('') + '</svg>';
