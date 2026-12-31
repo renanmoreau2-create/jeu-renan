@@ -368,6 +368,31 @@ async def t_sable():
         r = await J(page, "() => { const D = __DB; D.act('continue', { slot: 'sable' }); return [!!D.G.sand, D.G.sand.m, D.G.money, D.nightOf(20).meteo]; }"); ok(r == [True, 'orage', 999999, 'orage'], 'réglages repris avec la partie')
         await sans_erreur(err, 'sable')
 
+async def t_menu():
+    """Un bouton « menu principal » dans toutes les fenêtres : écrans, feuilles du jeu, arbre."""
+    async with page_jeu(tactile=True) as (page, err):
+        await J(page, "() => { __DB.META.guide = 1; __DB.META.nh = 1; __DB.META.camp = { m1: { stars: 1 } }; }")
+        rates = []
+        for k in ['diff', 'camp', 'brief', 'daily', 'hq', 'goals', 'best', 'aide', 'reglages', 'prog', 'inst']:
+            await J(page, "k => __DB.showOverlay(k)", k); await page.wait_for_timeout(40)
+            if await page.locator('#overlay .coins [data-act=maison]').count() != 1: rates.append(k + ' sans bouton'); continue
+            await J(page, "() => { document.querySelector('#overlay .ov').scrollTop = 9999; }"); await page.tap('#overlay .coins [data-act=maison]'); await page.wait_for_timeout(40)
+            if not await J(page, "() => __DB.G.mode === 'title' && document.getElementById('overlay').classList.contains('titre')"): rates.append(k)
+        ok(not rates, f'onze écrans du menu {rates}')
+        rates = []
+        for nom, js in [('pause', "D.act('menu', {})"), ('ravitaillement', "G.wave = 3; G.draftsDue = 1; D.makeDraft(false); D.showOverlay('draft')"), ('défaite', "G.wave = 4; G.mode = 'over'; D.showOverlay('over')"), ('victoire', "G.wave = 25; G.won = true; D.showOverlay('victory')"), ('réglages en jeu', "D.act('menu', {}); D.act('reglages', {})"),
+                        ('bastion', "G.tab = 'bastion'; G.panelOpen = true; D.renderAll()"), ('bilan', "G.tab = 'report'; G.panelOpen = true; D.renderAll()"), ('arbre', "D.act('openTree', {})")]:
+            await J(page, "js => { const D = __DB; D.newGame(null, 'normal'); const G = D.G; (0, eval)('(D, G) => { ' + js + ' }')(D, G); }", js); await page.wait_for_timeout(350)
+            b = page.locator('[data-act=maison]:visible'); n = await b.count()
+            if n < 1: rates.append(nom + ' sans bouton'); continue
+            await b.first.tap(); await page.wait_for_timeout(120)
+            if not await J(page, "() => __DB.G.mode === 'title'"): rates.append(nom)
+        ok(not rates, f'huit fenêtres en partie {rates}')
+        await J(page, "() => { const D = __DB; D.newGame(null, 'normal'); D.G.unlocked.mgnest = true; D.buildAt('mgnest', 4, 2); D.startWave(); D.G.tab = 'bastion'; D.G.panelOpen = true; D.renderAll(); }"); await page.wait_for_timeout(350)
+        await page.tap('#panel [data-act=maison]'); await page.wait_for_timeout(80); a = await J(page, "() => __DB.G.mode"); await page.tap('#panel [data-act=maison]'); await page.wait_for_timeout(120); b = await J(page, "() => __DB.G.mode")
+        ok([a, b] == ['wave', 'title'], f"en plein assaut : un second appui confirme {[a, b]}"); ok(await J(page, "() => { __DB.act('continue', { slot: 'libre' }); return [__DB.G.wave, __DB.G.defs.length].join(); }") == '0,1', 'partie gardée, à reprendre depuis l\'aube')
+        await sans_erreur(err, 'menu')
+
 async def t_missions():
     async with page_jeu() as (page, err):
         await bot(page)
