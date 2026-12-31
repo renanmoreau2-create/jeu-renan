@@ -17,7 +17,7 @@ async def sans_erreur(err, quoi): ok(not err, quoi + ' sans erreur' + (' : ' + s
 async def t_premiere_partie():
     """De l'accueil à la fin de la première vague, uniquement avec des appuis."""
     async with page_jeu(tactile=True) as (page, err):
-        await page.tap('#overlay [data-act=new]'); await page.tap('#overlay [data-d=normal]'); await page.wait_for_timeout(300)
+        await page.tap('#overlay [data-act=new]'); await page.tap('#overlay [data-act=pickD][data-d=normal]'); await page.tap('#overlay [data-act=newDiff]'); await page.wait_for_timeout(300)
         ok(await J(page, "() => __DB.G.mode === 'build' && __DB.G.wave === 0"), 'partie libre lancée')
         await page.tap('.tab[data-tab=arbre]'); await page.wait_for_timeout(300)
         await page.tap('.gnode[data-id=mgnest]'); await page.wait_for_timeout(200)
@@ -166,8 +166,11 @@ async def t_guide():
     async with page_jeu(tactile=True) as (page, err):
         etape = lambda: J(page, "() => { const s = __DB.guideStep(); return s && s.k; }")
         async def suivre():
-            await page.wait_for_timeout(260)
-            p = await J(page, "() => { const a = document.getElementById('guideRing'); if (a.classList.contains('hide')) return null; const r = a.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
+            p = None
+            for _ in range(20):      # attendre que l'anneau soit arrivé
+                q = p; await page.wait_for_timeout(200)
+                p = await J(page, "() => { const a = document.getElementById('guideRing'); if (a.classList.contains('hide')) return null; const r = a.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }")
+                if p and p == q: break
             await page.touchscreen.tap(*p); await page.wait_for_timeout(200)
         await page.wait_for_timeout(300); ok(await J(page, "() => __DB.G.demo && __DB.G.zombies.length > 10 && __DB.allSaves().length === 0"), 'scène vivante à l\'accueil, sans sauvegarde')
         await page.tap('#overlay .go'); await page.tap('#overlay [data-act=mStart]'); await page.wait_for_timeout(200)
@@ -256,6 +259,8 @@ async def t_installation():
         ap = await J(page, "() => [__DB.META.ins, __DB.allSaves()[0].s.wave, __DB.META.kz.walker]"); ok(av == ap, f'progression transférée {ap}')
         await sans_erreur(err, 'installation')
 
+HASH_CARTES = 1124979838      # empreinte de quatre cartes : si elle change, les codes déjà partagés donnent d'autres terrains
+
 async def t_alerte():
     """Niveau d'alerte : monte quand on domine, redescend quand on souffre, jamais en Cauchemar ; absent ailleurs ; payé et sauvegardé."""
     async with page_jeu() as (page, err):
@@ -273,6 +278,35 @@ async def t_alerte():
         ok(abs(a[0] - b[0]) < 0.01 and a[1] == b[1], 'alerte gardée dans la sauvegarde')
         ok(await J(page, "() => __DB.G.best.normal.al") == a[1], "record d'alerte gardé après rechargement")
         await sans_erreur(err, 'alerte')
+
+async def t_cartes():
+    """Cartes tirées d'un code : règles de dessin, générateur figé, choix à l'écran, sauvegarde, records, lien, défi du jour."""
+    async with page_jeu() as (page, err):
+        await bot(page)
+        r = await J(page, r"""() => { const D = __DB, W = ['ALPHA','ECHO','KILO','ZULU']; let n = 0, mal = 0, h = 2166136261, ms = performance.now();
+            for (const w of W) for (let i = 100; i < 115; i++) { const M = D.GEN(w + '-' + i), pris = new Map(); n++; if (!M || M.slots.length < 9 || M.traps.length < 9 || M.paths.length !== 3) { mal++; continue; }
+              M.paths.forEach((p, k) => { const e = p.wp[p.wp.length - 1], d = p.wp[0]; if (e[0] !== M.bc[0] || e[1] !== M.bc[1] || (d[1] < 0 && (d[0] < 2 || d[0] > 4)) || (d[1] > 12 && d[0] < 4)) mal++;
+                for (let j = 0; j < p.wp.length - 1; j++) { let [c, r] = p.wp[j]; const [c2, r2] = p.wp[j + 1]; if (c !== c2 && r !== r2) mal++; while (c !== c2 || r !== r2) { if (Math.abs(c - M.bc[0]) > 1 || Math.abs(r - M.bc[1]) > 1) { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const o = pris.get((c + a) + ',' + (r + b)); if (o != null && o !== k) mal++; } pris.set(c + ',' + r, k); } c += Math.sign(c2 - c); r += Math.sign(r2 - r); } } });
+              if (M.slots.some(q => pris.has(q.join()) || q[1] < 1 || q[1] > 11) || M.traps.some(q => q[0] === M.bc[0] && q[1] === M.bc[1] - 1)) mal++; }
+            for (const c of JSON.stringify(['TANGO-482', 'BRAVO-118', 'RENAN', 'ZULU-999'].map(D.GEN))) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+            return { n, mal, h, ms: (performance.now() - ms) / n, net: ['tango 482', 'Écho12', '  --a_b?c  ', '#XRAY-7', '***'].map(D.codeNet), jour: D.dailyMap('2026-12-31') === D.dailyMap('2026-12-31') && D.dailyMap('2026-12-31') !== D.dailyMap('2027-01-01') }; }""")
+        ok(r['mal'] == 0, f"{r['n']} cartes conformes aux règles, {r['ms']:.0f} ms chacune")
+        ok(r['h'] == HASH_CARTES, f"générateur inchangé : les codes partagés donnent toujours les mêmes cartes ({r['h']})")
+        ok(r['net'] == ['TANGO-482', 'ECHO-12', 'A-B-C', 'XRAY-7', ''], f"codes tapés au clavier {r['net']}"); ok(r['jour'], 'une carte par jour')
+        await J(page, "() => { __DB.META.guide = 1; __DB.act('new', {}); }"); await page.click('.carte[data-m=hasard]'); await page.fill('#codeTxt', 'tango 482'); await page.keyboard.press('Enter'); await page.wait_for_timeout(120)
+        ok(await J(page, "() => document.getElementById('codeTxt').value") == 'TANGO-482', 'code saisi puis mis au propre')
+        await page.click('.choix [data-d=normal]'); await page.click('#overlay [data-act=newDiff]'); await page.wait_for_timeout(200)
+        a = await J(page, """() => { const D = __DB, G = D.G; for (let i = 0; i < 3; i++) { G.money += 2500; JOUEUR.acheter('equilibre'); JOUEUR.vague(); G.draft = null; } document.getElementById('overlay').classList.add('hide'); D.act('closeReport', {}); return { map: G.map, w: G.wave, defs: G.defs.map(d => d.type + d.c + d.r).sort().join(), rec: D.recOf('#TANGO-482', 'normal').w, autre: D.recOf('#TANGO-483', 'normal').w, txt: D.shareText() }; }""")
+        ok(a['map'] == '#TANGO-482' and a['w'] == 3 and len(a['defs']) > 10, 'partie lancée sur la carte du code')
+        ok(a['rec'] == 3 and a['autre'] == 0, 'record gardé pour cette carte'); ok('carte TANGO-482' in a['txt'] and '#carte=TANGO-482' in a['txt'], 'le partage donne le lien de la carte')
+        await page.reload(); await page.wait_for_timeout(300)
+        b = await J(page, "() => { const D = __DB; D.act('continue', { slot: 'libre' }); return { map: D.G.map, w: D.G.wave, defs: D.G.defs.map(d => d.type + d.c + d.r).sort().join() }; }")
+        ok(b == {k: a[k] for k in ('map', 'w', 'defs')}, 'reprise : même carte, mêmes défenses')
+        c = await J(page, """() => { const D = __DB, k = 'dernierBastion.save.v4', s = JSON.parse(localStorage.getItem(k)); D.act('replay', {}); const m = D.G.map; delete s.map; s.defs = []; localStorage.setItem(k, JSON.stringify(s)); D.act('continue', { slot: 'libre' }); const v = D.G.map; D.newGame(null, 'normal', { daily: '2027-02-03' }); return [m, v, D.G.map === D.dailyMap('2027-02-03'), D.dailyMap('2027-02-03')]; }""")
+        ok(c[0] == '#TANGO-482', 'rejouer garde la carte'); ok(c[1] == 'carrefour', "une sauvegarde d'avant la V5.0 reprend sur le carrefour"); ok(c[2], f'défi du jour sur sa carte {c[3]}')
+        await page.goto(JEU + '#carte=%C3%A9cho%20204'); await page.reload(); await page.wait_for_timeout(300)
+        ok(await J(page, "() => __DB.pickMap() + '|' + (document.getElementById('codeTxt') || {}).value + '|' + location.hash") == '#ECHO-204|ECHO-204|', 'un lien reçu ouvre sa carte')
+        await sans_erreur(err, 'cartes')
 
 async def t_missions():
     async with page_jeu() as (page, err):

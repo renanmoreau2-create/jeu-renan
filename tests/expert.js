@@ -7,12 +7,12 @@ window.EXPERT = (() => {
   function carte() { const G = D.G; let g = 0; while (G.draft && g++ < 6) { const L = G.draft.slice(); if (O.cartes) L.sort((a, b) => PRIO.indexOf(a) - PRIO.indexOf(b)); else L.sort(() => Math.random() - 0.5); D.pickCard(L[0]); } }
   function commencer(diff, o) {
     O = o || {}; const P = D.PERKS; D.META.perks = {}; if (O.qg) Object.keys(P).forEach(k => { D.META.perks[k] = Math.min(O.qg, P[k].cost.length); });
-    D.newGame(null, diff); if (O.menace) { D.G.menace = O.menace; } carte();
+    D.newGame(null, diff, O.carte ? { map: O.carte } : {}); if (O.menace) { D.G.menace = O.menace; } carte();
     if (O.force) { const b = D.G.mz.horde; D.G.mz = Object.assign({}, D.G.mz, { horde: b * O.force / 100 }); }
   }
   function cible() {
-    const G = D.G, s = D.ws ? D.ws(G.equipped) : { range: 150 }; let b = null, bs = -1;
-    for (const z of G.zombies) { if (z.dead) continue; const k = Math.hypot(z.x - 180, z.y - 260); if (k > s.range) continue; const q = (DANGER[z.type] || 1) + 6 * z.d / z.path.total; if (q > bs) { bs = q; b = z; } }
+    const G = D.G, s = D.ws(G.equipped), C = D.mapOf(G.map).bc, bx = C[0] * 40 + 20, by = C[1] * 40 + 20; let b = null, bs = -1;
+    for (const z of G.zombies) { if (z.dead) continue; const k = Math.hypot(z.x - bx, z.y - by); if (k > s.range) continue; const q = (DANGER[z.type] || 1) + 6 * z.d / z.path.total; if (q > bs) { bs = q; b = z; } }
     if (b) G.focus = b;
   }
   function vague(plan) {

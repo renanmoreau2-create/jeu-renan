@@ -625,6 +625,26 @@
   #toast{border-radius:12px;border:1px solid #3a3a2c;box-shadow:0 8px 20px rgba(0,0,0,.5);font-weight:600}
   #banner{border-radius:16px;padding:14px 26px;background:linear-gradient(180deg,rgba(26,29,31,.94),rgba(14,16,17,.94));box-shadow:0 12px 30px rgba(0,0,0,.55)}
   #banner b{font-weight:900;letter-spacing:.05em;font-size:26px;text-transform:uppercase}
+  .cartes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .carte{padding:0;min-width:0;background:none;border:0;color:var(--mute);font-size:11px;font-weight:700;text-align:center}
+  .carte span{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini{display:block;width:100%;height:auto;border-radius:9px;box-shadow:0 0 0 1px #373e42}
+  .carte .mini{opacity:.72}
+  .carte.eq{color:var(--gold1)}
+  .carte.eq .mini{opacity:1;box-shadow:0 0 0 2.5px var(--khaki),0 4px 12px rgba(0,0,0,.5)}
+  .code{display:flex;gap:7px;margin-top:11px}
+  .code input{flex:1;min-width:0;background:#0f1214;border:1px solid #3a4247;border-radius:12px;color:var(--gold1);font:800 17px/1 inherit;font-family:inherit;letter-spacing:.06em;text-align:center;padding:11px 6px}
+  .code button{flex:0 0 46px;border-radius:12px;background:linear-gradient(180deg,#2b3134,#22272a);border:1px solid #3a4247;color:var(--gold1);display:flex;align-items:center;justify-content:center}
+  .code button svg{width:23px;height:23px}
+  .ov .cinfo{margin-top:9px;line-height:1.45}
+  .ov .cinfo b{color:var(--gold1);font-weight:700}
+  .choix{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:13px;padding:4px;border-radius:14px;background:#0f1214;border:1px solid #2a2f32}
+  .choix button{padding:11px 2px;border-radius:11px;background:none;border:1px solid transparent;color:var(--mute);font-size:14px;font-weight:800}
+  .choix button.eq{background:linear-gradient(180deg,#38331f,#26231a);border-color:var(--khaki2);color:var(--gold1)}
+  .jourc{display:flex;gap:13px;align-items:center;text-align:left;margin:2px 0 4px}
+  .jourc .mini{flex:0 0 78px;width:78px}
+  .jourc b{display:block;color:var(--gold1);font-size:16px}
+  .jourc span{display:block;font-size:12.5px;color:var(--mute);line-height:1.45;margin-top:3px}
   .ov .kick{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#a59f8b;margin-bottom:2px}
   .ov h1.mw{font-size:32px}
   .mcard{text-align:left;background:linear-gradient(180deg,var(--pan1),var(--pan2));border:1px solid var(--edge);border-radius:15px;padding:11px 12px;margin-top:9px}
@@ -827,6 +847,111 @@ const MAPS = {
     slots: [[1,8],[3,7],[1,5],[7,5],[7,8],[6,1],[3,2],[5,11],[3,3],[5,5]],
     traps: [[1,9],[2,7],[2,5],[3,4],[8,8],[8,5],[7,2],[5,2],[4,11],[6,10],[6,8],[4,7],[4,5]] },
 };
+/* Cartes tirées d'un code (V5.0) : même code, même carte, sur tous les téléphones.
+   Les routes sont tracées du bastion vers un bord par une marche au hasard qui ne se touche jamais, puis le meilleur
+   de plusieurs essais est gardé (étendue, virages, longueurs). Mêmes règles de dessin que les cartes faites à la main.
+   Ne plus changer un seul tirage ici : les sauvegardes et les codes partagés en dépendent (créer une nouvelle version au besoin). */
+const GEN = (() => {
+  const D4 = { N: [0, -1], S: [0, 1], E: [1, 0], O: [-1, 0] }, NOM = { N: 'Nord', S: 'Sud', E: 'Est', O: 'Ouest' }, OPP = { N: 'S', S: 'N', E: 'O', O: 'E' }, K4 = ['N', 'S', 'E', 'O'];
+  const key = (c, r) => c + ',' + r, IL = COLS + 6, ix = (c, r) => (r + 3) * IL + c + 3, grille = v => new Int8Array(IL * (ROWS + 6)).fill(v);
+  const melange = (R, L) => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)), t = L[i]; L[i] = L[j]; L[j] = t; } return L; };
+  const sortie = (c, r, e) => e === 'N' ? r === 0 && c >= 2 && c <= 4 : e === 'S' ? r === ROWS - 1 && c >= 4 && c <= 7 : e === 'E' ? c === COLS - 1 && r >= 3 && r <= 11 : c === 0 && r >= 3 && r <= 10;
+  // cases sous les boutons : la rose des vents et les pouvoirs en haut, l'arme et la vue tactique en bas
+  const cachee = (c, r) => (r === 0 && (c < 2 || c > 4)) || (r === ROWS - 1 && (c < 4 || c > 7));
+  function route(R, bc, porte, pris, bord, lmin, lmax) {
+    const [dx, dy] = D4[porte], ch = [[bc[0], bc[1]], [bc[0] + dx, bc[1] + dy], [bc[0] + 2 * dx, bc[1] + 2 * dy]], rang = grille(99); ch.forEach((q, i) => { rang[ix(q[0], q[1])] = i; });
+    const fort = (c, r) => Math.abs(c - bc[0]) <= 1 && Math.abs(r - bc[1]) <= 1;
+    const libre = (c, r) => {
+      if (c < 0 || r < 0 || c >= COLS || r >= ROWS || fort(c, r) || cachee(c, r)) return false;
+      const n = ch.length - 2; for (let b = -1; b <= 1; b++) for (let i = ix(c - 1, r + b), e = i + 3; i < e; i++) if (pris[i] || rang[i] < n) return false;
+      return true;
+    };
+    const [ax, ay] = ch[2]; if (ax < 0 || ay < 0 || ax >= COLS || ay >= ROWS || cachee(ax, ay)) return null;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (pris[ix(ax + a, ay + b)] && !fort(ax + a, ay + b)) return null;
+    let d = porte, seg = 2;
+    for (let n = 0; n < 40; n++) {
+      const [c, r] = ch[ch.length - 1];
+      if (d === bord && ch.length >= lmin && sortie(c, r, bord)) { ch.push([c + D4[d][0], r + D4[d][1]]); return ch.reverse(); }
+      if (ch.length > lmax) return null;
+      const cand = []; if (seg < 6 && libre(c + D4[d][0], r + D4[d][1])) cand.push([d, 3 - seg * 0.35]);
+      if (seg >= 2) K4.forEach(e => { if (e === d || e === OPP[d]) return; const q = [c + D4[e][0], r + D4[e][1]]; if (libre(q[0], q[1]) && (libre(q[0] + D4[e][0], q[1] + D4[e][1]) || sortie(q[0], q[1], e))) cand.push([e, e === bord ? 1.5 : 1]); });
+      if (!cand.length) return null;
+      let t = R() * cand.reduce((a, x) => a + x[1], 0), e = cand[0][0]; for (const x of cand) { t -= x[1]; if (t <= 0) { e = x[0]; break; } }
+      const q = [c + D4[e][0], r + D4[e][1]]; ch.push(q); rang[ix(q[0], q[1])] = ch.length - 1; seg = e === d ? seg + 1 : 1; d = e;
+    }
+    return null;
+  }
+  const coins = ch => ch.filter((q, i) => !i || i === ch.length - 1 || !((ch[i - 1][0] === q[0] && q[0] === ch[i + 1][0]) || (ch[i - 1][1] === q[1] && q[1] === ch[i + 1][1])));
+  function essai(R) {
+    const bc = [3 + Math.floor(R() * 3), 4 + Math.floor(R() * 5)], portes = melange(R, K4), bords = melange(R, K4), pris = grille(0), routes = [];
+    for (let i = 0; i < 3; i++) {
+      let ch = null, p = null; for (let a = 0; a < 60 && !ch; a++) { p = portes[(i + Math.floor(a / 20)) % 4]; if (routes.some(q => q.porte === p)) continue; ch = route(R, bc, p, pris, bords[i], i ? 9 : 12, 19); }
+      if (!ch) return null;
+      ch.forEach(q => { if (Math.abs(q[0] - bc[0]) > 1 || Math.abs(q[1] - bc[1]) > 1) pris[ix(q[0], q[1])] = 1; }); routes.push({ ch, porte: p, bord: bords[i] });
+    }
+    return { bc, routes };
+  }
+  // emplacements : deux ou trois coins du fort, puis ceux qui voient le plus de route encore peu couverte ; pièges une case sur deux
+  function placer(R, M) {
+    const { bc, routes } = M, sur = new Set(), slots = [], traps = [], pres = (p, c, r) => (p[0] - c) * (p[0] - c) + (p[1] - r) * (p[1] - r) <= 5;
+    routes.forEach(q => q.ch.forEach(z => sur.add(key(z[0], z[1]))));
+    const vue = (c, r) => routes.reduce((a, q) => a + q.ch.filter(z => pres(z, c, r)).length, 0), deja = routes.map(q => q.ch.map(() => 0));
+    const poser = (c, r) => { slots.push([c, r]); routes.forEach((q, i) => q.ch.forEach((p, j) => { if (pres(p, c, r)) deja[i][j]++; })); };
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => [bc[0] + a, bc[1] + b]).filter(q => !sur.has(key(q[0], q[1]))).map(q => [q[0], q[1], vue(q[0], q[1])]).sort((a, b) => b[2] - a[2]).slice(0, 3).forEach(q => poser(q[0], q[1]));
+    const cand = []; for (let c = 0; c < COLS; c++) for (let r = 1; r < ROWS - 1; r++) if (!sur.has(key(c, r)) && !(Math.abs(c - bc[0]) <= 1 && Math.abs(r - bc[1]) <= 1) && K4.some(e => sur.has(key(c + D4[e][0], r + D4[e][1])))) cand.push([c, r, 0]);
+    while (slots.length < 10 && cand.length) {
+      cand.forEach(q => { let g = 0; routes.forEach((z, i) => z.ch.forEach((p, j) => { if (pres(p, q[0], q[1])) g += 1 / (1 + deja[i][j]); })); q[2] = slots.some(s => Math.max(Math.abs(s[0] - q[0]), Math.abs(s[1] - q[1])) < 2) ? -1 : g + R() * 0.4; });
+      cand.sort((a, b) => b[2] - a[2]); const b = cand.shift(); if (b[2] < 0) break; poser(b[0], b[1]);
+    }
+    routes.forEach(q => { let i = q.ch.length - 2; if (q.ch[i][0] === bc[0] && q.ch[i][1] === bc[1] - 1) i--; for (; i >= 2; i -= 2) { const z = q.ch[i]; if (!traps.some(p => Math.abs(p[0] - z[0]) + Math.abs(p[1] - z[1]) < 2)) traps.push([z[0], z[1]]); } });
+    return { slots, traps: traps.slice(0, 15) };
+  }
+  function carte(code) {
+    const R = seeded('carte:' + code), L = [];
+    for (let i = 0; i < 1500 && L.length < 30; i++) {
+      const M = essai(R); if (!M) continue;
+      const lg = M.routes.map(q => q.ch.length), cols = new Set(), lig = new Set(); M.routes.forEach(q => q.ch.forEach(z => { cols.add(z[0]); lig.add(z[1]); }));
+      M.vir = M.routes.reduce((a, q) => a + coins(q.ch).length - 2, 0); M.note = lig.size + cols.size + Math.min(M.vir, 11) * 0.8 + Math.min(...lg) * 0.5 - Math.abs(lg[0] + lg[1] + lg[2] - 42) * 0.25; L.push(M);
+    }
+    L.sort((a, b) => b.note - a.note);
+    for (const M of L) {
+      const P = placer(R, M); if (P.slots.length < 9 || P.traps.length < 9) continue;
+      const s = Math.floor(R() * 90000) + 1000;
+      return { name: code, code, bc: M.bc, seed: s, bg: s * 7 + 11, paths: M.routes.map((q, i) => ({ id: q.bord, name: NOM[q.bord], opens: [1, 4, 9][i], wp: coins(q.ch) })), slots: P.slots, traps: P.traps };
+    }
+    return null;
+  }
+  return carte;
+})();
+/* Choix de la carte (V5.0). Identifiant : le nom d'une carte faite à la main, ou « #CODE » pour une carte tirée d'un code. */
+const OTAN = 'ALPHA BRAVO CHARLIE DELTA ECHO FOXTROT GOLF HOTEL INDIA JULIETT KILO LIMA MIKE NOVEMBER OSCAR PAPA QUEBEC ROMEO SIERRA TANGO UNIFORM VICTOR WHISKEY XRAY YANKEE ZULU'.split(' ');
+const codeHasard = R => OTAN[Math.floor(R() * OTAN.length)] + '-' + (100 + Math.floor(R() * 900));
+const codeNet = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-/, '').replace(/^([A-Z]+)(\d+)/, '$1-$2').slice(0, 14).replace(/-$/, '');
+const GENS = new Map();
+function mapOf(id) {
+  if (!id || id[0] !== '#') return MAPS[id] || MAPS.carrefour;
+  if (!GENS.has(id)) { if (GENS.size > 16) GENS.clear(); GENS.set(id, GEN(id.slice(1)) || MAPS.carrefour); }
+  return GENS.get(id);
+}
+const mapOk = id => typeof id === 'string' && (MAPS[id] || (id[0] === '#' && id.length > 1 && codeNet(id) === id.slice(1))) ? id : 'carrefour';
+const mapName = id => id[0] === '#' ? id.slice(1) : mapOf(id).name;
+const dailyMap = key => '#' + codeHasard(seeded(key + ':carte'));
+// dernier choix de l'écran « Partie libre » : difficulté, carte, code
+const pick = () => { const k = META.pick || (META.pick = {}); if (!DIFF[k.d]) k.d = 'normal'; if (k.m !== 'hasard' && !MAPS[k.m]) k.m = 'carrefour'; if (!codeNet(k.code)) k.code = codeHasard(Math.random); return k; };
+const pickMap = () => { const k = pick(); return k.m === 'hasard' ? '#' + k.code : k.m; };
+const URL_JEU = 'https://renanmoreau2-create.github.io/jeu-renan/';
+const mapUrl = id => URL_JEU + (id[0] === '#' ? '#carte=' + id.slice(1) : '');
+// rang d'ouverture de chaque route : 1 pour celle(s) de la première nuit
+const pathRank = M => { const L = [...new Set(M.paths.map(p => p.opens))].sort((a, b) => a - b); return M.paths.map(p => L.indexOf(p.opens) + 1); };
+// vignette d'une carte : routes numérotées dans l'ordre d'ouverture, emplacements de tours, bastion
+function miniSvg(id) {
+  const M = mapOf(id), q = v => v * 10 + 5, L = M.paths.map(p => `<polyline points="${p.wp.map(w => q(w[0]) + ',' + q(w[1])).join(' ')}"/>`).join(''), rk = pathRank(M);
+  return `<svg class="mini" viewBox="0 0 90 130" aria-hidden="true"><rect width="90" height="130" fill="#4a3f2f"/><g fill="none" stroke-linejoin="round"><g stroke="#6d675a" stroke-width="12">${L}</g><g stroke="#2b2f39" stroke-width="8.500">${L}</g></g>` +
+    M.slots.map(s => `<rect x="${q(s[0]) - 2.6}" y="${q(s[1]) - 2.6}" width="5.200" height="5.200" rx="1" fill="#d9bd68"/>`).join('') +
+    `<rect x="${q(M.bc[0]) - 8}" y="${q(M.bc[1]) - 8}" width="16" height="16" rx="3" fill="#8d8f88" stroke="#17191b" stroke-width="2"/><rect x="${q(M.bc[0]) - 4}" y="${q(M.bc[1]) - 1.5}" width="8" height="3" fill="#17191b"/>` +
+    M.paths.map((p, i) => { const x = Math.max(7.5, Math.min(82.5, q(p.wp[0][0]))), y = Math.max(7.5, Math.min(122.5, q(p.wp[0][1]))); return `<circle cx="${x}" cy="${y}" r="7" fill="#17191b" stroke="#e6c25e" stroke-width="1.200"/><text x="${x}" y="${y + 3.4}" text-anchor="middle" font-size="9.500" font-weight="800" fill="#f1d98a">${rk[i]}</text>`; }).join('') + '</svg>';
+}
+const routesTxt = id => { const M = mapOf(id), L = M.paths.slice().sort((a, b) => a.opens - b.opens), d = L.filter(p => p.opens === 1).map(p => p.name), r = L.filter(p => p.opens > 1); return `${d.length > 1 ? 'Routes' : 'Route'} ${d.join(' et ')} dès le départ${r.map(p => `, ${p.name} à la vague ${p.opens}`).join('')}.`; };
 const PATHS_DEF = [], SLOTS = [], TRAP_SLOTS = [];
 const SLOT_SET = new Set(), TRAP_SET = new Set();
 const TRAP_MOVED = { '4,5': [4, 4], '7,3': [7, 2], '5,4': [6, 4] };   // carrefour : anciennes positions des pièges
@@ -1209,8 +1334,8 @@ function makePath(p, idx) {
 }
 // charge une carte : routes (avec les ouvertures propres à une mission), emplacements, décor, sol, lumières
 function loadMap(id, opens) {
-  const M = MAPS[id] || MAPS.carrefour;
-  CUR_MAP = MAPS[id] ? id : 'carrefour';
+  id = mapOk(id); const M = mapOf(id);
+  CUR_MAP = id;
   BC.c = M.bc[0]; BC.r = M.bc[1]; BX = BC.c * T + T / 2; BY = BC.r * T + T / 2;
   PATHS_DEF.length = 0; M.paths.forEach(p => PATHS_DEF.push({ ...p, opens: opens && opens[p.id] != null ? opens[p.id] : p.opens }));
   SLOTS.length = 0; M.slots.forEach(x => SLOTS.push(x)); SLOT_SET.clear(); SLOTS.forEach(([c, r]) => SLOT_SET.add(c + ',' + r));
@@ -1262,7 +1387,7 @@ function freshState() {
     cards: {}, draft: null, draftsDue: 0, nextDraft: DRAFT_EVERY, rerolls: 0, insRun: 0, slotMenu: null,
     feux: [], nt: { meteo: null, horde: null, mod: NUL }, nplan: {}, seed: Math.floor(Math.random() * 1e9), wx: { k: null, a: 0 }, snow: 0, wet: 0, nightTip: false, boltT: 5, flashL: 0, bolts: [], rings: [],
     night: 0.6, light: 0, flares: [], flareT: 0, crew: { stress: 0, fat: 0 }, shotW: 0, missW: 0,
-    menace: 0, daily: null, mz: makeMz(0, null), draftN: 0, prevBest: 0, mission: null, hide: new Set(), ban: new Set(), noPlace: new Set(), dmgTot: 0,
+    menace: 0, daily: null, map: 'carrefour', mz: makeMz(0, null), draftN: 0, prevBest: 0, mission: null, hide: new Set(), ban: new Set(), noPlace: new Set(), dmgTot: 0,
     chance: 0, snap: null, gainW: 0, kz: {}, demo: false, tac: false, trk: { sniper: false, repaired: false, early: 0, streak: 0 }, breach: { path: {}, type: {} }, bossLeft: 0,
     st: { hero: newSt(), foudre: newSt(), arty: newSt(), wire: newSt(), claymore: newSt(), mg: newSt(), flame: newSt(), rockets: newSt() },
   };
@@ -2440,12 +2565,18 @@ function loadBest() {
   } catch (e) {}
   return b;
 }
+// records par carte (V5.0) ; ceux d'avant la V5.0 étaient tous sur le carrefour
+const recCartes = () => META.cartes || (META.cartes = { carrefour: loadBest() });
+const recOf = (id, d) => (recCartes()[id] || {})[d] || { w: 0, won: false };
 function recordBest() {
   if (G.daily || G.mission) return;
-  const r = G.best[G.diff];
-  if (G.wave > r.w) r.w = G.wave;
-  if (G.won) { r.won = true; r.m = Math.max(r.m || 0, G.menace); }
-  r.al = Math.max(r.al || 0, G.alMax);
+  const C = recCartes(), m = C[G.map] || (C[G.map] = {});
+  [G.best[G.diff], m[G.diff] || (m[G.diff] = { w: 0, won: false })].forEach(r => {
+    if (G.wave > r.w) r.w = G.wave;
+    if (G.won) { r.won = true; r.m = Math.max(r.m || 0, G.menace); }
+    r.al = Math.max(r.al || 0, G.alMax);
+  });
+  m.t = Date.now(); Object.keys(C).filter(k => k[0] === '#').sort((a, b) => C[b].t - C[a].t).slice(30).forEach(k => delete C[k]); saveMeta();
   try { localStorage.setItem(BKEY2, JSON.stringify(G.best)); } catch (e) {}
 }
 const recText = b => DIFF_ORDER.filter(k => b[k].w > 0).map(k => `${DIFF[k].name} : vague ${b[k].w}${[b[k].won && 'victoire', b[k].m && 'Menace ' + b[k].m, b[k].al && 'alerte ' + b[k].al].filter(Boolean).map((x, i, L) => (i ? ', ' : ' (') + x + (i === L.length - 1 ? ')' : '')).join('')}`).join(' · ');
@@ -2472,13 +2603,23 @@ function recordDaily() {
   cur.best = Math.max(cur.best, G.wave); cur.won = cur.won || G.won; META.daily = cur; saveMeta();
 }
 function shareText() {
-  const what = G.mission ? `Mission ${curMission().n}, ${curMission().name}${G.mission.ch ? ' (' + chName(curMission(), G.mission.ch) + ')' : ''}` : G.daily ? `Défi du ${frDate(G.daily)} (${dailyMod(G.daily).name})` : `${DIFF[G.diff].name}${G.menace ? ', Menace ' + G.menace : ''}`;
-  return `Dernier Bastion · ${what} : ${G.won ? 'victoire, ' : ''}vague ${G.wave}/${VICTORY}. https://renanmoreau2-create.github.io/jeu-renan/`;
+  const what = G.mission ? `Mission ${curMission().n}, ${curMission().name}${G.mission.ch ? ' (' + chName(curMission(), G.mission.ch) + ')' : ''}` : G.daily ? `Défi du ${frDate(G.daily)} (${dailyMod(G.daily).name})` : `${DIFF[G.diff].name}${G.menace ? ', Menace ' + G.menace : ''}, ${G.map[0] === '#' ? 'carte ' : ''}${mapName(G.map)}`;
+  return `Dernier Bastion · ${what} : ${G.won ? 'victoire, ' : ''}vague ${G.wave}/${VICTORY}${G.alMax ? ', alerte ' + G.alMax : ''}. ${G.mission || G.daily ? URL_JEU : mapUrl(G.map)}`;
 }
-function shareResult() {
-  const t = shareText();
+function envoyer(t, ok) {
   if (navigator.share) { navigator.share({ text: t }).catch(() => {}); return; }
-  try { navigator.clipboard.writeText(t).then(() => toast('Résultat copié : collez-le où vous voulez.', 2600), () => toast(t, 5000)); } catch (e) { toast(t, 5000); }
+  try { navigator.clipboard.writeText(t).then(() => toast(ok, 2600), () => toast(t, 5000)); } catch (e) { toast(t, 5000); }
+}
+const shareResult = () => envoyer(shareText(), 'Résultat copié : collez-le où vous voulez.');
+const shareMap = id => envoyer(`Carte ${mapName(id)} sur Dernier Bastion : tiendrez-vous plus longtemps que moi ? ${mapUrl(id)}`, 'Lien de la carte copié : collez-le où vous voulez.');
+// lien reçu : …/#carte=TANGO-482 ouvre l'écran « Partie libre » sur cette carte
+let RECUE = null;
+function lienRecu() {
+  const m = /[#&]carte=([^&]+)/.exec(location.hash); if (!m) return;
+  let c = ''; try { c = codeNet(decodeURIComponent(m[1])); } catch (e) { /* lien abîmé */ }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* page locale */ }
+  if (!c) return; const k = pick(); k.m = 'hasard'; k.code = RECUE = c; saveMeta();
+  if (G.mode === 'title') showOverlay('diff'); else toast(`Carte ${c} reçue. Elle vous attend dans « Partie libre ».`, 4200);
 }
 // conseils selon ce qui a percé
 const BREACH_TIP = {
@@ -2495,7 +2636,7 @@ function defeatHtml() {
   // presque gagné : des faits réels seulement
   const lines = [];
   if (!G.daily) {
-    if (G.wave > G.prevBest && G.prevBest > 0) lines.push(`Nouveau record en ${DIFF[G.diff].name} !`);
+    if (G.wave > G.prevBest && G.prevBest > 0) lines.push(`Nouveau record en ${DIFF[G.diff].name}${G.map === 'carrefour' ? '' : ' sur cette carte'} !`);
     else if (G.prevBest - G.wave > 0 && G.prevBest - G.wave <= 3) lines.push(`À ${G.prevBest - G.wave} vague${G.prevBest - G.wave > 1 ? 's' : ''} de votre record (vague ${G.prevBest}).`);
   }
   if (!G.won && VICTORY - G.wave <= 5) lines.push(`À ${VICTORY - G.wave} vague${VICTORY - G.wave > 1 ? 's' : ''} de la victoire.`);
@@ -2507,7 +2648,7 @@ function defeatHtml() {
   // gradient vers le but : le prochain avantage du Quartier général
   const nxt = PERK_ORDER.map(id => ({ id, r: META.perks[id] || 0 })).filter(x => x.r < PERKS[x.id].cost.length).map(x => ({ ...x, c: PERKS[x.id].cost[x.r] })).sort((a, b) => a.c - b.c)[0];
   if (nxt) { const miss = Math.ceil(nxt.c - META.ins); h += `<div class="rec">${miss > 0 ? `Plus que <span class="ins">${miss} insigne${miss > 1 ? 's' : ''}</span> pour « ${PERKS[nxt.id].name} »` : `« ${PERKS[nxt.id].name} » est à votre portée au Quartier général`}.</div>`; }
-  return h;
+  return nbsp(h);
 }
 /* Seconde chance (V4.0) : une fois par partie, reprendre à l'aube de la vague perdue avec l'argent gagné cette nuit.
    Jamais en Cauchemar, au défi du jour, ni en mode infini. En mission, deux étoiles au plus. */
@@ -2533,8 +2674,8 @@ const dropSave = k => { try { localStorage.removeItem(SAVE_KEYS[k]); } catch (e)
 // avant la V4.0, tout partageait la même place : ranger la partie en cours au bon endroit
 (() => { const d = readSave('libre'); if (!d || !(d.mission || d.daily)) return; try { localStorage.setItem(SAVE_KEYS[slotOf(d)], JSON.stringify(d)); } catch (e) {} dropSave('libre'); })();
 const allSaves = () => Object.keys(SAVE_KEYS).map(k => ({ k, s: readSave(k) })).filter(x => x.s).sort((a, b) => (b.s.t || 0) - (a.s.t || 0));
-const saveLabel = ({ k, s }) => k === 'mission' ? `Mission ${(MIS(s.mission.id) || {}).n || ''} · vague ${s.wave + 1}` : k === 'defi' ? `Défi du jour · vague ${s.wave + 1}` : `Partie libre · vague ${s.wave + 1} · ${DIFF[s.diff || 'normal'].name}`;
-const saveData = () => ({ v:6, chance:G.chance || 0, t:Date.now(), wave:G.wave, money:G.money, bunkerLv:G.bunkerLv, hp:G.hp, mods:G.mods, modKit:G.modKit, light:G.light, crew:G.crew, seed:G.seed,
+const saveLabel = ({ k, s }) => k === 'mission' ? `Mission ${(MIS(s.mission.id) || {}).n || ''} · vague ${s.wave + 1}` : k === 'defi' ? `Défi du jour · vague ${s.wave + 1}` : `Partie libre · vague ${s.wave + 1} · ${DIFF[s.diff || 'normal'].name}${s.map && s.map !== 'carrefour' ? ' · ' + mapName(mapOk(s.map)) : ''}`;
+const saveData = () => ({ v:6, map:G.map, chance:G.chance || 0, t:Date.now(), wave:G.wave, money:G.money, bunkerLv:G.bunkerLv, hp:G.hp, mods:G.mods, modKit:G.modKit, light:G.light, crew:G.crew, seed:G.seed,
       weapons:G.weapons, equipped:G.equipped, unlocked:G.unlocked, defTech:G.defTech, bonus:G.bonus, pressure:G.pressure, al:Math.round(G.al * 100) / 100, alMax:G.alMax,
       diff:G.diff, won:G.won, st:G.st, defNo:G.defNo, menace:G.menace, daily:G.daily, trk:G.trk, draftN:G.draftN, prevBest:G.prevBest, mission:G.mission, dmgTot:G.dmgTot || 0, cards:G.cards, draft:G.draft, draftsDue:G.draftsDue, nextDraft:G.nextDraft, rerolls:G.rerolls, insRun:G.insRun,
       defs:G.defs.map(d => ({ type:d.type, c:d.c, r:d.r, lv:d.lv, spent:d.spent, st:d.st, no:d.no, tgt:d.tgt, kit:d.kit || 0, spec:d.spec || null, fat:d.fat || 0, now:d.now || 0 })) });
@@ -2556,7 +2697,8 @@ function newGame(fromSave, diff, opts) {
   G.mz = makeMz(G.menace, G.daily);
   G.diff = G.mission ? 'normal' : DIFF[(fromSave && fromSave.diff) || diff] ? ((fromSave && fromSave.diff) || diff) : 'normal';
   VICTORY = MS ? MS.waves : FREE_WAVES; PACE = MS ? MS.pace : 1.6; EFF0 = MS ? MS.eff0 : 1;
-  loadMap(MS ? MS.map : 'carrefour', MS ? MS.opens : null);
+  G.map = MS ? MS.map : mapOk(fromSave ? fromSave.map : G.daily ? dailyMap(G.daily) : opts.map);      // une partie d'avant la V5.0 n'a pas de carte : le carrefour
+  loadMap(G.map, MS ? MS.opens : null);
   setRules(MS, G.mission && G.mission.ch);
   clearDecals();
   if (fromSave) {
@@ -2576,7 +2718,7 @@ function newGame(fromSave, diff, opts) {
     G.nextDraft = d.nextDraft || (Math.floor(G.wave / DRAFT_EVERY) + 1) * DRAFT_EVERY;
   } else {
     if (MS) G.money = MS.money;
-    G.money += 100 * perk('tresor'); G.rerolls = perk('relance'); G.prevBest = G.daily || G.mission ? 0 : G.best[G.diff].w;
+    G.money += 100 * perk('tresor'); G.rerolls = perk('relance'); G.prevBest = G.daily || G.mission ? 0 : recOf(G.map, G.diff).w;
     if (perk('briefing')) { G.draftsDue = 1; makeDraft(false); }
   }
   EFF = {};
@@ -2772,9 +2914,13 @@ function act(a, ds) {
     case 'tz': treeZoom(+ds.z); return;
     case 'tcenter': treeCenter(G.treeSel || ROOT); return;
     case 'new': showOverlay('diff'); return;
-    case 'newDiff': { dropSave('libre'); newGame(null, ds.d, { menace: META.menacePick || 0 }); return; }
+    case 'newDiff': { RECUE = null; dropSave('libre'); newGame(null, ds.d, { menace: META.menacePick || 0, map: pickMap() }); return; }
+    case 'pickD': pick().d = ds.d; saveMeta(); showOverlay('diff'); return;
+    case 'pickM': { const k = pick(); k.m = ds.m; if (ds.c) k.code = ds.c; saveMeta(); showOverlay('diff'); return; }
+    case 'codeDe': { const k = pick(); k.m = 'hasard'; k.code = codeHasard(Math.random); RECUE = null; saveMeta(); showOverlay('diff'); return; }
+    case 'codePart': shareMap(ds.id || pickMap()); return;
     case 'chance': secondChance(); return;
-    case 'replay': { const o = { menace: G.menace, daily: G.daily ? todayKey() : null, mission: G.mission }; dropSave(slotOf(G)); newGame(null, G.daily || G.mission ? 'normal' : G.diff, o); return; }
+    case 'replay': { const o = { menace: G.menace, daily: G.daily ? todayKey() : null, mission: G.mission, map: G.map }; dropSave(slotOf(G)); newGame(null, G.daily || G.mission ? 'normal' : G.diff, o); return; }
     case 'campaign': showOverlay('camp'); return;
     case 'mBrief': BRIEF = { id: ds.id, ch: ds.ch || null }; showOverlay('brief'); return;
     case 'mStart': { dropSave('mission'); newGame(null, 'normal', { mission: { id: BRIEF.id, ch: BRIEF.ch } }); return; }
@@ -3357,6 +3503,8 @@ const AICO = {
   defis: sv24('<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.100"/><circle cx="12" cy="12" r="3.600" fill="none" stroke="currentColor" stroke-width="2.100"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/>'),
   best: sv24('<path d="M12 3c-4.700 0-7.800 3.100-7.800 7.200 0 2.500 1.100 4.300 2.700 5.300V19h2.300v-1.800h1.700V19h2.200v-1.800h1.700V19h2.300v-3.500c1.600-1 2.700-2.800 2.700-5.300C19.800 6.100 16.700 3 12 3z" fill="currentColor"/><circle cx="8.900" cy="11" r="1.900" fill="#14171a"/><circle cx="15.100" cy="11" r="1.900" fill="#14171a"/>'),
   play: sv24('<path d="M7 4.500v15L19.500 12z" fill="currentColor"/>'),
+  de: sv24('<rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="8.500" cy="8.500" r="1.500"/><circle cx="15.500" cy="8.500" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="8.500" cy="15.500" r="1.500"/><circle cx="15.500" cy="15.500" r="1.500"/></g>'),
+  part: sv24('<path d="M12 15V3.500M8 7l4-3.800L16 7M6.500 10.500H5v10h14v-10h-1.500" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/>'),
   arbre: sv24('<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19v-6.500M12 12.500 6.500 8M12 12.500 17.500 8"/></g><circle cx="12" cy="19.500" r="2.300" fill="currentColor"/><circle cx="6.500" cy="6" r="2.500" fill="currentColor"/><circle cx="17.500" cy="6" r="2.500" fill="currentColor"/>'),
   poser: sv24('<path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15M12 8.500v7M8.500 12h7" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>'),
   but: sv24('<path d="M4 21V8h2.600V5h2.600v3h1.500V5h2.600v3h1.500V5h2.600v3H20v13h-5.500v-4.200a2.500 2.500 0 0 0-5 0V21z" fill="currentColor"/>'),
@@ -3366,8 +3514,9 @@ const tuile = (act, ic, t, s, extra) => `<button class="tuile" data-act="${act}"
 const aideRow = (ic, t, s) => `<div class="aide"><span class="ti2">${ic}</span><div><b>${t}</b><span>${nbsp(s)}</span></div></div>`;
 const BTIP = Object.assign({ walker: 'lent et sans protection, dangereux en nombre.' }, ZTIP, { boss: 'hurle quand elle est blessée : lampes brisées, équipes sonnées. Feu, explosifs, tir concentré.' });
 function showOverlay(kind) {
+  const o = $('overlay'), haut = OVK === kind && o.firstChild ? o.firstChild.scrollTop : 0;
   OVK = kind; document.body.classList.toggle('accueil', G.mode === 'title');
-  const o = $('overlay'), saves = allSaves(), sv = k => (saves.find(x => x.k === k) || {}).s, best = G ? G.best : loadBest(), rt = recText(best);
+  const saves = allSaves(), sv = k => (saves.find(x => x.k === k) || {}).s, best = G ? G.best : loadBest(), rt = recText(best);
   let h = '<div class="ov">';
   const insLine = () => `<div class="rec">Insignes gagnés : <span class="ins">+${fmt(G.insRun)}</span> · en réserve : ${fmt(META.ins)}. À dépenser au Quartier général.</div>` + (G.alMax ? `<div class="rec">Alerte la plus haute : <b>${G.alMax}</b>${best[G.diff] && best[G.diff].al > G.alMax ? ` · votre record : ${best[G.diff].al}` : ' · votre record'}</div>` : '');
   if (kind === 'draft') {
@@ -3375,10 +3524,11 @@ function showOverlay(kind) {
       G.draft.map(id => { const C = CARDS[id], n = cardN(id); return `<button class="dcard" style="--c:${CAT_COL[C.cat]}" data-act="card" data-id="${id}"><span class="dk">${C.cat}</span><b>${C.name}</b><div class="dd">${cardDesc(id)}</div>${n && id !== 'ravit' ? `<div class="ds">Déjà prise ${n} fois · maximum ${C.max}</div>` : ''}</button>`; }).join('') +
       (G.rerolls > 0 ? `<button class="big alt" data-act="reroll">Relancer le tirage (${G.rerolls})</button>` : '');
   } else if (kind === 'pause') {
-    h += `<h2>Pause</h2><div class="sub">${G.mode === 'wave' ? `Vague ${G.wave} en cours` : `Avant la vague ${G.wave + 1}`} · ${G.daily ? 'défi du jour' : DIFF[G.diff].name + (G.menace ? ' · Menace ' + G.menace : '')}</div>` +
+    h += `<h2>Pause</h2><div class="sub">${G.mode === 'wave' ? `Vague ${G.wave} en cours` : `Avant la vague ${G.wave + 1}`} · ${G.daily ? 'défi du jour' : DIFF[G.diff].name + (G.menace ? ' · Menace ' + G.menace : '')}${G.mission ? '' : ` · <span style="white-space:nowrap">${mapName(G.map)}</span>`}</div>` +
       `<button class="big" data-act="resume">Reprendre</button>` +
       `<div class="row2"><button class="big alt" data-act="reglages">Réglages</button><button class="big alt" data-act="aide">Aide</button></div>` +
       `<div class="row2"><button class="big alt" data-act="restart">Recommencer</button><button class="big alt" data-act="quit">Quitter</button></div>` +
+      (G.map[0] === '#' && !G.daily ? `<button class="big alt" data-act="codePart" data-id="${G.map}">Partager la carte ${mapName(G.map)}</button>` : '') +
       `<div class="rec">${G.mode === 'wave' ? `Quitter garde la partie : la vague ${G.wave} sera à rejouer depuis l'aube.` : 'Quitter garde la partie : vous la reprendrez ici.'}</div>`;
   } else if (kind === 'reglages') {
     const sl = (id, lab, v) => `<label class="slid"><span>${lab}</span><input type="range" min="0" max="100" step="5" value="${v}" data-set="${id}" aria-label="${lab}"><b>${v ? v + ' %' : 'coupé'}</b></label>`;
@@ -3397,14 +3547,14 @@ function showOverlay(kind) {
       `<button class="big alt" data-act="back">Retour</button>`;
   } else if (kind === 'over') {
     const MS = curMission();
-    const lab = MS ? `Mission ${MS.n} · ${MS.name}${G.mission.ch ? ' · ' + chName(MS, G.mission.ch) : ''}` : G.daily ? `Défi du ${frDate(G.daily)}` : `${DIFF[G.diff].name}${G.menace ? ' · Menace ' + G.menace : ''}`;
+    const lab = MS ? `Mission ${MS.n} · ${MS.name}${G.mission.ch ? ' · ' + chName(MS, G.mission.ch) : ''}` : G.daily ? `Défi du ${frDate(G.daily)}` : `${DIFF[G.diff].name}${G.menace ? ' · Menace ' + G.menace : ''} · ${mapName(G.map)}`;
     h += `<h2>Le bastion est tombé</h2><div class="sub">${lab} : vague ${G.wave}${G.won ? ', après la victoire' : ` sur ${VICTORY}`}.</div>` + defeatHtml() + insLine() +
       (canChance() ? `<button class="big" data-act="chance">Seconde chance<small>Reprendre à l'aube de la vague ${JSON.parse(G.snap).wave + 1}, avec les ${fmt(G.gainW)} gagnés cette nuit. Une seule fois par partie.</small></button>` : '') +
       `<button class="big ${canChance() ? 'alt' : ''}" data-act="replay">Rejouer · ${MS ? 'la mission' : G.daily ? 'défi du jour' : DIFF[G.diff].name}</button>` +
-      `<div class="row2"><button class="big alt" data-act="${MS ? 'campaign' : 'new'}">${MS ? 'Campagne' : 'Difficulté'}</button><button class="big alt" data-act="hq">Quartier général</button></div>` +
+      `<div class="row2"><button class="big alt" data-act="${MS ? 'campaign' : 'new'}">${MS ? 'Campagne' : 'Autre carte'}</button><button class="big alt" data-act="hq">Quartier général</button></div>` +
       `<button class="big alt" data-act="share">Partager le résultat</button>` + (rt ? `<div class="rec">Records · ${rt}</div>` : '');
   } else if (kind === 'victory') {
-    h += `<h1>VICTOIRE</h1><div class="sub">Vague ${VICTORY} tenue ${G.daily ? 'au défi du jour' : 'en ' + DIFF[G.diff].name + (G.menace ? ', Menace ' + G.menace : '')}. Le bastion tient toujours.</div>` +
+    h += `<h1>VICTOIRE</h1><div class="sub">Vague ${VICTORY} tenue ${G.daily ? 'au défi du jour' : 'en ' + DIFF[G.diff].name + (G.menace ? ', Menace ' + G.menace : '')}${G.daily ? '' : ', ' + mapName(G.map)}. Le bastion tient toujours.</div>` +
       `<p>La partie peut continuer en mode infini : les hordes ne s'arrêtent plus, seul compte votre record.</p>` +
       insLine() + `<button class="big" data-act="endless">Continuer en mode infini</button><div class="row2"><button class="big alt" data-act="new">Nouvelle partie</button><button class="big alt" data-act="share">Partager</button></div>` +
       (!G.daily && G.diff !== 'facile' && META.menace > G.menace ? `<div class="rec">Nouveau niveau de menace disponible au lancement d'une partie : ${MENACE[META.menace - 1].name}.</div>` : '') + (rt ? `<div class="rec">Records · ${rt}</div>` : '');
@@ -3436,15 +3586,23 @@ function showOverlay(kind) {
       `<button class="big ${next && !ch ? 'alt' : ''}" data-act="campaign">Campagne</button>` +
       `<div class="row2"><button class="big alt" data-act="replay">Rejouer</button><button class="big alt" data-act="share">Partager</button></div>`;
   } else if (kind === 'diff') {
-    h += `<h2 style="color:var(--khaki)">Partie libre</h2><div class="sub">Choisissez la difficulté. Victoire à la vague ${FREE_WAVES}, puis mode infini.</div>` +
-      DIFF_ORDER.map(k => `<button class="big diff ${k === 'normal' ? '' : 'alt'}" data-act="newDiff" data-d="${k}"><b>${DIFF[k].name}</b><span>${DIFF[k].desc}${best[k].w ? ` Record : vague ${best[k].w}${best[k].won ? ', victoire' : ''}.` : ''}</span></button>`).join('') +
-      (META.menace > 0 ? `<div class="rec" style="margin-top:12px">Niveau de menace</div><div class="mz">${Array.from({ length: META.menace + 1 }, (_, l) => `<button class="wchip ${(META.menacePick || 0) === l ? 'eq' : ''}" data-act="mzPick" data-l="${l}">${l ? 'M' + l : 'Aucune'}</button>`).join('')}</div>` +
-        `<div class="rec">${META.menacePick ? MENACE.slice(0, META.menacePick).map(x => x.desc).join(' · ') + ` · insignes +${25 * META.menacePick} %` : 'Sans contrainte supplémentaire.'}</div>` : '') +
+    const k = pick(), id = pickMap(), r = recOf(id, k.d), hz = k.m === 'hasard', C = recCartes(), rec = Object.keys(C).filter(x => x[0] === '#' && x !== '#' + k.code).sort((x, y) => C[y].t - C[x].t).slice(0, 3);
+    const vig = (m, x, n) => `<button class="carte ${k.m === m ? 'eq' : ''}" data-act="pickM" data-m="${m}" aria-pressed="${k.m === m}">${miniSvg(x)}<span>${n}</span></button>`;
+    h += `<h2>Partie libre</h2><div class="sub">Victoire à la vague ${FREE_WAVES}, puis mode infini.</div><div class="cartes">` +
+      vig('carrefour', 'carrefour', 'Carrefour') + vig('poste', 'poste', 'Le poste') + vig('raffinerie', 'raffinerie', 'Raffinerie') + vig('hasard', '#' + k.code, 'Aléatoire') + '</div>' +
+      (hz ? `<div class="code"><input id="codeTxt" type="text" value="${k.code}" maxlength="16" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Code de la carte"><button data-act="codeDe" aria-label="Tirer une autre carte">${AICO.de}</button><button data-act="codePart" aria-label="Partager cette carte">${AICO.part}</button></div>` : '') +
+      `<div class="rec cinfo">${hz && RECUE === k.code ? '<b>Carte reçue par un lien.</b> ' : ''}${routesTxt(id)}${hz ? ' Même code, même carte, sur tous les téléphones.' : ''}</div>` +
+      (hz && rec.length ? `<div class="mz">${rec.map(x => `<button class="wchip" data-act="pickM" data-m="hasard" data-c="${x.slice(1)}">${x.slice(1)}</button>`).join('')}</div>` : '') +
+      `<div class="choix" role="group" aria-label="Difficulté">${DIFF_ORDER.map(d => `<button class="${k.d === d ? 'eq' : ''}" data-act="pickD" data-d="${d}" aria-pressed="${k.d === d}">${DIFF[d].name}</button>`).join('')}</div>` +
+      `<div class="rec cinfo">${DIFF[k.d].desc}${r.w ? ` <b>Votre record ici : vague ${r.w}${r.won ? ', victoire' : ''}${r.al ? ', alerte ' + r.al : ''}.</b>` : ''}</div>` +
+      (META.menace > 0 ? `<div class="mz">${Array.from({ length: META.menace + 1 }, (_, l) => `<button class="wchip ${(META.menacePick || 0) === l ? 'eq' : ''}" data-act="mzPick" data-l="${l}">${l ? 'M' + l : 'Sans menace'}</button>`).join('')}</div>` +
+        (META.menacePick ? `<div class="rec cinfo">${MENACE.slice(0, META.menacePick).map(x => x.desc).join(' · ') + ` · insignes +${25 * META.menacePick} %`}</div>` : '') : '') +
       (sv('libre') ? `<div class="rec warn">Votre partie libre en cours (vague ${sv('libre').wave + 1}) sera remplacée.</div>` : '') +
-      `<button class="big alt" data-act="back">Retour</button>`;
+      `<button class="big" data-act="newDiff" data-d="${k.d}">Jouer</button><button class="big alt" data-act="back">Retour</button>`;
   } else if (kind === 'daily') {
     const key = todayKey(), M = dailyMod(key), D = META.daily && META.daily.date === key ? META.daily : null;
-    h += `<h2 style="color:var(--khaki)">Défi du ${frDate(key)}</h2><div class="sub">La même partie pour tout le monde aujourd'hui : mêmes vagues, même contrainte. Demain, un autre défi.</div>` +
+    h += `<h2 style="color:var(--khaki)">Défi du ${frDate(key)}</h2><div class="sub">La même partie pour tout le monde : même carte, mêmes vagues, même contrainte. Demain, une autre.</div>` +
+      `<div class="jourc">${miniSvg(dailyMap(key))}<div><b>Carte ${mapName(dailyMap(key))}</b><span>${routesTxt(dailyMap(key))}</span></div></div>` +
       `<div class="why"><b>Contrainte du jour</b> : ${M.name} (${M.desc}).<br>Difficulté Normal, sans les avantages du Quartier général. Les insignes gagnés comptent.</div>` +
       (D ? `<div class="rec">Votre meilleur résultat aujourd'hui : vague ${D.best}${D.won ? ' (victoire)' : ''}.</div>` : '') +
       (sv('defi') ? `<button class="big" data-act="continue" data-slot="defi">Reprendre · vague ${sv('defi').wave + 1}</button>` : '') +
@@ -3510,7 +3668,7 @@ function showOverlay(kind) {
       (APPLI() ? (neuf ? `<button class="prot" data-act="prog">J'ai déjà une progression à récupérer</button>` : '') : IOS || PROMPT ? `<button class="prot" data-act="inst">Installer le jeu${neuf ? " sur l'écran d'accueil" : ' et protéger ma progression'}</button>` : '') + '</div>';
   }
   o.classList.toggle('titre', kind === 'title');
-  o.innerHTML = h + '</div>';
+  o.innerHTML = h + '</div>'; if (haut) o.firstChild.scrollTop = haut;
   o.classList.remove('hide');
 }
 function hideOverlay() { OVK = null; document.body.classList.toggle('accueil', G.mode === 'title'); $('overlay').classList.add('hide'); }
@@ -5464,6 +5622,8 @@ $('slotMenu').addEventListener('click', e => { const b = e.target.closest('[data
 $('bonusBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('overlay').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 // curseurs des réglages
+$('overlay').addEventListener('change', e => { if (e.target.id !== 'codeTxt') return; const k = pick(), c = codeNet(e.target.value); if (c) { k.code = c; RECUE = null; saveMeta(); } showOverlay('diff'); });
+$('overlay').addEventListener('keydown', e => { if (e.target.id === 'codeTxt' && e.key === 'Enter') e.target.blur(); });
 $('overlay').addEventListener('input', e => {
   const i = e.target.closest('input[data-set]'); if (!i) return;
   SET[i.dataset.set] = +i.value; saveSet(); i.parentNode.querySelector('b').textContent = +i.value ? i.value + ' %' : 'coupé';
@@ -5512,11 +5672,12 @@ G = freshState();
 document.body.classList.add('accueil'); fit(); startDemo();
 renderAll();
 showOverlay('title');
+lienRecu(); window.addEventListener('hashchange', lienRecu);
 requestAnimationFrame(frame);
 
 // Accès pour les tests automatisés
 window.__DB = {
-  AL, alLv, alMul, alOn, alerte, repairRate,
+  AL, alLv, alMul, alOn, alerte, repairRate, GEN, mapOf, mapName, dailyMap, codeNet, codeHasard, pick, pickMap, recOf, shareText, lienRecu, miniSvg,
   get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, canChance, secondChance, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, SYN, MIX, progCode, progLire, progResume, SPEC, buySpec, zPort, KMARK, guideStep, tactic, bestNest, flushKills, startDemo, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
 };
 })();
