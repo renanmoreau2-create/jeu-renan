@@ -200,10 +200,10 @@
   #nightTip .tk{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:1px}
   #nightTip .tt{display:block;font-size:14px;color:var(--gold1);margin-bottom:5px}
   #nightTip .sect{margin:10px 0 6px}
-  .nl{position:relative;padding-left:16px;line-height:1.4;font-size:12.5px;margin-top:3px}
-  .nl:before{content:"";position:absolute;left:2px;top:6px;width:7px;height:7px;border-radius:50%;background:#9aa19a}
-  .nl.bad:before{background:#e8604a}.nl.good:before{background:#8fc25a}.nl.hor:before{background:#d8b45a}
-  .nl.pay{color:var(--gold1)}.nl.pay:before{background:var(--gold1)}
+  .ne{position:relative;padding-left:16px;line-height:1.4;font-size:12.5px;margin-top:3px}
+  .ne:before{content:"";position:absolute;left:2px;top:6px;width:7px;height:7px;border-radius:50%;background:#9aa19a}
+  .ne.bad:before{background:#e8604a}.ne.good:before{background:#8fc25a}.ne.hor:before{background:#d8b45a}
+  .ne.pay{color:var(--gold1)}.ne.pay:before{background:var(--gold1)}
   .nstrip{display:flex;gap:5px}
   .nc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0 4px;border-radius:9px;background:#1b1f22;border:1px solid #2b3033}
   .nc.on{border-color:var(--khaki2);background:#282518}
@@ -412,6 +412,86 @@
   .zc{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;border:1px solid #30363a;border-left:1px solid #30363a;border-radius:999px;padding:4px 10px 4px 7px;background:#1b1f22}
   .zc::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
   .zc b{color:var(--gold1);font-weight:800}
+  .zc.p{padding:2px 10px 2px 3px;gap:5px}
+  .zc.p::before{display:none}
+  .zc img{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 45%,#2a2f32),#15181a)}
+  /* accueil (V4.0) */
+  body.accueil #hud,body.accueil #tabs{display:none}
+  body.accueil #stage>:not(#cv){visibility:hidden}
+  #overlay.titre{background:linear-gradient(180deg,rgba(7,8,9,.88) 0%,rgba(7,8,9,.35) 17%,rgba(7,8,9,0) 34%,rgba(7,8,9,.18) 46%,rgba(8,9,10,.86) 64%,#090a0b 100%);padding:max(18px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));align-items:stretch}
+  .ov.acc{background:none;border:0;box-shadow:none;padding:0;border-radius:0;max-height:none;overflow:visible;display:flex;flex-direction:column;justify-content:space-between;max-width:430px}
+  .logo{text-align:center;padding-top:10px;line-height:1;text-shadow:0 3px 18px rgba(0,0,0,.9)}
+  .logo span{display:block;font-size:13px;font-weight:800;letter-spacing:.62em;text-indent:.62em;color:#d9d3bf}
+  .logo b{display:block;font-family:Impact,"Arial Black","Helvetica Neue",sans-serif;font-weight:900;font-size:clamp(46px,15.5vw,66px);letter-spacing:.05em;margin:5px 0 7px;background:linear-gradient(180deg,#f4e6b4 12%,#c8a95b 62%,#7d6431);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(20,14,4,.9)) drop-shadow(0 8px 20px rgba(0,0,0,.8))}
+  .logo i{display:block;font-style:normal;font-size:13.5px;color:#cfc9b6}
+  .acc .go{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;border-radius:16px;background:linear-gradient(180deg,#e4cf8d,#b29a55);color:#1b170c;box-shadow:0 3px 0 var(--gold3),0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+  .acc .go:active{transform:translateY(2px)}
+  .acc .go .gi2{flex:0 0 38px;height:38px;border-radius:50%;background:#2a2416;color:#e2cd8a;display:flex;align-items:center;justify-content:center}
+  .acc .go .gi2 svg{width:20px;height:20px}
+  .acc .go b{display:block;font-size:17px;font-weight:800;line-height:1.15}
+  .acc .go small{display:block;font-size:12px;font-weight:600;opacity:.78}
+  .acc .also{display:flex;gap:8px;margin-top:8px}
+  .acc .also button{flex:1;min-width:0;padding:8px 10px;border-radius:12px;background:rgba(34,38,41,.92);border:1px solid #4a4531;font-size:12px;font-weight:700;color:var(--gold1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .tuile{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;padding:9px 10px;border-radius:14px;background:linear-gradient(180deg,rgba(38,43,46,.95),rgba(24,28,30,.95));border:1px solid #373e42;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .tuile:active{transform:translateY(1px);background:#2a2f32}
+  .tuile .ti2{flex:0 0 32px;height:32px;border-radius:10px;background:#14171a;color:var(--gold1);display:flex;align-items:center;justify-content:center}
+  .tuile .ti2 svg{width:20px;height:20px}
+  .tuile span.tx{min-width:0}
+  .tuile b{display:block;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:365px){.tuile{gap:8px;padding:8px}.tuile .ti2{flex-basis:28px;height:28px}.tuile b{font-size:12.5px;letter-spacing:-.01em}}
+  .tuile small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .acc .bas{display:flex;justify-content:center;gap:4px;margin-top:9px}
+  .acc .bas>*{flex:1;padding:9px 4px;font-size:12px;font-weight:700;color:#b9b6a8;background:none;text-decoration:none;text-align:center;border-radius:10px}
+  .acc .bas>*:active{background:#1c2023}
+  @media (max-height:640px){.logo b{font-size:42px}.logo i{display:none}.tuile{padding:6px 9px}.acc .go{padding:8px 12px}}
+  @media (orientation:landscape) and (max-height:560px){.ov.acc{flex-direction:row;align-items:center;justify-content:center;gap:28px;max-width:860px}.ov.acc>div{flex:1 1 0;min-width:0}.tuile{padding:6px 9px}#overlay.titre{background:linear-gradient(90deg,rgba(7,8,9,.35),rgba(7,8,9,.82) 55%,#090a0b)}}
+  /* fiche de l'arbre : le bouton d'achat reste visible, l'astuce de navigation s'efface */
+  #treeSheet .achat{position:sticky;bottom:-1px;margin:10px -12px 0;padding:10px 12px 4px;background:linear-gradient(180deg,rgba(22,25,27,0),#16191b 28%);z-index:2}
+  #tree.fiche .thint{display:none}
+  /* guide et vue tactique */
+  #guideRing{position:fixed;z-index:9;border-radius:16px;border:2.500px solid #ffe08a;box-shadow:0 0 0 4px rgba(255,224,138,.22),0 0 22px rgba(255,214,110,.55);pointer-events:none;animation:gring 1.300s ease-in-out infinite}
+  #guideRing.rond{border-radius:50%}
+  #guideRing.hide,#guide.hide{display:none}
+  @keyframes gring{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.070);opacity:.72}}
+  @media (prefers-reduced-motion:reduce){#guideRing{animation:none}}
+  #guide{position:fixed;z-index:9;width:min(290px,calc(100vw - 20px));padding:10px 13px 12px;border-radius:14px;background:linear-gradient(180deg,#f0e2b4,#dcc684);color:#1d180b;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+  #guide .gh{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#6d5c2c}
+  #guide .gh button{padding:4px 0 4px 12px;background:none;font-size:11.500px;font-weight:700;color:#6d5c2c;text-decoration:underline}
+  #guide p{margin:2px 0 0;font-size:14px;font-weight:600;line-height:1.400}
+  #guide .btn{margin-top:9px;width:100%;padding:10px;background:#2a2416;color:#f0e2b4;border:0;box-shadow:none}
+  #guide i{position:absolute;bottom:-7px;width:16px;height:16px;background:#dcc684;transform:rotate(45deg);border-radius:3px}
+  #guide.bas i{bottom:auto;top:-7px;background:#f0e2b4}
+  #tacBtn{position:absolute;right:8px;bottom:8px;z-index:4;width:44px;height:42px;border-radius:13px;background:rgba(19,22,24,.93);border:1px solid #3a4247;color:#b9b6a8;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+  #tacBtn svg{width:23px;height:23px}
+  #tacBtn.on{background:#302c1e;border-color:var(--khaki2);color:var(--gold1)}
+  #tacBtn.hide,#tacLeg.hide{display:none}
+  #tacLeg{position:absolute;left:8px;right:8px;bottom:58px;z-index:3;max-width:420px;margin:0 auto;padding:8px 11px;border-radius:12px;background:rgba(15,17,18,.94);border:1px solid #3a3a2c;font-size:11.500px;color:#c9c4b4;pointer-events:none}
+  .tk{display:flex;flex-wrap:wrap;gap:3px 11px}
+  .tk span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .tk i{width:15px;height:8px;border-radius:2px}
+  .tk i.ha{background:repeating-linear-gradient(-45deg,#0a0c16 0 2px,#7a7f86 2px 4px)}
+  .tr{margin-top:5px;line-height:1.450}
+  .tr span{display:block}
+  .tr b{color:var(--gold1)}
+  /* aide et bestiaire */
+  .aide{display:flex;gap:11px;align-items:flex-start;text-align:left;padding:9px 2px;border-bottom:1px solid #262b2e}
+  .aide:last-of-type{border-bottom:0}
+  .aide .ti2{flex:0 0 34px;height:34px;border-radius:10px;background:#14171a;border:1px solid #2c3236;color:var(--gold1);display:flex;align-items:center;justify-content:center}
+  .aide .ti2 svg{width:20px;height:20px}
+  .aide b{display:block;font-size:13.5px}
+  .aide div span{display:block;font-size:12.5px;line-height:1.4;color:#b9b6a8}
+  .best{display:flex;gap:11px;text-align:left;padding:9px;margin-top:8px;border-radius:13px;background:#181c1f;border:1px solid #2b3135}
+  .best img{flex:0 0 54px;width:54px;height:54px;border-radius:12px;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 42%,#2a2f32),#121517)}
+  .best.inc img{filter:brightness(0) opacity(.75)}
+  .best .bt{flex:1;min-width:0}
+  .best .bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .best b{font-size:14px}
+  .best .bh span{font-size:12px;font-weight:800;color:var(--gold1);font-variant-numeric:tabular-nums}
+  .best .bd{font-size:12px;line-height:1.35;color:#b9b6a8;margin-top:1px}
+  .bm{display:flex;gap:5px;margin-top:6px}
+  .bm i{flex:1;height:5px;border-radius:3px;background:#2a2f33;overflow:hidden}
+  .bm i u{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold1))}
   .pmeter{position:relative;height:10px;border-radius:5px;background:#262b2e;margin:8px 0 4px;overflow:visible}
   .pmeter i{display:block;height:100%;border-radius:5px}
   .pmeter .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:#e6e2d6;border-radius:1px;box-shadow:0 0 4px rgba(0,0,0,.8)}
@@ -541,6 +621,8 @@
     <div id="bonusBar"></div>
     <button id="zoomReset" class="hide" aria-label="Revenir à la vue entière de la carte" title="Vue entière"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#e2cd8a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="compass" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" fill="rgba(16,18,20,.86)" stroke="#5a4f30" stroke-width="1.5"/><circle cx="24" cy="24" r="15" fill="none" stroke="#2f3437" stroke-width="1"/><path d="M24 3.5v4M24 40.5v4M3.5 24h4M40.5 24h4" stroke="#5a4f30" stroke-width="1.4"/><path d="M24 11.5 27.2 24 24 22 20.8 24z" fill="#e2cd8a"/><path d="M24 36.5 20.8 24 24 26 27.2 24z" fill="#6b716b"/><circle cx="24" cy="24" r="1.8" fill="#16181a" stroke="#e2cd8a" stroke-width="1"/><g font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle" fill="#a59f8b" font-size="7.5"><text x="24" y="10" fill="#e2cd8a">N</text><text x="24" y="44.2">S</text><text x="41" y="26.7">E</text><text x="7" y="26.7">O</text></g></svg></div>
+    <button id="tacBtn" class="hide" data-act="tac" aria-label="Vue tactique : couverture des tours et zones noires"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/></g></svg></button>
+    <div id="tacLeg" class="hide"></div>
     <button id="nightPill" class="hide" data-act="nights"></button>
     <div id="nightTip" class="hide"></div>
     <div id="placeBar"><span id="placeTxt"></span><button class="btn" data-act="stopPlace">Terminer</button></div>
@@ -569,6 +651,8 @@
   </div>
   <div id="treeSheet"></div>
 </div>
+<div id="guideRing" class="hide"></div>
+<div id="guide" class="hide" role="status"></div>
 <div id="overlay"></div>
 <noscript><p style="padding:20px">Ce jeu nécessite JavaScript.</p></noscript>
 
@@ -590,6 +674,7 @@ function loadMeta() {
 }
 function saveMeta() { try { localStorage.setItem(MKEY, JSON.stringify(META)); } catch (e) {} }
 let META = loadMeta();
+if (META.guide == null && (META.ins > 0 || Object.keys(META.camp).length || localStorage.getItem(BKEY2) || localStorage.getItem(SKEY))) META.guide = 1;
 const perk = id => (G && G.daily) ? 0 : (META.perks[id] || 0);
 /* Réglages de l'appareil (V4.0) : gardés d'une partie à l'autre, séparés de la progression */
 const SETK = 'dernierBastion.reglages.v1';
@@ -641,6 +726,14 @@ const GOALS = [
   { id: 'menace3', name: 'Gagner en Menace 3 ou plus', ins: 15 },
   { id: 'daily', name: 'Terminer un défi du jour', ins: 5 },
 ];
+// bestiaire : éliminations cumulées, trois paliers par zombie
+const KMARK = { walker: [100, 1000, 5000], runner: [100, 1000, 5000], crawler: [60, 600, 3000], bloater: [40, 400, 2000], armored: [50, 500, 2500], spitter: [40, 400, 2000], screamer: [20, 200, 1000], brute: [5, 50, 250], boss: [1, 10, 40] }, KINS = [2, 4, 8];
+function flushKills() {
+  const K = META.kz || (META.kz = {}), msg = []; let any = false;
+  Object.keys(G.kz).forEach(t => { const a = K[t] || 0, b = a + G.kz[t]; K[t] = b; any = true; (KMARK[t] || []).forEach((m, i) => { if (a < m && b >= m) { META.ins += KINS[i]; G.insRun += KINS[i]; msg.push(`${fmt(m)} ${ZT[t].name}${m > 1 ? 's' : ''}, +${KINS[i]} insignes`); } }); });
+  G.kz = {}; if (any) saveMeta();
+  if (msg.length) setTimeout(() => { toast('Bestiaire : ' + msg.slice(0, 2).join(' · ') + '.', 3600); SND.play('carte', null, { v: 0.94 }); }, 5200);
+}
 function completeGoal(id) {
   if (META.done[id]) return;
   const g = GOALS.find(x => x.id === id); if (!g) return;
@@ -1110,7 +1203,7 @@ function freshState() {
     nt: { meteo: null, horde: null, mod: NUL }, nplan: {}, seed: Math.floor(Math.random() * 1e9), wx: { k: null, a: 0 }, snow: 0, wet: 0, nightTip: false, boltT: 5, flashL: 0, bolts: [], rings: [],
     night: 0.6, light: 0, flares: [], flareT: 0, crew: { stress: 0, fat: 0 }, shotW: 0, missW: 0,
     menace: 0, daily: null, mz: makeMz(0, null), draftN: 0, prevBest: 0, mission: null, hide: new Set(), ban: new Set(), noPlace: new Set(), dmgTot: 0,
-    trk: { sniper: false, repaired: false, early: 0, streak: 0 }, breach: { path: {}, type: {} }, bossLeft: 0,
+    kz: {}, demo: false, tac: false, trk: { sniper: false, repaired: false, early: 0, streak: 0 }, breach: { path: {}, type: {} }, bossLeft: 0,
     st: { hero: newSt(), foudre: newSt(), arty: newSt(), wire: newSt(), claymore: newSt(), mg: newSt(), flame: newSt(), rockets: newSt() },
   };
 }
@@ -1294,6 +1387,7 @@ const SND = {
   ajouter(n, i) { const r = SYN.fabrique(n, i), b = this.ctx.createBuffer(1, r.data.length, r.sr); b.getChannelData(0).set(r.data); (this.buf[n] = this.buf[n] || [])[i] = b; },
   // x : position sur la carte (gauche-droite) ; o.g volume, o.v vitesse de lecture (hauteur)
   play(kind, x, o) {
+    if (this.muet) return;
     if (kind === 'feu') { this.feu = 0.22; return; }
     const c = this.ctx, M = MIX[kind], B = this.buf[kind];
     if (!c || !M || !B || !SET.sfx || (!this.clk && c.state !== 'running')) return;
@@ -1569,7 +1663,7 @@ function endWave() {
   recordBest();
   // insignes permanents : selon les vagues tenues et la difficulté
   const ins = DIFF[G.diff].ins * (1 + 0.25 * G.menace) * (PACE * (G.wave - G.waveFrom + 1) + (victory && !G.mission ? 16 : 0));
-  META.ins += ins; G.insRun += ins; saveMeta();
+  META.ins += ins; G.insRun += ins; saveMeta(); flushKills();
   G.trk.streak = G.waveDmg > 0.5 ? 0 : G.trk.streak + (G.wave - G.waveFrom + 1);
   if (G.trk.streak >= 8) completeGoal('perfect8');
   if (G.wave >= 8 && WEAPONS.filter(x => G.weapons[x.id].owned).length === 1) completeGoal('glock8');
@@ -1677,8 +1771,9 @@ function kill(z, reward) {
   z.dead = true;
   if (!z.counted) { z.counted = true; G.depthSum += Math.min(1, z.d / z.path.total); G.depthN++; }
   if (reward) { G.money += z.reward; if (z.reward >= 100) gainText(z.x, z.y - 10, z.reward); }
+  if (!G.demo) G.kz[z.type] = (G.kz[z.type] || 0) + 1;
   G.killed++; SND.play('chair', z.x, { v: clamp(9 / z.r, 0.5, 1.4), g: Z0.boss ? 3 : 1 });
-  if (z.type === 'boss' && reward && SRC && (SRC === G.st.flame || (SRC === G.st.hero && WBY[G.equipped].kind === 'flame') || G.defs.some(d => d.type === 'flamer' && d.st === SRC))) completeGoal('boss_flame');
+  if (!G.demo && z.type === 'boss' && reward && SRC && (SRC === G.st.flame || (SRC === G.st.hero && WBY[G.equipped].kind === 'flame') || G.defs.some(d => d.type === 'flamer' && d.st === SRC))) completeGoal('boss_flame');
   if (G.focus === z) G.focus = null;
   const Z = ZT[z.type];
   blood(z.x, z.y, z.r, z.type === 'bloater' || z.type === 'spitter');
@@ -2095,7 +2190,7 @@ function gameOver() {
   if (G.mode === 'over') return;
   const boss = G.zombies.filter(z => !z.dead && z.type === 'boss').sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
   G.bossLeft = boss ? boss.hp / boss.maxHp : 0;
-  G.mode = 'over';
+  G.mode = 'over'; flushKills();
   if (G.daily) { recordDaily(); completeGoal('daily'); }
   recordBest();
   dropSave(slotOf(G));
@@ -2509,10 +2604,15 @@ function act(a, ds) {
     case 'closeSheet': if (G.tab === 'def') G.selected = null; G.panelOpen = false; break;
     case 'openReport': G.tab = 'report'; G.selected = null; G.panelOpen = true; G.slotMenu = null; break;
     case 'gate': G.gateTip = G.gateTip === +ds.p ? null : +ds.p; G.slotMenu = null; G.nightTip = false; renderNight(); renderGates(); return;
+    case 'tac': G.tac = !G.tac; G.slotMenu = null; G.selected = null; G.nightTip = false; G.gateTip = null; break;
+    case 'guideOff': META.guide = 1; saveMeta(); GUIDE.t = 0; guideTick(1); return;
+    case 'guideOn': META.guide = 0; GUIDE.vu = 0; saveMeta(); { const b = document.querySelector('#overlay [data-act=guideOn]'); if (b) { b.textContent = 'Le guide reviendra à votre prochaine partie'; b.disabled = true; } } return;
     case 'nights': G.nightTip = !G.nightTip; G.gateTip = null; G.slotMenu = null; G.wpOpen = false; renderAll(); return;
     case 'startWave': G.gateTip = null; startWave(); return;
     case 'reroll': if (G.draft && G.rerolls > 0) { G.rerolls--; makeDraft(true); saveGame(); } return;
     case 'hq': showOverlay('hq'); return;
+    case 'aide': showOverlay('aide'); return;
+    case 'best': showOverlay('best'); return;
     case 'perk': { const P = PERKS[ds.id], r = META.perks[ds.id] || 0; if (P && r < P.cost.length && META.ins >= P.cost[r]) { META.ins -= P.cost[r]; META.perks[ds.id] = r + 1; saveMeta(); } showOverlay('hq'); return; }
     case 'place': if (!G.unlocked[ds.type]) break; G.placing = G.placing === ds.type ? null : ds.type; G.selected = null; G.slotMenu = null; if (G.placing) G.panelOpen = false; break;
     case 'stopPlace': G.placing = null; break;
@@ -2563,8 +2663,8 @@ function confirmTwice(a, txt) {
 // retour à l'accueil : la partie reste sauvegardée (une vague en cours se rejoue depuis l'aube)
 function toTitle() {
   if (G.mode === 'build') saveGame();
-  G = freshState(); VICTORY = FREE_WAVES; PACE = 1.6; EFF0 = 1; EFF = {};
-  loadMap('carrefour'); renderAll(); showOverlay('title');
+  G = freshState(); VICTORY = FREE_WAVES; PACE = 1.6; EFF0 = 1; EFF = {}; setRules(null);
+  document.body.classList.add('accueil'); loadMap('carrefour'); clearDecals(); startDemo(); renderAll(); showOverlay('title');
 }
 function applySet() { GFX.fog = GFX.fx = SET.effets ? 1 : 0; }
 
@@ -2666,9 +2766,9 @@ const nIcons = n => (n.meteo ? `<i style="color:${METEO[n.meteo].c}">${NICO[n.me
 // lignes d'effets d'une nuit : inconvénient, avantage, horde, prime
 function nightLines(n) {
   let h = '';
-  if (n.meteo) { const M = METEO[n.meteo]; h += `<div class="nl bad">${nbsp(M.bad)}</div><div class="nl good">${nbsp(M.good)}</div>`; }
-  if (n.horde) h += `<div class="nl hor">${nbsp(HORDES[n.horde].d)}</div>`;
-  if (h) h += `<div class="nl pay">prime de la nuit +${Math.round((nightPay(n) - 1) * 100)} %</div>`;
+  if (n.meteo) { const M = METEO[n.meteo]; h += `<div class="ne bad">${nbsp(M.bad)}</div><div class="ne good">${nbsp(M.good)}</div>`; }
+  if (n.horde) h += `<div class="ne hor">${nbsp(HORDES[n.horde].d)}</div>`;
+  if (h) h += `<div class="ne pay">prime de la nuit +${Math.round((nightPay(n) - 1) * 100)} %</div>`;
   return h;
 }
 function nightStrip(w0) {
@@ -2716,7 +2816,7 @@ function renderGates() {
     const p = G.gateTip, items = G.next.filter(it => it.path === p), cnt = {};
     items.forEach(it => { cnt[it.type] = (cnt[it.type] || 0) + 1; });
     const types = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
-    tip.innerHTML = `<b>Vague ${G.wave + 1} · route ${PATHS[p].name}</b><div class="zl" style="margin-top:5px">${types.map(k => `<span class="zc" style="--c:${ZT[k].color}">${ZT[k].name} <b>${cnt[k]}</b></span>`).join('')}</div>` +
+    tip.innerHTML = `<b>Vague ${G.wave + 1} · route ${PATHS[p].name}</b><div class="zl" style="margin-top:5px">${types.map(k => zChip(k, cnt[k])).join('')}</div>` +
       (nightName(nightOf(G.wave + 1)) ? `<div class="note" style="color:#d9d3bf">Nuit : ${nightName(nightOf(G.wave + 1))}.</div>` : '') +
       `<div class="note">${G.next.length} zombies au total sur ${Object.keys(by).length} route${Object.keys(by).length > 1 ? 's' : ''}.</div>` +
       `<div class="row"><button class="btn buy" data-act="startWave">${early ? `Appeler maintenant +${fmt(earlyPrime())}` : `Lancer la vague ${G.wave + 1}`}</button><button class="btn" data-act="openReport">Détails</button></div>`;
@@ -2854,7 +2954,7 @@ function treeDetail(n) {
     h += lvRows(m.levels, lv, own, L => modDesc(n.ref, L));
     if (own && lv < 3) h += `<div class="br"><button class="btn buy" data-act="modUp" data-id="${n.ref}" data-cost="${m.levels[lv].cost}">Niv. ${lv + 1} : ${fmt(m.levels[lv].cost)}</button></div>`;
   }
-  if (!own) h += av ? `<div class="br" style="margin-top:10px"><button class="btn buy wide" data-act="node" data-id="${n.id}" data-cost="${nodeCost(n)}">Débloquer · ${COIN(fmt(nodeCost(n)))}</button></div>`
+  if (!own) h += av ? `<div class="br achat"><button class="btn buy wide" data-act="node" data-id="${n.id}" data-cost="${nodeCost(n)}">Débloquer · ${COIN(fmt(nodeCost(n)))}</button></div>`
                    : G.ban && G.ban.has(n.id) ? `<div class="note" style="margin-top:6px;color:#f0a08a">Interdit dans ce défi.</div>` : `<div class="note" style="margin-top:6px">Requiert : ${reqText(n)}</div>`;
   const kids = TREE.filter(x => nodeReqs(x).some(([p]) => p === n.id));
   if (kids.length) h += `<div class="note" style="margin-top:6px">Ouvre : ${kids.map(shortName).join(', ')}</div>`;
@@ -2872,7 +2972,7 @@ function nextWaveCard() {
   const w = G.wave + 1, S = waveSummary(G.next, w), N = nightOf(w), nn = nightName(N);
   G.power = firepower();
   const A = advisedPower(w), k = G.power / A, col = k >= 1 ? '#9cc46b' : k >= 0.8 ? '#e0a040' : '#e8604a';
-  return `<div class="sect">Prochaine vague · ${w}${w === VICTORY && !G.won ? ' · la dernière avant la victoire' : ''}</div><div class="card"><div class="zl">${S.types.map(([k, n]) => `<span class="zc" style="--c:${ZT[k].color}">${ZT[k].name} <b>${n}</b></span>`).join('')}</div>` +
+  return `<div class="sect">Prochaine vague · ${w}${w === VICTORY && !G.won ? ' · la dernière avant la victoire' : ''}</div><div class="card"><div class="zl">${S.types.map(([k, n]) => zChip(k, n)).join('')}</div>` +
     `<div class="note">${S.total} zombies · ${S.paths.length > 1 ? 'routes' : 'route'} ${S.paths.join(', ')}${S.fresh.length ? ' · nouveau : ' + S.fresh.join(', ') : ''}</div>` +
     (nn ? `<div class="nrow" style="--c:${nCol(N)}"><span class="ic">${nIcons(N)}</span><div><b>${nn}</b>${nightLines(N)}</div></div>` : '') +
     `<div class="pmeter"><i style="width:${Math.min(100, k / 1.4 * 100)}%;background:linear-gradient(90deg,${col}99,${col})"></i><span class="mk" style="left:${100 / 1.4}%"></span></div>` +
@@ -3047,7 +3147,7 @@ function renderButtons() {
 
   $('weaponBar').classList.toggle('hide', G.panelOpen || !(G.mode === 'build' || G.mode === 'wave'));
 }
-function renderAll() { renderNight(); renderGates(); renderRecap(); renderTreeBadge(); renderSlotMenu(); renderBonusBar(true); renderPanel(); renderTree(); renderWeaponBar(); renderWaveBtn(); renderPlaceBar(); renderButtons(); hud(true); requestAnimationFrame(fit); }
+function renderAll() { renderTac(); renderNight(); renderGates(); renderRecap(); renderTreeBadge(); renderSlotMenu(); renderBonusBar(true); renderPanel(); renderTree(); renderWeaponBar(); renderWaveBtn(); renderPlaceBar(); renderButtons(); hud(true); requestAnimationFrame(fit); }
 
 let hudCache = '';
 function hud(force) {
@@ -3067,16 +3167,35 @@ function hud(force) {
   pg.classList.toggle('show', G.mode === 'wave');
   if (G.mode === 'wave') pg.firstChild.style.width = clamp((G.waveCount - G.queue.length - G.zombies.length) / Math.max(1, G.waveCount) * 100, 0, 100) + '%';
   const gk = G.mode + '|' + canEarly() + '|' + G.wave;
-  if (gk !== hud.gk) { hud.gk = gk; renderGates(); renderNight(); }
+  if (gk !== hud.gk) { hud.gk = gk; renderGates(); renderNight(); renderTac(); }
   refreshAfford(false);
 }
 function hudFrame() {
+  guideTick(1 / 60);
   hud(false); renderBonusBar(false);
   const a = $('wAmmo'); if (a) { const t = ammoText(); if (a.textContent !== t) { a.textContent = t; a.classList.toggle('rl', /\.\.\./.test(t)); } }
   if (G.mode === 'wave') renderWaveBtn();
 }
 
+// pictogrammes de l'accueil et de l'aide
+const AICO = {
+  camp: sv24('<path d="M6 21V3.500M6 4.500h11l-2.600 4 2.600 4H6" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>'),
+  libre: sv24('<path d="M7.500 8a4 4 0 1 0 0 8c3.200 0 5.800-8 9-8a4 4 0 1 1 0 8c-3.200 0-5.800-8-9-8z" fill="none" stroke="currentColor" stroke-width="2.300"/>'),
+  jour: sv24('<rect x="4" y="5.500" width="16" height="14.500" rx="2.500" fill="none" stroke="currentColor" stroke-width="2.100"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4" stroke="currentColor" stroke-width="2.100" stroke-linecap="round"/><circle cx="12" cy="15" r="1.800" fill="currentColor"/>'),
+  qg: sv24('<circle cx="12" cy="15.200" r="5.300" fill="none" stroke="currentColor" stroke-width="2.100"/><path d="M8.800 10.500 6.200 3.500M15.200 10.500l2.600-7M9.500 3.500h5" stroke="currentColor" stroke-width="2.100" stroke-linecap="round"/><circle cx="12" cy="15.200" r="1.900" fill="currentColor"/>'),
+  defis: sv24('<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.100"/><circle cx="12" cy="12" r="3.600" fill="none" stroke="currentColor" stroke-width="2.100"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/>'),
+  best: sv24('<path d="M12 3c-4.700 0-7.800 3.100-7.800 7.200 0 2.500 1.100 4.300 2.700 5.300V19h2.300v-1.800h1.700V19h2.200v-1.800h1.700V19h2.300v-3.500c1.600-1 2.700-2.800 2.700-5.300C19.800 6.100 16.700 3 12 3z" fill="currentColor"/><circle cx="8.900" cy="11" r="1.900" fill="#14171a"/><circle cx="15.100" cy="11" r="1.900" fill="#14171a"/>'),
+  play: sv24('<path d="M7 4.500v15L19.500 12z" fill="currentColor"/>'),
+  arbre: sv24('<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19v-6.500M12 12.500 6.500 8M12 12.500 17.500 8"/></g><circle cx="12" cy="19.500" r="2.300" fill="currentColor"/><circle cx="6.500" cy="6" r="2.500" fill="currentColor"/><circle cx="17.500" cy="6" r="2.500" fill="currentColor"/>'),
+  poser: sv24('<path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15M12 8.500v7M8.500 12h7" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>'),
+  but: sv24('<path d="M4 21V8h2.600V5h2.600v3h1.500V5h2.600v3h1.500V5h2.600v3H20v13h-5.500v-4.200a2.500 2.500 0 0 0-5 0V21z" fill="currentColor"/>'),
+};
+let OVK = null;
+const tuile = (act, ic, t, s, extra) => `<button class="tuile" data-act="${act}" ${extra || ''}><span class="ti2">${AICO[ic]}</span><span class="tx"><b>${t}</b><small>${s}</small></span></button>`;
+const aideRow = (ic, t, s) => `<div class="aide"><span class="ti2">${ic}</span><div><b>${t}</b><span>${nbsp(s)}</span></div></div>`;
+const BTIP = Object.assign({ walker: 'lent et sans protection, dangereux en nombre.' }, ZTIP, { boss: 'hurle quand elle est blessée : lampes brisées, équipes sonnées. Feu, explosifs, tir concentré.' });
 function showOverlay(kind) {
+  OVK = kind; document.body.classList.toggle('accueil', G.mode === 'title');
   const o = $('overlay'), saves = allSaves(), sv = k => (saves.find(x => x.k === k) || {}).s, best = G ? G.best : loadBest(), rt = recText(best);
   let h = '<div class="ov">';
   const insLine = () => `<div class="rec">Insignes gagnés : <span class="ins">+${fmt(G.insRun)}</span> · en réserve : ${fmt(META.ins)}. À dépenser au Quartier général.</div>`;
@@ -3087,7 +3206,7 @@ function showOverlay(kind) {
   } else if (kind === 'pause') {
     h += `<h2>Pause</h2><div class="sub">${G.mode === 'wave' ? `Vague ${G.wave} en cours` : `Avant la vague ${G.wave + 1}`} · ${G.daily ? 'défi du jour' : DIFF[G.diff].name + (G.menace ? ' · Menace ' + G.menace : '')}</div>` +
       `<button class="big" data-act="resume">Reprendre</button>` +
-      `<button class="big alt" data-act="reglages">Réglages</button>` +
+      `<div class="row2"><button class="big alt" data-act="reglages">Réglages</button><button class="big alt" data-act="aide">Aide</button></div>` +
       `<div class="row2"><button class="big alt" data-act="restart">Recommencer</button><button class="big alt" data-act="quit">Quitter</button></div>` +
       `<div class="rec">${G.mode === 'wave' ? `Quitter garde la partie : la vague ${G.wave} sera à rejouer depuis l'aube.` : 'Quitter garde la partie : vous la reprendrez ici.'}</div>`;
   } else if (kind === 'reglages') {
@@ -3162,23 +3281,48 @@ function showOverlay(kind) {
     h += `<h2 style="color:var(--khaki)">Défis</h2><div class="sub">${n} sur ${GOALS.length} réussis. Chacun rapporte des insignes, une seule fois.</div>` +
       GOALS.map(g => `<div class="goal ${META.done[g.id] ? 'ok' : ''}"><span class="gi">${META.done[g.id] ? 'Réussi · ' : ''}${g.name}</span><span class="gr">+${g.ins}</span></div>`).join('') +
       `<button class="big alt" data-act="back" data-to="title">Retour</button>`;
+  } else if (kind === 'aide') {
+    h += `<h2>Comment jouer</h2>` +
+      aideRow(AICO.but, 'Tenir', `Les zombies suivent les routes jusqu'au bastion. ${FREE_WAVES} nuits à tenir en partie libre.`) +
+      aideRow(AICO.arbre, "L'arbre", 'Entre deux nuits, il débloque armes, tours et pièges.') +
+      aideRow(AICO.poser, 'La carte', 'Touchez un emplacement pour construire, une défense pour l\'améliorer. Pincez pour zoomer.') +
+      aideRow(AICO.defis, "L'homme", 'Il tire seul. Touchez un zombie pour en faire sa cible.') +
+      aideRow(NICO.calme, 'La nuit', 'Dans le noir, les tirs ratent plus souvent. Protégez les lampes, montez l\'éclairage.') +
+      aideRow(NICO.orage, 'Les nuits particulières', 'Le médaillon en haut à gauche annonce la météo et les hordes à venir.') +
+      aideRow(NICO.carte, 'Ravitaillement', `Toutes les ${DRAFT_EVERY} vagues, une carte au choix, valable toute la partie.`) +
+      aideRow(AICO.qg, 'Insignes', 'Chaque nuit tenue en rapporte. Ils achètent des avantages permanents au Quartier général.') +
+      (META.guide ? `<button class="big alt" data-act="guideOn">Revoir le guide pas à pas</button>` : '') +
+      `<button class="big" data-act="back" data-to="${G.mode === 'title' ? 'title' : 'pause'}">Retour</button>`;
+  } else if (kind === 'best') {
+    const K = META.kz || {}, vus = Object.keys(ZT).filter(k => K[k]).length;
+    h += `<h2>Bestiaire</h2><div class="sub">${vus} sur ${Object.keys(ZT).length} croisés. Paliers : ${KINS[0]}, ${KINS[1]} puis ${KINS[2]} insignes.</div>` +
+      Object.keys(ZT).map(k => { const n = K[k] || 0, L = KMARK[k]; let a = 0;
+        return `<div class="best ${n ? '' : 'inc'}" style="--c:${ZT[k].color}"><img src="${zPort(k)}" alt=""><div class="bt"><div class="bh"><b>${n ? ZT[k].name : 'Inconnu'}</b><span>${n ? fmt(n) + ' / ' + fmt(L.find(m => n < m) || L[2]) : ''}</span></div>` +
+          `<div class="bd">${n ? nbsp(cap1(BTIP[k])) : ZT[k].boss ? 'Une nuit sur six.' : `Dès la vague ${ZT[k].from} en partie libre.`}</div>` +
+          `<div class="bm">${L.map(m => { const q = clamp((n - a) / (m - a), 0, 1); a = m; return `<i><u style="width:${q * 100}%"></u></i>`; }).join('')}</div></div></div>`; }).join('') +
+      `<button class="big alt" data-act="back" data-to="title">Retour</button>`;
   } else {
-    h += `<h1>DERNIER BASTION</h1><div class="sub">Tenez le bastion. Aussi longtemps que possible.</div>` +
-      `<p>Les hordes suivent les chemins jusqu'au bastion central. En partie libre, tenez ${FREE_WAVES} vagues pour gagner. L'homme tire tout seul ; touchez un zombie pour lui désigner une cible prioritaire. Pincez la carte pour zoomer, glissez pour vous déplacer.<br><br>` +
-      `Tout se développe dans un arbre unique : on commence par un nid de mitrailleuse, puis chaque choix ouvre de nouvelles branches (armes, tours, pièges, bunker). Toutes les ${DRAFT_EVERY} vagues, une carte de ravitaillement au choix change la partie. Entre les parties, les insignes gagnés achètent des avantages permanents au Quartier général.</p>` +
-      saves.map((x, i) => `<button class="big ${i ? 'alt' : ''}" data-act="continue" data-slot="${x.k}">Reprendre · ${saveLabel(x)}</button>`).join('') +
-      `<button class="big ${saves.length ? 'alt' : ''}" data-act="campaign">Campagne</button><button class="big alt" data-act="new">Partie libre</button>` +
-      `<a class="big alt" href="labo.html" style="text-decoration:none">Laboratoire · la horde qui pousse</a>` +
-      `<a class="big alt" href="vr.html" style="text-decoration:none">Version VR · Meta Quest</a>` +
-      `<button class="big alt" data-act="dailyInfo">Défi du jour${META.daily && META.daily.date === todayKey() ? ' · vague ' + META.daily.best : ''}</button>` +
-      `<button class="big alt" data-act="reglages">Réglages</button>` +
-      `<div class="row2"><button class="big alt" data-act="hq">Quartier général · ${fmt(META.ins)}</button><button class="big alt" data-act="goals">Défis ${GOALS.filter(g => META.done[g.id]).length}/${GOALS.length}</button></div>` +
-      (rt ? `<div class="rec">Records · ${rt}</div>` : '');
+    const st = MISSIONS.reduce((a, M) => a + ((META.camp[M.id] || {}).stars || 0), 0), top = DIFF_ORDER.slice().reverse().find(k => best[k].w > 0), nk = Object.keys(META.kz || {}).length;
+    const neuf = !saves.length && !top && !st, D = META.daily && META.daily.date === todayKey() ? META.daily : null, first = saves[0];
+    h = '<div class="ov acc">' + `<div class="logo"><span>DERNIER</span><b>BASTION</b><i>Tenez jusqu'à l'aube.</i></div><div>` +
+      (first ? `<button class="go" data-act="continue" data-slot="${first.k}"><span class="gi2">${AICO.play}</span><span><b>Reprendre</b><small>${saveLabel(first)}</small></span></button>`
+        : neuf ? `<button class="go" data-act="mBrief" data-id="m1"><span class="gi2">${AICO.play}</span><span><b>Commencer</b><small>Mission 1, avec un guide pas à pas</small></span></button>`
+        : `<button class="go" data-act="new"><span class="gi2">${AICO.play}</span><span><b>Jouer</b><small>Partie libre, ${FREE_WAVES} nuits à tenir</small></span></button>`) +
+      (saves.length > 1 ? `<div class="also">${saves.slice(1).map(x => `<button data-act="continue" data-slot="${x.k}">${x.k === 'libre' ? 'Partie libre' : x.k === 'defi' ? 'Défi du jour' : 'Mission ' + ((MIS(x.s.mission.id) || {}).n || '')} · vague ${x.s.wave + 1}</button>`).join('')}</div>` : '') +
+      `<div class="tuiles">` +
+      tuile('campaign', 'camp', 'Campagne', `${st} étoile${st > 1 ? 's' : ''} sur ${MISSIONS.length * 3}`) +
+      tuile('new', 'libre', 'Partie libre', top ? `Record : vague ${best[top].w}` : `${FREE_WAVES} nuits`) +
+      tuile('dailyInfo', 'jour', 'Défi du jour', D ? `Vague ${D.best} aujourd'hui` : dailyMod(todayKey()).name) +
+      tuile('hq', 'qg', 'Quartier général', `${fmt(META.ins)} insigne${META.ins >= 2 ? 's' : ''}`) +
+      tuile('goals', 'defis', 'Défis', `${GOALS.filter(g => META.done[g.id]).length} sur ${GOALS.length}`) +
+      tuile('best', 'best', 'Bestiaire', `${nk} sur ${Object.keys(ZT).length} croisés`) +
+      `</div><div class="bas"><button data-act="aide">Aide</button><button data-act="reglages">Réglages</button><a href="labo.html">Laboratoire</a><a href="vr.html">Version VR</a></div></div>`;
   }
+  o.classList.toggle('titre', kind === 'title');
   o.innerHTML = h + '</div>';
   o.classList.remove('hide');
 }
-function hideOverlay() { $('overlay').classList.add('hide'); }
+function hideOverlay() { OVK = null; document.body.classList.toggle('accueil', G.mode === 'title'); $('overlay').classList.add('hide'); }
 
 /* =========================================================
    ICONES (dessinées par le code, aucune image externe)
@@ -3297,6 +3441,7 @@ function renderTree() {
   $('treeEdges').innerHTML = edges;
   $('treeNodes').innerHTML = nodes;
   if (!G.tvInit) { G.tvInit = true; requestAnimationFrame(() => treeCenter(ROOT)); } else treeViewApply();
+  $('tree').classList.toggle('fiche', !!G.treeSel);
   // fiche détail
   const sh = $('treeSheet');
   const sel = G.treeSel && NODE[G.treeSel];
@@ -4478,6 +4623,18 @@ function shade(hex, amt) {
   return shadeCache[k] = '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
 }
 
+// portrait d'un zombie pour l'interface (image fabriquée une fois)
+const ZPORT = {};
+function zPort(type) {
+  if (ZPORT[type]) return ZPORT[type];
+  const S = 96, c = document.createElement('canvas'), Z = ZT[type], r = Z.r; c.width = c.height = S; const g = c.getContext('2d');
+  const low = type === 'crawler', k = S / (r * (low ? 3.9 : type === 'boss' ? 4.6 : 4.1)), t = document.createElement('canvas'); t.width = t.height = S;
+  const q = t.getContext('2d'); q.setTransform(k, 0, 0, k, S / 2, S * (low ? 0.8 : 0.95)); q.lineCap = 'round'; q.lineJoin = 'round';
+  paintZombie(q, type, ZLOOK[type][0], 1, 0.6, r); spriteOutline(t, 2.4); g.drawImage(t, 0, 0);
+  return ZPORT[type] = c.toDataURL();
+}
+const zChip = (k, n) => `<span class="zc p" style="--c:${ZT[k].color}"><img src="${zPort(k)}" alt="">${ZT[k].name} <b>${n}</b></span>`;
+
 /* ---------- Atmosphère : brume de nuit (motif répété) ---------- */
 const FOG = document.createElement('canvas'); FOG.width = FOG.height = 256; let FOGP = null;
 (() => { const g = FOG.getContext('2d'), R = mulberry(77); for (let i = 0; i < 38; i++) { const x = R() * 256, y = R() * 256, r = 24 + R() * 50; for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); gr.addColorStop(0, 'rgba(140,150,175,0.5)'); gr.addColorStop(1, 'rgba(140,150,175,0)'); g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2); } } })();
@@ -4492,7 +4649,7 @@ const wxMod = () => G.wx.k ? METEO[G.wx.k] : NUL;
 const WH = (() => { const r = mulberry(31337); return Array.from({ length: 640 }, r); })();
 const mod1 = (v, m) => ((v % m) + m) % m;
 function tickWeather(dt) {
-  const X = G.wx, tgt = G.mode === 'wave' ? G.nt.meteo : null;
+  const X = G.wx, tgt = G.mode === 'wave' || G.demo ? G.nt.meteo : null;
   if (tgt && X.k !== tgt && X.a <= 0.01) { X.k = tgt; lightDirty = true; if (WXC.no !== BG_NO && (tgt === 'gel' || tgt === 'pluie' || tgt === 'orage')) genWx(); }
   const up = !!tgt && X.k === tgt, wet = up && (tgt === 'pluie' || tgt === 'orage');
   X.a = clamp(X.a + (up ? dt / 2.5 : -dt / 1.8), 0, 1);
@@ -4704,6 +4861,7 @@ function draw() {
     ctx.beginPath(); ctx.moveTo(a0.x + (a0.x - n0.x) / l0 * 300, a0.y + (a0.y - n0.y) / l0 * 300); p.pts.slice(0, -1).forEach(pt => ctx.lineTo(pt.x, pt.y)); ctx.stroke();
   });
   G.defs.forEach(d => { if (DEF[d.type].place === 'path') drawTrap(d); });
+  if (G.tac && G.mode === 'build') drawTactic();
   if (G.mods.wire) drawCrown();
   for (const b of G.booms) { const k = b.t / b.life; ctx.fillStyle = `rgba(255,${Math.round(190 - 110 * k)},70,${0.45 * (1 - k)})`; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (0.4 + 0.7 * k), 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = `rgba(255,230,190,${0.55 * (1 - k) * (1 - k)})`; ctx.lineWidth = 2 * (1 - k) + 0.5; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (0.6 + 1.3 * k), 0, Math.PI * 2); ctx.stroke(); }
@@ -4850,17 +5008,132 @@ function draw() {
 }
 
 /* =========================================================
+   GUIDE DE LA PREMIÈRE PARTIE (V4.0) : l'étape est déduite de l'état du jeu, jamais imposée.
+   Un anneau montre où toucher, une bulle dit pourquoi. « Passer » le coupe pour de bon.
+   ========================================================= */
+const GUIDE = { k: null, t: 0, vu: 0 };
+function bestNest() {
+  let b = null, bs = -1; const L = DEF.mgnest.levels[0], op = PATHS.filter(p => p.opens <= G.wave + 1);
+  SLOTS.forEach(([c, r]) => { if (G.defMap.has(c + ',' + r)) return; const x = c * T + T / 2, y = r * T + T / 2; let s = 0; op.forEach(p => { for (let d = 0; d < p.total - 40; d += 10) { const q = pathPos(p, d, 0); if (Math.hypot(q.x - x, q.y - y) <= L.range) s += 0.6 + 0.6 * d / p.total; } }); if (s > bs) { bs = s; b = [c, r]; } });
+  return b;
+}
+function guideStep() {
+  if (META.guide || OVK || G.demo || G.panelOpen || G.paused || !(G.mode === 'build' || G.mode === 'wave')) return null;
+  if (G.noPlace.has('mgnest')) return null;
+  if (G.mode === 'build' && G.wave === 0) {
+    if (!G.unlocked.mgnest) {
+      if (!G.treeOpen) return { k: 'arbre', n: 1, s: "Tout commence dans l'arbre : touchez ici.", el: '.tab[data-tab=arbre]' };
+      if (G.treeSel === 'mgnest' && document.querySelector('#treeSheet [data-act=node]')) return { k: 'debloquer', n: 2, s: 'Touchez Débloquer. Chaque choix ouvre ensuite de nouvelles branches.', el: '#treeSheet [data-act=node]' };
+      return { k: 'nid', n: 2, s: 'Touchez le nid de mitrailleuse, votre première défense.', el: '.gnode[data-id=mgnest]' };
+    }
+    if (G.treeOpen) return { k: 'fermer', n: 3, s: "Nid débloqué. Fermez l'arbre pour le poser.", el: '#treeX' };
+    if (!G.defs.length && G.money >= placeCost('mgnest')) {
+      if (!G.slotMenu) return { k: 'case', n: 3, s: 'Touchez cet emplacement, au bord de la route.', c: bestNest() };
+      return G.slotMenu.pick === 'mgnest' ? { k: 'confirmer', n: 4, s: 'Le cercle montre sa portée. Touchez encore pour confirmer.', el: '#slotMenu [data-type=mgnest]' } : { k: 'choisir', n: 4, s: 'Choisissez la mitrailleuse.', el: '#slotMenu [data-type=mgnest]' };
+    }
+    if (G.slotMenu || G.gateTip !== null) return null;
+    return { k: 'lancer', n: 5, s: 'La nuit tombe quand vous lancez la vague. Prêt ?', el: '#btnWave' };
+  }
+  if (G.mode === 'wave' && G.wave === 1 && !GUIDE.vu) {
+    if (G.focus) { GUIDE.vu = 1; return null; }
+    const z = G.zombies.filter(q => !q.dead && q.d > 90).sort((a, b) => b.d - a.d)[0];
+    return z ? { k: 'cibler', n: 6, s: "L'homme du bastion tire seul. Touchez un zombie pour en faire sa cible.", z } : null;
+  }
+  if (G.mode === 'build' && G.wave >= 1) return G.treeOpen || G.slotMenu ? null : { k: 'suite', n: 6, s: `Première nuit tenue. Votre prime vous attend : posez un deuxième nid, ou débloquez autre chose dans l'arbre. Toutes les ${DRAFT_EVERY} vagues, vous choisirez une carte.`, el: '.tab[data-tab=arbre]', fin: true };
+  return null;
+}
+function guideTick(dt) {
+  if ((GUIDE.t -= dt) > 0) return; GUIDE.t = 0.1;
+  const S = guideStep(), g = $('guide'), a = $('guideRing');
+  if (!S || (S.el && !document.querySelector(S.el))) { if (GUIDE.k) { GUIDE.k = null; g.classList.add('hide'); a.classList.add('hide'); } return; }
+  const st = stage.getBoundingClientRect(); let x, y, w, h;
+  if (S.el) { const r = document.querySelector(S.el).getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; w = r.width + 10; h = r.height + 10; }
+  else { const sc = VIEW.sc, q = S.c ? [S.c[0] * T + T / 2, S.c[1] * T + T / 2, 0] : [S.z.x, S.z.y, S.z.r * 1.3]; x = st.left + VIEW.bx + q[0] * sc; y = st.top + VIEW.by + PY(q[1], q[2]) * sc; w = h = S.c ? 50 : 42; }
+  if (GUIDE.k !== S.k) {
+    GUIDE.k = S.k;
+    g.innerHTML = `<div class="gh"><span>${S.n} sur 6</span>${S.fin ? '' : '<button data-act="guideOff">Passer le guide</button>'}</div><p>${nbsp(S.s)}</p>${S.fin ? '<button class="btn buy" data-act="guideOff">Compris</button>' : ''}<i></i>`;
+    g.classList.remove('hide'); a.classList.remove('hide'); a.classList.toggle('rond', !S.el);
+  }
+  const gw = g.offsetWidth, gh = g.offsetHeight, bas = y + h / 2 + 14 + gh < window.innerHeight - 8 && y < window.innerHeight * 0.55, gx = clamp(x - gw / 2, 10, window.innerWidth - gw - 10);
+  g.style.left = gx + 'px'; g.style.top = (bas ? y + h / 2 + 14 : Math.max(8, y - h / 2 - 14 - gh)) + 'px'; g.classList.toggle('bas', bas); g.lastChild.style.left = clamp(x - gx - 8, 12, gw - 28) + 'px';
+  a.style.width = w + 'px'; a.style.height = h + 'px'; a.style.left = (x - w / 2) + 'px'; a.style.top = (y - h / 2) + 'px';
+}
+
+/* =========================================================
+   VUE TACTIQUE (V4.0) : avant la nuit, où les tours couvrent la route et où il fera noir
+   ========================================================= */
+const TAC = { key: '', L: [] };
+function tactic() {
+  const nx = G.wave + 1, met = nightOf(nx).meteo, key = nx + '|' + G.light + '|' + met + '|' + G.defs.map(d => d.type + d.c + ',' + d.r + d.lv).join(); if (TAC.key === key) return TAC;
+  const M = Object.assign({}, NUL, met ? METEO[met] : null), nt = G.nt, tours = G.defs.filter(d => DEF[d.type].place === 'side').map(d => { const L = effL(d.type, d.lv); return { x: d.x, y: d.y, R: L.range * (FOGGED.has(d.type) ? M.range : 1), m: L.min || 0 }; });
+  G.nt = { meteo: met, horde: null, mod: M };       // les lampes de la nuit prochaine
+  TAC.L = PATHS.filter(p => p.opens <= nx).map(p => { const L = []; let cov = 0, lum = 0; for (let d = 0; d <= p.total - 26; d += 8) { const q = pathPos(p, d, 0), n = tours.reduce((a, t) => { const k = Math.hypot(t.x - q.x, t.y - q.y); return a + (k <= t.R && k >= t.m ? 1 : 0); }, 0), l = Math.max(lightAt(q.x, q.y), M.moon); L.push([q.x, q.y, Math.min(3, n), l]); if (n) cov++; if (l >= 0.4) lum++; } return { p, L, cov: Math.round(cov / L.length * 100), lum: Math.round(lum / L.length * 100) }; });
+  G.nt = nt; TAC.key = key; return TAC;
+}
+const TCOL = ['rgba(226,66,46,0.8)', 'rgba(236,150,56,0.75)', 'rgba(226,206,92,0.7)', 'rgba(116,196,92,0.7)'];
+function drawTactic() {
+  const Q = tactic().L; ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+  for (const { L } of Q) {
+    for (let n = 0; n < 4; n++) { ctx.strokeStyle = TCOL[n]; ctx.lineWidth = T * 0.4; ctx.beginPath(); for (let i = 1; i < L.length; i++) if (L[i][2] === n) { ctx.moveTo(L[i - 1][0], L[i - 1][1]); ctx.lineTo(L[i][0], L[i][1]); } ctx.stroke(); }
+    // zones noires : hachures
+    ctx.strokeStyle = 'rgba(8,10,20,0.78)'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 1; i < L.length; i++) if (L[i][3] < 0.4) { const [x, y] = L[i]; ctx.moveTo(x - 8, y + 6); ctx.lineTo(x + 8, y - 6); } ctx.stroke();
+  }
+}
+function renderTac() {
+  const b = $('tacBtn'), l = $('tacLeg'), can = G.mode === 'build' && !G.treeOpen && !G.panelOpen && G.defs.length > 0; if (!can && G.mode !== 'build') G.tac = false;
+  b.classList.toggle('hide', !can); b.classList.toggle('on', !!G.tac); const on = can && G.tac && !G.slotMenu; l.classList.toggle('hide', !on);
+  if (on) l.innerHTML = `<div class="tk"><span><i style="background:${TCOL[0]}"></i>aucune tour</span><span><i style="background:${TCOL[1]}"></i>une</span><span><i style="background:${TCOL[2]}"></i>deux</span><span><i style="background:${TCOL[3]}"></i>trois et plus</span><span><i class="ha"></i>dans le noir</span></div>` +
+    `<div class="tr">${tactic().L.map(q => `<span><b>${q.p.name}</b> couverte à ${q.cov}\u00a0%, éclairée à ${q.lum}\u00a0%</span>`).join('')}</div>`;
+}
+
+/* =========================================================
+   SCÈNE DE L'ACCUEIL (V4.0) : une vraie nuit jouée par le moteur. Ni son, ni sauvegarde, ni fin.
+   ========================================================= */
+function startDemo() {
+  Object.assign(G, { demo: true, wave: 13, hp: 1e9, bunkerLv: 3, light: 1, night: 1, hpScale: 5.5, equipped: 'minimi', demoT: 0 });
+  G.weapons.minimi.owned = true; Object.assign(G.mods, { wire: 2, mg: 2 });
+  Object.keys(G.defTech).forEach(t => { G.unlocked[t] = true; G.defTech[t] = 2; });
+  const R = mulberry(2026), near = L => L.slice().sort((a, b) => Math.hypot(a[0] - BC.c, a[1] - BC.r) - Math.hypot(b[0] - BC.c, b[1] - BC.r));
+  const S = near(SLOTS); ['mgnest', 'sniper', 'mgnest', 'mortar', 'flamer', 'mgnest', 'sniper', 'mgnest'].forEach((t, i) => { if (S[i]) addDef(t, S[i][0], S[i][1], i % 3 === 2 ? 2 : 1, 1); });
+  const P = near(TRAP_SLOTS); ['ditch', 'mine', 'wire', 'ditch', 'mine', 'wire', 'mine'].forEach((t, i) => { if (P[i]) addDef(t, P[i][0], P[i][1], t === 'ditch' ? 2 : 1, 1); });
+  const k = ['pluie', 'orage', 'orage', 'lune', 'gel', 'gel', 'brume'][Math.floor(Math.random() * 7)];
+  G.nplan[13] = { meteo: k }; setNight(13); G.wx = { k, a: 1 }; G.wet = k === 'pluie' || k === 'orage' ? 1 : 0; G.snow = k === 'gel' ? 1 : 0; if (WXC.no !== BG_NO) genWx();
+  for (let i = 0; i < 40; i++) demoZ(0.1 + R() * 0.75);
+  demoVue();
+}
+// bastion au tiers haut de l'écran, au-dessus des boutons
+function demoVue() {
+  const r = stage.getBoundingClientRect(); if (r.height < 10) return;
+  const sc = Math.min(r.width / W, r.height / SH), z = 1.42; ZOOM.z = z; ZOOM.fx = BX; ZOOM.fy = PY(BY) + (0.5 - 0.37) * r.height / (sc * z); lightDirty = true; fit();
+}
+function demoZ(k) {
+  const L = PATHS, p = L[Math.floor(Math.random() * L.length)], T0 = ['walker', 'walker', 'walker', 'runner', 'crawler', 'bloater', 'armored', 'armored', 'spitter', 'screamer', 'brute'];
+  spawnZombie(T0[Math.floor(Math.random() * T0.length)], p.idx, k ? k * p.total : 0);
+}
+function demoTick(dt) {
+  if (OVK !== 'title' || (!GFX.fx && G.time > 2)) return;
+  const muet = SND.muet; SND.muet = true; G.mode = 'wave'; G.queue = [{ type: 'walker', path: 0, gap: 1 }]; G.spawnT = 1e6;
+  if (G.zombies.length < 58 && (G.demoT -= dt) <= 0) { demoZ(0); G.demoT = 0.18 + Math.random() * 0.4; }
+  let s = Math.min(dt, 0.05); while (s > 0) { const q = Math.min(s, 1 / 60); update(q); s -= q; }
+  G.hp = 1e9; G.shake = 0; G.texts = []; G.crew.fat = 0; G.defs.forEach(d => { d.fat = 0; });
+  G.queue = []; G.mode = 'title'; SND.muet = muet;
+}
+
+/* =========================================================
    BOUCLE PRINCIPALE
    ========================================================= */
-let last = performance.now();
+let last = performance.now(), FRN = 0;
 function frame(now) {
+  if (G.demo && (FRN++ & 1)) { requestAnimationFrame(frame); return; }     // accueil : 30 images par seconde suffisent
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (G.mode === 'wave' && !G.paused) {
     let sim = dt * G.speed;
     while (sim > 0 && G.mode === 'wave') { const s = Math.min(sim, 1 / 60); update(s); sim -= s; }
-  } else if (G.mode !== 'wave') { G.time += dt; }
+  } else if (G.demo) demoTick(dt);
+  else if (G.mode !== 'wave') { G.time += dt; }
   if (!G.paused) updateFx(dt * (G.mode === 'wave' ? G.speed : 1));
-  const nightTgt = G.mode === 'wave' ? 1 : G.mode === 'build' ? 0 : 0.6;
+  const nightTgt = G.mode === 'wave' || G.demo ? 1 : G.mode === 'build' ? 0 : 0.6;
   G.night += (nightTgt - G.night) * Math.min(1, dt * 0.9);
   tickWeather(dt);
   G.defs.forEach(d => { if (d.flash > 0) d.flash -= dt; if (d.on > 0) d.on -= dt; });
@@ -4919,7 +5192,7 @@ panel.addEventListener('click', e => { const b = e.target.closest('[data-act]');
 $('weaponBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('placeBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('slotMenu').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); });
-['gates', 'gateTip', 'recap', 'pauseBar', 'nightPill', 'nightTip'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); }));
+['gates', 'gateTip', 'recap', 'pauseBar', 'nightPill', 'nightTip', 'tacBtn', 'guide'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); }));
 $('bonusBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('overlay').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 // curseurs des réglages
@@ -4955,8 +5228,9 @@ $('btnPause').addEventListener('click', () => {
   if (G.mode !== 'wave') { showOverlay('pause'); return; }
   G.paused = !G.paused; renderAll();
 });
-window.addEventListener('resize', fit);
-if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
+const refit = () => { if (G && G.demo) demoVue(); else fit(); };
+window.addEventListener('resize', refit);
+if (window.ResizeObserver) new ResizeObserver(refit).observe(stage);
 document.addEventListener('visibilitychange', () => { if (document.hidden) SND.veille(); else SND.reveil(); });
 ['touchend', 'click', 'keydown'].forEach(e => document.addEventListener(e, () => SND.init(), { capture: true, passive: true }));
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.mode === 'wave' && !G.paused) { G.paused = true; renderButtons(); } });
@@ -4967,14 +5241,14 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && G &
 loadMap('carrefour');
 treeInput(); applySet();
 G = freshState();
+document.body.classList.add('accueil'); fit(); startDemo();
 renderAll();
 showOverlay('title');
-fit();
 requestAnimationFrame(frame);
 
 // Accès pour les tests automatisés
 window.__DB = {
-  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, SYN, MIX, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
+  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, SYN, MIX, zPort, KMARK, guideStep, tactic, bestNest, flushKills, startDemo, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
 };
 })();
 </script>

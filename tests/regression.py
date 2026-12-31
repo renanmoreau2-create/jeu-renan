@@ -161,6 +161,36 @@ async def t_son():
         ok(await J(page, "() => __DB.SND.fx.gain.value === 0 && __DB.SND.am.gain.value === 0"), 'volumes à zéro')
         await sans_erreur(err, 'son')
 
+async def t_guide():
+    """Nouveau joueur : de l'accueil à la première nuit, en suivant uniquement l'anneau du guide."""
+    async with page_jeu(tactile=True) as (page, err):
+        etape = lambda: J(page, "() => { const s = __DB.guideStep(); return s && s.k; }")
+        async def suivre():
+            await page.wait_for_timeout(260)
+            p = await J(page, "() => { const a = document.getElementById('guideRing'); if (a.classList.contains('hide')) return null; const r = a.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }")
+            await page.touchscreen.tap(*p); await page.wait_for_timeout(200)
+        await page.wait_for_timeout(300); ok(await J(page, "() => __DB.G.demo && __DB.G.zombies.length > 10 && __DB.allSaves().length === 0"), 'scène vivante à l\'accueil, sans sauvegarde')
+        await page.tap('#overlay .go'); await page.tap('#overlay [data-act=mStart]'); await page.wait_for_timeout(200)
+        vus = []
+        for _ in range(12):
+            k = await etape()
+            if not k: break
+            vus.append(k); await suivre()
+            if k == 'lancer': break
+        ok(vus == ['arbre', 'nid', 'debloquer', 'fermer', 'case', 'choisir', 'confirmer', 'lancer'], f'étapes suivies au doigt {vus}')
+        ok(await J(page, "() => __DB.G.mode === 'wave' && __DB.G.defs.length === 1"), 'première nuit lancée en suivant le guide')
+        await J(page, "() => { for (let i = 0; i < 60 * 9; i++) __DB.update(1 / 60); }"); ok(await etape() == 'cibler', 'invitation à cibler un zombie')
+        await J(page, "() => { for (let i = 0; i < 60 * 200 && __DB.G.mode === 'wave'; i++) __DB.update(1 / 60); }"); await page.wait_for_timeout(300)
+        ok(await etape() == 'suite', 'dernière étape après la nuit'); await page.tap('#guide .btn'); await page.wait_for_timeout(250)
+        ok(await J(page, "() => __DB.META.guide === 1 && document.getElementById('guide').classList.contains('hide')"), 'guide terminé pour de bon')
+        await page.tap('#tacBtn'); await page.wait_for_timeout(200)
+        ok('Nord' in await J(page, "() => document.getElementById('tacLeg').innerText"), 'vue tactique : couverture par route')
+        k = await J(page, "() => __DB.META.kz.walker"); ok(k > 5, f'bestiaire : {k} Rôdeurs comptés')
+        await J(page, "() => { __DB.G.kz.walker = 100; __DB.G.insRun = 0; const a = __DB.META.ins; __DB.flushKills(); window.__d = __DB.META.ins - a; }"); ok(await J(page, "() => window.__d") == 2, 'palier du bestiaire : 2 insignes')
+        await page.reload(); await page.wait_for_timeout(300); await J(page, "() => __DB.newGame(null, 'normal')"); await page.wait_for_timeout(250)
+        ok(await etape() is None, 'pas de guide aux parties suivantes')
+        await sans_erreur(err, 'guide')
+
 async def t_missions():
     async with page_jeu() as (page, err):
         await bot(page)
@@ -199,7 +229,7 @@ async def t_ecrans():
     """Tous les écrans s'affichent, y compris sur un petit téléphone, sans débordement horizontal."""
     for w, h in [(390, 760), (340, 600)]:
         async with page_jeu(w=w, h=h) as (page, err):
-            for k in ['title', 'diff', 'camp', 'daily', 'hq', 'goals', 'reglages']:
+            for k in ['title', 'diff', 'camp', 'daily', 'hq', 'goals', 'reglages', 'aide', 'best']:
                 r = await J(page, "(k) => { __DB.showOverlay(k); const o = document.querySelector('#overlay .ov'); return o.scrollWidth - o.clientWidth; }", k)
                 if r > 1: ok(False, f'{k} déborde de {r} px en {w} px')
             await J(page, "() => { __DB.newGame(null, 'normal'); __DB.G.money = 9999; }")
