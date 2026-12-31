@@ -1,4 +1,4 @@
-# DERNIER BASTION — document de conception (V4.0)
+# DERNIER BASTION — document de conception (V5.0)
 
 Tower defense post-apocalyptique. Un homme seul tient un bastion central contre des hordes de zombies qui arrivent par plusieurs chemins. Toute la progression passe par **un arbre d'évolution unique** : armes de l'homme, tours, pièges et bunker.
 
@@ -75,6 +75,63 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Fin de partie** : entre les vagues 30 et 70 selon le profil et la composition des hordes, avec une médiane d'environ 50.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
+
+## 2 duovicies. Changement V5.0 : niveau d'alerte, cartes à code, bac à sable, décors (jeu 2D)
+
+**Retour de Renan** : « Je viens de finir en normal sans difficulté, je n'ai pas perdu de pv. Qu'est-ce qu'on peut améliorer encore ? Visuellement ou autre gameplay ? Génération de map aléatoire en mode bac à sable ? », puis « Fais tous les chantiers stp ».
+
+**Diagnostic** : le joueur automatique qui avait servi au calibrage de la V4.0 était un débutant. Il tirait ses cartes au hasard, n'achetait rien pendant l'assaut, ne ciblait pas et n'avait aucun bonus du Quartier général. Avec ces quatre habitudes d'un joueur aguerri, il finissait le Normal V4.0 presque intact, comme Renan. Un réglage unique ne peut pas convenir aux deux : la difficulté doit suivre le joueur.
+
+### Niveau d'alerte
+Partie libre, en Normal et en Cauchemar. Rien en Facile, en mission (étoiles) ni au défi du jour (score comparable).
+
+- **Il monte** quand deux conditions sont réunies : la puissance dépasse le repère, et les zombies meurent loin du bastion (moins de 44 % de la route en moyenne).
+- **Il redescend** quand le bastion perd plus de 6 % de ses PV dans la nuit, vite au-delà de 20 %, ou quand la puissance passe sous le repère.
+- **Effet en Normal** : par niveau, +10 % de PV pour les hordes et +10 % d'insignes. Niveau 18 au plus.
+- **En Cauchemar**, +8,5 % de PV par niveau, il ne redescend jamais et les réparations rendent 0,8 PV par unité d'argent au lieu de 2.
+- **Rien de caché** : pastille sur le compteur de vagues, explication au toucher, variation dans le bilan de chaque nuit, alerte la plus haute gardée dans les records. L'ancien directeur, qui augmentait la pression sans le dire, ne peut plus qu'alléger.
+
+Mesure finale sur le Carrefour, 8 parties par ligne (`tests/profils.py`) :
+
+| Difficulté | Joueur | Victoires | Morts aux vagues | PV perdus sur la partie | Alerte |
+|---|---|---|---|---|---|
+| Normal | moyen (achète une vague sur deux) | 8 sur 8 | aucune | 40 % | 0 |
+| Normal | appliqué (achète à chaque vague) | 7 sur 8 | 22 | 71 % | 0 à 2 |
+| Normal | aguerri | 8 sur 8 | aucune | 155 %, jusqu'à 35 % à la vague 22 | 6 à 10 |
+| Cauchemar | moyen | 0 sur 8 | 10 à 17 | - | 0 à 4 |
+| Cauchemar | appliqué | 0 sur 8 | 9 à 17 | - | 2 à 7 |
+| Cauchemar | aguerri | 1 sur 8 | 15 à 24 | - | 7 à 15 |
+
+« Aguerri » : choisit ses cartes, achète pendant l'assaut, cible les zombies dangereux et a tous les bonus du Quartier général. En V4.0, il finissait le Normal presque intact 7 fois sur 9 et gagnait le Cauchemar 7 fois sur 7. Mêmes ordres de grandeur sur le Poste, la Raffinerie et deux cartes à code (6 parties par ligne : 48 victoires sur 48, de 46 à 87 % de PV perdus pour le joueur moyen, de 134 à 182 % pour l'aguerri).
+
+### Cartes à code
+- **Un code, une carte** : « TANGO-482 » (mot de l'alphabet OTAN et nombre) ou un texte libre. Le tirage est figé : même code, même terrain, sur tous les téléphones. Vérifié sur deux moteurs JavaScript différents (Chrome et QuickJS), et un test compare l'empreinte de quatre cartes à chaque régression. **Ne plus toucher au générateur** (`GEN`) : les sauvegardes et les liens partagés en dépendent.
+- **Tracé** : marche au hasard du bastion vers un bord, routes qui ne se touchent jamais, mêmes règles que les cartes dessinées à la main (coins du haut et du bas libres, fort de 3 x 3, pièges espacés). Le générateur garde le meilleur de 30 essais : étendue, virages, longueurs équilibrées. 400 codes contrôlés, aucun échec, environ 30 ms par carte sur ordinateur.
+- **Difficulté du terrain** : 28 cartes tirées au hasard, 4 parties chacune, alerte coupée. Aucune défaite ; les zombies meurent entre 21 % et 42 % de la route selon la carte, 29 % sur le Carrefour. L'écart ne s'explique ni par la longueur des routes ni par leur visibilité : pas de correction, et pas d'étiquette de difficulté qui serait inventée.
+- **Choix de la partie** : vignettes du Carrefour, du Poste, de la Raffinerie et de la carte tirée, routes numérotées dans l'ordre d'ouverture, trois codes récents, difficulté, menace, puis « Jouer ». Records par carte (les trente derniers codes joués).
+- **Partage** : un lien `#carte=TANGO-482` ouvre le jeu sur cette carte. Le résultat partagé contient le lien.
+- **Défi du jour** : sa carte est tirée de la date, identique pour tous.
+
+### Bac à sable
+Même moteur, sauvegarde à part, aucun effet sur les insignes, les records, le bestiaire ni les défis (vérifié par un test).
+
+- **Zombies** : ajoutés à la prochaine vague, ou lâchés en plein assaut. Ils s'ajoutent au budget de PV de la horde au lieu de le partager.
+- **Horde** : numéro de vague de 1 à 60, nombre de x0,5 à x3, résistance de x0,5 à x5, horde normale coupée au besoin.
+- **Nuit** : météo (changeable en plein assaut), thème, décor, nombre de routes.
+- **Bastion** : argent illimité, invincibilité, arbre débloqué d'un appui, carte de ravitaillement à la demande.
+- **Défaite** : reprise à l'aube autant de fois qu'on veut.
+
+### Décors
+Cinq décors (`DECORS`) : ville en ruine (Carrefour), forêt (Poste avancé), désert (Raffinerie), neige, friche. Celui d'une carte à code vient de son code. Chacun a son sol, sa route, ses bas-côtés, sa lumière de jour et de nuit, une vingtaine d'objets et ce qui flotte dans l'air la nuit (cendres, flocons, sable, lucioles).
+
+- **Aucune règle ne change**. Seuls des noms et des images suivent le décor : la pluie devient chute de neige dans la neige, le brouillard devient tempête de sable dans le désert.
+- **Lisibilité** : un objet haut (sapin, immeuble, palmier) n'est posé que si la case derrière lui n'est ni une route ni un emplacement.
+- **Coût** : de 0 à 13 % de temps de dessin en plus que la V4.0 selon le décor, mesuré sans carte graphique.
+
+### Vérifications
+`python3 tests/regression.py` : 127 contrôles, dont alerte, cartes, décors et bac à sable. `tests/profils.py` mesure la difficulté pour cinq profils de joueurs, sur n'importe quelle carte (`CARTES=poste,#TANGO-482`).
+
+**Limites** : pas testé sur un vrai iPhone. Le joueur automatique le plus fort reste moins inventif qu'un humain : si Renan domine encore, `AL.normal.max` et `AL.normal.hp` sont les deux réglages à pousser.
 
 ## 2 unvicies. Changement V4.0 : audit complet, six chantiers (jeu 2D)
 

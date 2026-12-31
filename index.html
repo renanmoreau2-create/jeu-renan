@@ -961,8 +961,8 @@ const DECORS = {
     meteo: { pluie: { n: 'Chutes de neige', s: 'Neige', bad: 'flammes -35 %', good: 'canons refroidis (surchauffe 40 % plus tard), fossés plus profonds sous la neige' }, orage: { n: 'Orage de neige', s: 'Orage de neige' }, brume: { n: 'Nuit de blizzard', s: 'Blizzard' } } },
   desert: { n: 'Désert', fond: '#6d5839', taches: ['150,122,78', '86,68,43', '176,146,95'], grain: ['rgba(60,44,24,0.3)', 'rgba(232,202,142,0.24)'],
     fissures: [24, 'rgba(58,42,24,0.45)'], eau: [0, '', ''], cailloux: [300, '#8a7350', '#5f4c31'], herbe: [20, '#8a7c48', '#9a8a54', '#766838', '#a08e58', '#857644'], debris: [26, 'rgba(232,222,198,0.5)', 'rgba(120,96,64,0.4)'],
-    bord: ['#5a472c', '#87704a', null], route: ['#2f261b', '#7a6644', '#453c31', '#5a4e3f'], place: '#4a4135', ligne: 'rgba(228,206,152,0.42)',
-    jour: ['rgba(255,232,182,0.6)', 'rgba(255,198,112,0.1)'], nuit: 'rgba(8,9,28,0.66)', mini: ['#8d7449', '#b0956a', '#4a4135'], air: 'sable', couvre: 'rgba(196,164,108,0.75)', bas: 'rocher',
+    bord: ['#5a472c', '#87704a', null], route: ['#29221a', '#6c5a3d', '#37332d', '#4c453a'], place: '#3b3630', ligne: 'rgba(228,206,152,0.45)',
+    jour: ['rgba(255,232,182,0.6)', 'rgba(255,198,112,0.1)'], nuit: 'rgba(8,9,28,0.66)', mini: ['#8d7449', '#b0956a', '#3b3630'], air: 'sable', couvre: 'rgba(196,164,108,0.75)', bas: 'rocher',
     objets: ['rocher', 'cactus', 'carcasse', 'cactus', 'os', 'rocher', 'barrels', 'palmier', 'cactus', 'firebarrel', 'tente', 'rocher', 'crates', 'cactus', 'os', 'tires', 'firebarrel', 'rocher', 'palmier', 'carcasse', 'cactus'],
     meteo: { brume: { n: 'Tempête de sable', s: 'Tempête de sable', c: '#d8b272', bad: 'portée des balles -15 %, lampes -25 %', good: 'zombies aveuglés, 8 % plus lents' } } },
   foret: { n: 'Forêt', fond: '#232a1b', taches: ['50,64,33', '17,21,13', '68,79,41'], grain: ['rgba(10,14,8,0.4)', 'rgba(112,128,72,0.2)'],
@@ -1261,7 +1261,7 @@ const MISSIONS = [
     opens: { N: 1, S: 3, E: 7 }, types: { walker: 1, runner: 1, crawler: 1, bloater: 2, armored: 3, spitter: 5, screamer: 8, brute: 10 }, boss: { 8: 1, 12: 2, 15: 3 },
     nuits: { 4: { meteo: 'gel' }, 5: { horde: 'ruee' }, 7: { meteo: 'lune' }, 9: { horde: 'bouffis' }, 10: { meteo: 'brume' }, 11: { horde: 'blindee' }, 13: { meteo: 'pluie', horde: 'hurle' }, 14: { horde: 'acide' }, 15: { meteo: 'orage' } },
     hide: [], arsenal: 'sniper',
-    brief: "Le carrefour au cœur de la ville : trois routes convergent sur le bastion, la troisième s'ouvre à la vague 7. C'est la carte de la partie libre.",
+    brief: "Le carrefour au cœur de la ville : trois routes convergent sur le bastion, la troisième s'ouvre à la vague 7. Les cartes de la campagne se rejouent en partie libre.",
     news: ["Tout l'arsenal, lance-flammes compris", 'Hurleurs et Brutes', 'Trois routes et trois Abominations à la fin'] },
 ];
 /* =========================================================
@@ -3189,7 +3189,8 @@ const NICO = {
   carte: sv24('<rect x="6" y="3.500" width="12" height="17" rx="2.200" fill="currentColor"/><path d="m12 7.500 1.400 2.900 3.100.4-2.300 2.200.6 3.100-2.800-1.500-2.800 1.500.6-3.100-2.300-2.200 3.100-.4z" fill="#1b170c" opacity=".75"/>'),
 };
 const nCol = n => n.meteo ? METEO[n.meteo].c : n.horde ? ZT[HORDES[n.horde].z].color : '#9aa19a';
-const nShort = n => [n.meteo && METEO[n.meteo].s, n.horde && HORDES[n.horde].s].filter(Boolean).join(' · ') || 'Calme';
+// dec : nom des météos dans le décor d'une autre carte que celle qui est chargée
+const nShort = (n, dec) => [n.meteo && (dec ? (DECORS[dec].meteo || {})[n.meteo] || METEO0[n.meteo] : METEO[n.meteo]).s, n.horde && HORDES[n.horde].s].filter(Boolean).join(' · ') || 'Calme';
 const nIcons = n => (n.meteo ? `<i style="color:${METEO[n.meteo].c}">${NICO[THM === DECORS.neige && n.meteo === 'pluie' ? 'neige' : n.meteo]}</i>` : '') + (n.horde ? `<i style="color:${shade(ZT[HORDES[n.horde].z].color, 50)}">${NICO[n.horde]}</i>` : '') || `<i>${NICO.calme}</i>`;
 // lignes d'effets d'une nuit : inconvénient, avantage, horde, prime
 function nightLines(n) {
@@ -3729,7 +3730,7 @@ function showOverlay(kind) {
     h += `<div class="kick">Mission ${M.n}${ch ? ' · défi' : ''}</div><h2>${ch === 'genie' ? 'Défi Génie' : ch === 'arsenal' ? 'Arsenal unique' : M.name}</h2><div class="sub">${M.name} · ${M.waves} vagues</div>` +
       `<div class="why">${M.brief}</div>` +
       (ch ? `<div class="why"><b>Règle du défi</b> : ${ch === 'genie' ? "aucune tour. Pièges, bastion (couronne, Claymore) et l'homme." : `une seule sorte de tour, ${DEF[M.arsenal].name.toLowerCase()}. Pièges et bastion permis.`}<br><b>Récompense</b> : 15 insignes la première fois.</div>`
-        : `<div class="why"><b>Au programme</b><ul class="nl">${M.news.map(x => `<li>${x}</li>`).join('')}<li>Nuits : ${Object.keys(M.nuits).map(w => `${nShort(M.nuits[w]).toLowerCase().replace(' · ', ' et ')} (${w})`).join(', ')}</li></ul><b>Étoiles</b> : 3 si le bastion perd moins de 20 % de ses PV sur toute la mission, 2 sous 60 %, 1 sinon. Chaque nouvelle étoile : 5 insignes.</div>`) +
+        : `<div class="why"><b>Au programme</b><ul class="nl">${M.news.map(x => `<li>${x}</li>`).join('')}<li>Nuits : ${Object.keys(M.nuits).map(w => `${nShort(M.nuits[w], mapOf(M.map).dec).toLowerCase().replace(' · ', ' et ')} (${w})`).join(', ')}</li></ul><b>Étoiles</b> : 3 si le bastion perd moins de 20 % de ses PV sur toute la mission, 2 sous 60 %, 1 sinon. Chaque nouvelle étoile : 5 insignes.</div>`) +
       `<button class="big" data-act="mStart">Lancer la mission</button><button class="big alt" data-act="campaign">Retour</button>`;
   } else if (kind === 'mwin') {
     const M = curMission(), ch = G.mission.ch, next = MISSIONS[M.n];
@@ -3791,6 +3792,7 @@ function showOverlay(kind) {
       aideRow(NICO.calme, 'La nuit', 'Dans le noir, les tirs ratent plus souvent. Protégez les lampes, montez l\'éclairage.') +
       aideRow(NICO.orage, 'Les nuits particulières', 'Le médaillon en haut à gauche annonce la météo et les hordes à venir.') +
       aideRow('<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.200 6 2.200l4 4M2 10.200l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/></svg>', "L'alerte", 'Dominez une nuit, et les suivantes seront plus dures mais plus payantes. Partie libre seulement.') +
+      aideRow(AICO.de, 'Cartes à code', 'En partie libre, un code donne toujours la même carte : gardez-le, partagez-le, ou tirez-en un autre.') +
       aideRow(NICO.carte, 'Ravitaillement', `Toutes les ${DRAFT_EVERY} vagues, une carte au choix, valable toute la partie.`) +
       aideRow(AICO.qg, 'Insignes', 'Chaque nuit tenue en rapporte. Ils achètent des avantages permanents au Quartier général.') +
       (META.guide ? `<button class="big alt" data-act="guideOn">Revoir le guide pas à pas</button>` : '') +
@@ -4113,7 +4115,7 @@ function genScene(seed) {
 }
 
 /* ---------- Sol (pré-calculé) ---------- */
-const BGH = document.createElement('canvas'), BHM = 60, BHS = 3.2; let BG_SEED = 0, BG_NO = 0, BGH_NO = -1, BGH_PEND = false;
+const BGH = document.createElement('canvas'), BHM = 60, BHS = 3.2; let BG_SEED = 0, BG_NO = 0, BG_BORD = '43,39,33', BGH_NO = -1, BGH_PEND = false;
 function hiBG() {
   if (BGH_NO === BG_NO) return true;
   if (!BGH_PEND && !(GEST && GEST.mode === 'pinch')) {
@@ -4249,7 +4251,7 @@ function genBG(seed, cvs, s, mx, my) {
   } else if (desert) {
     bande(T * 0.39, T * 0.62, 3.4, 'rgba(58,42,22,0.62)', 0.6, 1.6); bande(T * 0.42, T * 0.66, 3.4, '#8e7449'); bande(T * 0.49, T * 0.57, 3, 'rgba(202,170,110,0.42)', -0.4, -0.5);
     lisiere(12, T * 0.42, (x, y, a) => { if (ecart(x, y) > T * 0.34) tas(x, y, a, 1.6 + R() * 3, 'rgba(158,130,82,0.55)'); });
-    PATHS.forEach(p => { for (let i = 0; i < p.total / 60; i++) { const q = pathPos(p, 20 + R() * (p.total - 80), (R() - 0.5) * 18), w = 12 + R() * 14; for (let k = 0; k < 4; k++) tas(q.x + (R() - 0.5) * 8, q.y + (R() - 0.5) * 6, q.ang + 1.2 + R() * 0.7, w * (0.5 + R() * 0.5), 'rgba(158,128,80,0.2)'); } });
+    PATHS.forEach(p => { for (let i = 0; i < p.total / 60; i++) { const q = pathPos(p, 20 + R() * (p.total - 80), (R() - 0.5) * 18), w = 12 + R() * 14; for (let k = 0; k < 4; k++) tas(q.x + (R() - 0.5) * 8, q.y + (R() - 0.5) * 6, q.ang + 1.2 + R() * 0.7, w * (0.5 + R() * 0.5), 'rgba(158,128,80,0.15)'); } });
   } else if (foret) {
     bande(T * 0.41, T * 0.66, 2.8, 'rgba(18,16,9,0.6)', 0.4, 1.4); bande(T * 0.44, T * 0.68, 2.8, '#333e24');
     lisiere(3.2, T * 0.5, (x, y) => { if (ecart(x, y) < T * 0.43) return; b.strokeStyle = GRASS[Math.floor(R() * GRASS.length)]; b.lineWidth = 0.9; b.beginPath(); for (let k = 0; k < 4; k++) { const a = -Math.PI / 2 + (R() - 0.5) * 1.8, l = 2.4 + R() * 4.6; b.moveTo(x + (R() - 0.5) * 4, y); b.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); } b.stroke(); });
@@ -4279,6 +4281,13 @@ function genBG(seed, cvs, s, mx, my) {
   b.save(); b.setTransform(1, 0, 0, 1, 0, 0);
   b.globalCompositeOperation = 'soft-light'; b.fillStyle = P.jour[0]; b.fillRect(0, 0, b.canvas.width, b.canvas.height);
   b.globalCompositeOperation = 'screen'; b.fillStyle = P.jour[1]; b.fillRect(0, 0, b.canvas.width, b.canvas.height);
+  b.globalCompositeOperation = 'source-over';
+  // grand écran ou téléphone couché : hors de la carte, la teinte moyenne des bords, avec un fondu
+  if (!cvs) {
+    const w = b.canvas.width, h = b.canvas.height, f = 62 * s, c = document.createElement('canvas'); c.width = 8; c.height = 64; const q = c.getContext('2d'); q.drawImage(b.canvas, 0, 0, 16, h, 0, 0, 4, 64); q.drawImage(b.canvas, w - 16, 0, 16, h, 4, 0, 4, 64);
+    const D = q.getImageData(0, 0, 8, 64).data, m = [0, 0, 0]; for (let i = 0; i < D.length; i += 4) for (let k = 0; k < 3; k++) m[k] += D[i + k]; BG_BORD = m.map(v => Math.round(v / 512)).join(',');
+    [[0, 0, f, 0, 0, 0, f, h], [w, 0, w - f, 0, w - f, 0, f, h], [0, 0, 0, f, 0, 0, w, f], [0, h, 0, h - f, 0, h - f, w, f]].forEach(([x0, y0, x1, y1, x, y, lw, lh]) => { const g = b.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${BG_BORD},1)`); g.addColorStop(1, `rgba(${BG_BORD},0)`); b.fillStyle = g; b.fillRect(x, y, lw, lh); });
+  }
   b.restore();
   // emplacements de pièges peints sur la route
   TRAP_SLOTS.forEach(([c, r]) => {
@@ -5518,8 +5527,8 @@ function drawLights() {
   const dusk = G.night > 0.01 ? clamp(1 - G.night * 1.6, 0, 1) : 0;
   if (dusk > 0) { lctx.save(); lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.globalCompositeOperation = 'source-atop'; lctx.fillStyle = `rgba(150,62,20,${0.8 * dusk})`; lctx.fillRect(0, 0, LC.width, LC.height); lctx.restore(); }
   const mist = G.wx.k === 'brume' ? G.wx.a : 0;
-  if (GFX.fog || mist > 0) { const t = performance.now() / 1000; lctx.save(); lctx.globalAlpha = 0.16 + 0.32 * mist; lctx.translate((t * 3.5) % 256, (t * 1.2) % 256); lctx.fillStyle = fogPat(); lctx.fillRect(-320, -320, W + 640, SH + 640); lctx.restore(); }
-  if (mist > 0) { const t = performance.now() / 1000; lctx.save(); lctx.globalAlpha = 0.42 * mist; lctx.scale(1.7, 1.7); lctx.translate(-((t * 5.2) % 256), (t * 0.8) % 256); lctx.fillStyle = fogPat(); lctx.fillRect(-300, -300, W + 900, SH + 700); lctx.restore(); }
+  if (GFX.fog || mist > 0) { const t = performance.now() / 1000; lctx.save(); lctx.globalAlpha = 0.16 + 0.32 * mist; lctx.translate((t * 3.5) % 256, (t * 1.2) % 256); lctx.fillStyle = fogPat(); lctx.fillRect(-1600, -600, W + 3200, SH + 1200); lctx.restore(); }
+  if (mist > 0) { const t = performance.now() / 1000; lctx.save(); lctx.globalAlpha = 0.42 * mist; lctx.scale(1.7, 1.7); lctx.translate(-((t * 5.2) % 256), (t * 0.8) % 256); lctx.fillStyle = fogPat(); lctx.fillRect(-1600, -600, W + 3400, SH + 1300); lctx.restore(); }
   const fl = flashK();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = clamp(G.night, 0, 1) * (1 - 0.78 * fl);
@@ -5545,7 +5554,7 @@ function draw() {
   warmSprites(G.mode === 'wave' ? 1 : 8);
   OX = VIEW.bx * dpr + (G.shake > 0 ? (rand() - 0.5) * G.shake * VK : 0); OY = VIEW.by * dpr + (G.shake > 0 ? (rand() - 0.5) * G.shake * VK : 0);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = THM.fond; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = `rgb(${BG_BORD})`; ctx.fillRect(0, 0, cv.width, cv.height);
   const next = G.mode === 'wave' ? G.wave : G.wave + 1;
 
   // 1. Sol
@@ -5754,7 +5763,7 @@ async function progLire(code) {
   } catch (e) { throw new Error('Ce code est incomplet ou abîmé. Copiez-le à nouveau en entier.'); }
 }
 function progResume(o) {
-  const J = k => { try { return JSON.parse(o[k]) || {}; } catch (e) { return {}; } }, M = J('meta.v1'), st = Object.values(M.camp || {}).reduce((a, x) => a + (+x.stars || 0), 0), n = ['save.v4', 'save.v4.mission', 'save.v4.defi'].filter(k => o[k]).length;
+  const J = k => { try { return JSON.parse(o[k]) || {}; } catch (e) { return {}; } }, M = J('meta.v1'), st = Object.values(M.camp || {}).reduce((a, x) => a + (+x.stars || 0), 0), n = ['save.v4', 'save.v4.mission', 'save.v4.defi', 'save.v4.sable'].filter(k => o[k]).length;
   return `${fmt(+M.ins || 0)} insigne${M.ins >= 2 ? 's' : ''}, ${st} étoile${st > 1 ? 's' : ''}, ${Object.keys(M.done || {}).length} défi${Object.keys(M.done || {}).length > 1 ? 's' : ''}, ${n} partie${n > 1 ? 's' : ''} en cours`;
 }
 let PLU = null;

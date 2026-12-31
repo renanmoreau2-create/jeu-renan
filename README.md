@@ -10,7 +10,11 @@ Tower defense post-apocalyptique pour téléphone, en vue 3/4 de nuit : un homme
 - Tours et pièges uniquement sur des emplacements balisés : on touche un emplacement libre pour construire directement.
 - Des hordes : neuf types de zombies, une Abomination toutes les 6 vagues, trois chemins qui s'ouvrent au fil des vagues.
 - Campagne « Apocalypse » : trois missions de 12 à 15 vagues sur trois cartes, étoiles, défis « Génie » (sans tour) et « Arsenal unique ».
-- Partie libre : trois difficultés, victoire à la vague 25 puis mode infini, records par difficulté.
+- Partie libre : trois difficultés, victoire à la vague 25 puis mode infini, records par carte et par difficulté.
+- Cartes aléatoires tirées d'un code (TANGO-482) : même code, même terrain, à partager par un lien.
+- Un niveau d'alerte : si vous dominez vos nuits, les hordes grossissent et rapportent plus d'insignes ; si le bastion souffre, il retombe (jamais en Cauchemar).
+- Cinq décors : ville en ruine, neige, désert, forêt, friche.
+- Un bac à sable où tout se règle : argent, vague, météo, décor, routes, zombies lâchés à volonté.
 - Après une victoire, cinq niveaux de menace cumulables, mieux payés en insignes.
 - Aperçu de la prochaine vague, appel anticipé contre une prime, bilan des dégâts par défense, priorité de tir réglable par tour.
 - Les hordes attaquent de nuit : éclairage améliorable en 3 niveaux, lampes que les zombies cassent, stress et fatigue des équipes qui font partir des tirs à côté. Le jour revient à la fin de chaque vague.
@@ -23,7 +27,7 @@ Tower defense post-apocalyptique pour téléphone, en vue 3/4 de nuit : un homme
 - Réalisme des armes : chargeurs et rechargement pour l'homme et les tireurs d'élite, surchauffe des mitrailleuses, réservoirs des lance-flammes, mêmes règles pour les armes du bastion, avec jauges sur la carte.
 - L'arbre s'ouvre entre deux vagues ; pendant l'assaut, on achète sur la carte ce qui est déjà débloqué.
 - Toutes les 3 vagues, une carte de ravitaillement parmi 3. Entre les parties, des insignes à dépenser au Quartier général.
-- Dix défis secondaires récompensés en insignes, et un défi du jour identique pour tous, à partager.
+- Dix défis secondaires récompensés en insignes, et un défi du jour sur une carte neuve, identique pour tous, à partager.
 - Écran de défaite utile : ce qui a percé, ce qu'il manquait, et « Rejouer » en un appui.
 - L'arbre débloque, la carte améliore : défenses et bastion se gèrent en les touchant. Les entrées des routes annoncent la prochaine vague.
 - Sauvegarde automatique sur l'appareil entre deux vagues, une par mode. Un code permet d'emporter toute sa progression sur un autre appareil.
@@ -37,5 +41,5 @@ Fichiers :
 - `labo.html` : le prototype « la horde qui pousse ».
 - `vr.html`, `vr/jeu-vr.js` : la version VR ; source dans `vr/src/main.js`, compilation avec `vr/build.sh` (three.js et esbuild).
 - `manifest.webmanifest`, `sw.js`, `icones/` : installation et jeu hors ligne.
-- `tests/` : vérifications automatiques et outils de calibrage (Python, Playwright, Chrome). `python3 tests/regression.py` lance tout ; `tests/courbe.py` et `tests/bilan.py` mesurent la difficulté.
+- `tests/` : vérifications automatiques et outils de calibrage (Python, Playwright, Chrome). `python3 tests/regression.py` lance tout ; `tests/courbe.py`, `tests/bilan.py` et `tests/profils.py` mesurent la difficulté.
 - `DESIGN.md` : document de conception et sources.
