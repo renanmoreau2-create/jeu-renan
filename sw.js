@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || u.origin !== self.location.origin) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const net = fetch(r.mode === 'navigate' ? new Request(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : r).then(q => { if (q.ok && q.type === 'basic') cache.put(r, q.clone()); return q; });
+    const net = fetch(r.mode === 'navigate' ? new Request(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : r).then(q => { if (q.status === 200 && q.type === 'basic') cache.put(r, q.clone()).catch(() => {}); return q; });
     net.catch(() => {});
     const garde = async () => (await cache.match(r, { ignoreSearch: true })) || (r.mode === 'navigate' && u.pathname.replace(/index\.html$/, '') === new URL(self.registration.scope).pathname ? cache.match('index.html') : undefined);
     let t; const attente = new Promise(ok => { t = setTimeout(ok, 4000, null); });
