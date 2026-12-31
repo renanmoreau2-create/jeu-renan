@@ -293,7 +293,7 @@ async def t_cartes():
         ok(r['mal'] == 0, f"{r['n']} cartes conformes aux règles, {r['ms']:.0f} ms chacune")
         ok(r['h'] == HASH_CARTES, f"générateur inchangé : les codes partagés donnent toujours les mêmes cartes ({r['h']})")
         ok(r['net'] == ['TANGO-482', 'ECHO-12', 'A-B-C', 'XRAY-7', ''], f"codes tapés au clavier {r['net']}"); ok(r['jour'], 'une carte par jour')
-        await J(page, "() => { __DB.META.guide = 1; __DB.act('new', {}); }"); await page.click('.carte[data-m=hasard]'); await page.fill('#codeTxt', 'tango 482'); await page.keyboard.press('Enter'); await page.wait_for_timeout(120)
+        await J(page, "() => { __DB.META.guide = 1; __DB.act('new', {}); }"); await page.click('.carte[data-m=hasard]'); await page.fill('#codeTxt', 'tango 482'); await page.keyboard.press('Enter'); await page.wait_for_timeout(450)
         ok(await J(page, "() => document.getElementById('codeTxt').value") == 'TANGO-482', 'code saisi puis mis au propre')
         await page.click('.choix [data-d=normal]'); await page.click('#overlay [data-act=newDiff]'); await page.wait_for_timeout(200)
         a = await J(page, """() => { const D = __DB, G = D.G; for (let i = 0; i < 3; i++) { G.money += 2500; JOUEUR.acheter('equilibre'); JOUEUR.vague(); G.draft = null; } document.getElementById('overlay').classList.add('hide'); D.act('closeReport', {}); return { map: G.map, w: G.wave, defs: G.defs.map(d => d.type + d.c + d.r).sort().join(), rec: D.recOf('#TANGO-482', 'normal').w, autre: D.recOf('#TANGO-483', 'normal').w, txt: D.shareText() }; }""")
@@ -308,7 +308,27 @@ async def t_cartes():
         ok(await J(page, "() => __DB.pickMap() + '|' + (document.getElementById('codeTxt') || {}).value + '|' + location.hash") == '#ECHO-204|ECHO-204|', 'un lien reçu ouvre sa carte')
         l = await J(page, "() => { const D = __DB; D.newGame(null, 'normal'); D.G.nplan[1] = { meteo: 'orage' }; D.G.next = D.buildWave(1); D.startWave(); return document.getElementById('nightPill').offsetWidth; }")
         ok(30 < l < 60, f"médaillon de la nuit réduit à son icône pendant l'assaut ({l} px)")
+        await J(page, "() => { __DB.act('quit', {}); __DB.act('new', {}); }"); await page.fill('#codeTxt', 'ZULU 900'); await page.click('#overlay [data-act=newDiff]'); await page.wait_for_timeout(500)
+        ok(await J(page, "() => __DB.G.map + __DB.G.mode") == '#ZULU-900build', "code tapé puis « Jouer » sans quitter le champ")
         await sans_erreur(err, 'cartes')
+
+async def t_decors():
+    """Cinq décors : aucun objet haut devant une route ou un emplacement, météos renommées, code et décor liés, aucune règle modifiée."""
+    async with page_jeu() as (page, err):
+        await bot(page)
+        r = await J(page, r"""() => { const D = __DB, H = new Set(['sapin', 'chene', 'palmier', 'immeuble', 'cabane', 'cactus']), out = { vus: new Set(), mal: 0, hauts: 0, n: 0 };
+            for (let i = 0; i < 40; i++) { const id = '#TEST-' + i, M = D.mapOf(id); D.newGame(null, 'normal', { map: id }); out.vus.add(M.dec); out.n++; const route = new Set(); D.PATHS.forEach(p => p.cells.forEach(k => route.add(k))); const slots = new Set(M.slots.map(q => q.join()));
+              D.DECOR.forEach(d => { const c = Math.floor(d.x / 40), r = Math.floor(d.y / 40); if (route.has(c + ',' + r) || slots.has(c + ',' + r)) out.mal++; if (H.has(d.kind)) { out.hauts++; if (route.has(c + ',' + (r - 1)) || slots.has(c + ',' + (r - 1))) out.mal++; } }); D.draw(); }
+            return { ...out, vus: [...out.vus].sort() }; }""")
+        ok(r['mal'] == 0 and r['hauts'] > 60, f"{r['n']} cartes : {r['hauts']} objets hauts, aucun devant une route ou une tour"); ok(r['vus'] == ['desert', 'foret', 'friche', 'neige', 'ville'], f"les cinq décors sortent {r['vus']}")
+        r = await J(page, """() => { const D = __DB, o = {}; D.newGame(null, 'normal'); const G = D.G; G.nplan[1] = { meteo: 'pluie' }; G.nplan[2] = { meteo: 'brume' }; const b0 = D.hordeBudget(1);
+            for (const k of D.DECOR_IDS) { D.habiller(k); o[k] = [D.nightName(G.nplan[1]), D.nightName(G.nplan[2]), D.hordeBudget(1) === b0]; } return o; }""")
+        ok(r['neige'][:2] == ['Chutes de neige', 'Nuit de blizzard'] and r['desert'][1] == 'Tempête de sable' and r['ville'][:2] == ['Nuit de pluie', 'Nuit de brouillard'], 'météos renommées selon le décor, puis remises'); ok(all(v[2] for v in r.values()), 'les règles ne changent pas')
+        r = await J(page, """() => { const D = __DB; D.newGame(null, 'normal', { sand: D.SABLE0(), map: '#TANGO-482' }); const G = D.G; D.act('sTree', {}); JOUEUR.acheter('equilibre'); const n = G.defs.length; D.act('sSet', { k: 'dec', v: 'neige' }); const t = D.THM.n; D.saveGame(); D.act('quit', {}); D.act('continue', { slot: 'sable' }); return [n > 5 && D.G.defs.length === n, t, D.THM.n, D.mapOf('#TANGO-482').dec]; }""")
+        ok(r[0] and r[1] == r[2] == 'Neige', f'bac à sable : décor changé, défenses en place, gardé à la reprise {r}')
+        for k in ['friche', 'neige', 'desert', 'foret', 'ville']:
+            for m in ['pluie', 'orage', 'brume', 'lune', 'gel']: await J(page, "([k, m]) => { const D = __DB; D.newGame(null, 'normal'); D.habiller(k); D.G.nplan[1] = { meteo: m }; D.G.next = D.buildWave(1); D.startWave(); for (let i = 0; i < 200; i++) D.update(1 / 60); D.draw(); }", [k, m])
+        await sans_erreur(err, 'decors')
 
 async def t_sable():
     """Bac à sable : lancé et réglé au doigt, sans aucun effet sur la progression, reprise après une défaite, sauvegarde à part."""
