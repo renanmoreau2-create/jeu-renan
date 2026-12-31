@@ -160,6 +160,18 @@ async def t_son():
         await J(page, "() => { __DB.SET.sfx = 0; __DB.SET.amb = 0; __DB.SND.level(); }")
         ok(await J(page, "() => __DB.SND.fx.gain.value === 0 && __DB.SND.am.gain.value === 0"), 'volumes à zéro')
         await sans_erreur(err, 'son')
+    # iPhone : le mode silencieux ne coupe plus le jeu, y compris pour un joueur dont les anciens réglages étaient enregistrés
+    async with page_jeu(tactile=True) as (page, err):
+        await page.add_init_script("Object.defineProperty(navigator, 'audioSession', { value: { type: 'auto' } });")
+        await J(page, "() => localStorage.setItem('dernierBastion.reglages.v1', JSON.stringify({ sfx: 80, amb: 60, silencieux: false, vitesse: 2, effets: 1 }))"); await page.reload(); await page.wait_for_timeout(300)
+        await page.tap('#overlay [data-act=reglages]'); await page.wait_for_timeout(200)
+        ok(await J(page, "() => [navigator.audioSession.type, __DB.SET.sfx, __DB.SET.vitesse].join()") == 'playback,100,2', "iPhone en silencieux : le jeu passe en mode lecture, l'ancien réglage est corrigé")
+        await page.tap('#overlay [data-act=muet]'); a = await J(page, "() => navigator.audioSession.type"); await page.tap('#overlay [data-act=muet]'); ok(a == 'ambient' and await J(page, "() => navigator.audioSession.type") == 'playback', 'réglage au choix')
+        await page.tap('#overlay [data-act=sonTest]'); await page.wait_for_timeout(600); ok('Bluetooth' in await J(page, "() => document.getElementById('sonEtat').innerText"), 'test du son avec consigne')
+        await page.tap('#overlay [data-act=back]'); await page.tap('#overlay .hp'); await page.wait_for_timeout(100); ok(await J(page, "() => __DB.SND.fx.gain.value") == 0, 'bouton haut-parleur : tout coupé')
+        await page.tap('#overlay .hp'); await page.wait_for_timeout(100); ok(await J(page, "() => __DB.SND.fx.gain.value") > 0.9, 'puis remis')
+        r = await J(page, "() => { const S = __DB.SND; for (let i = 0; i < 90; i++) S.fins.push(S.now() + 0.05); const plein = S.voix; return new Promise(ok => setTimeout(() => ok([plein, S.voix]), 300)); }"); ok(r[0] >= 90 and r[1] < 5, f'voix jamais bloquées {r}')
+        await sans_erreur(err, 'son iPhone')
 
 async def t_guide():
     """Nouveau joueur : de l'accueil à la première nuit, en suivant uniquement l'anneau du guide."""

@@ -641,6 +641,11 @@
   #toast{border-radius:12px;border:1px solid #3a3a2c;box-shadow:0 8px 20px rgba(0,0,0,.5);font-weight:600}
   #banner{border-radius:16px;padding:14px 26px;background:linear-gradient(180deg,rgba(26,29,31,.94),rgba(14,16,17,.94));box-shadow:0 12px 30px rgba(0,0,0,.55)}
   #banner b{font-weight:900;letter-spacing:.05em;font-size:26px;text-transform:uppercase}
+  .ov{position:relative}
+  .hp{position:absolute;right:12px;top:12px;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(24,28,30,.9);border:1px solid #4a4531;color:var(--gold1);z-index:2}
+  .hp svg{width:23px;height:23px}
+  .hp.non{color:#8b8f8c;border-color:#373e42}
+  .acc>.hp{right:-4px;top:-6px;width:38px;height:38px}
   .cartes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .carte{padding:0;min-width:0;background:none;border:0;color:var(--mute);font-size:11px;font-weight:700;text-align:center}
   .carte span{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -757,8 +762,10 @@ if (META.guide == null && (META.ins > 0 || Object.keys(META.camp).length || loca
 const perk = id => (G && G.daily) ? 0 : (META.perks[id] || 0);
 /* Réglages de l'appareil (V4.0) : gardés d'une partie à l'autre, séparés de la progression */
 const SETK = 'dernierBastion.reglages.v1';
-const SET = { sfx: 80, amb: 60, silencieux: false, vitesse: 1, effets: 1 };
+const SET = { sfx: 100, amb: 80, son: true, silencieux: true, vitesse: 1, effets: 1 };
 try { Object.assign(SET, JSON.parse(localStorage.getItem(SETK) || '{}')); } catch (e) {}
+// V5.1 : le jeu respectait le mode silencieux de l'iPhone, souvent actif en permanence, donc beaucoup de parties sans aucun son. Le son sort désormais par défaut.
+if (!SET.v51) { SET.v51 = 1; SET.silencieux = true; if (SET.sfx === 80) SET.sfx = 100; if (SET.amb === 60) SET.amb = 80; }
 const saveSet = () => { try { localStorage.setItem(SETK, JSON.stringify(SET)); } catch (e) {} };
 // tirage reproductible (défi du jour) : même graine, mêmes vagues et mêmes cartes pour tout le monde
 function seeded(str) {
@@ -1643,53 +1650,72 @@ const SYN = (() => {
     ['pompe', 1, () => shot(SHOT.pompe)], ['lourd', 2, () => shot(SHOT.lourd)], ['tube', 1, tube], ['roquette', 1, roquette], ['cri', 2, cri], ['pas', 1, pas], ['verre', 2, verre], ['vapeur', 1, vapeur], ['acide', 1, acide], ['carte', 1, carte], ['alarme', 1, () => sirene(true)], ['coeur', 1, coeur], ['rugit', 1, rugit],
     ['tonnerre', 2, tonnerre], ['litPluie', 1, litPluie, SB], ['litGel', 1, litGel, SB], ['litBrume', 1, litBrume, SB], ['litLune', 1, litLune, SB], ['fusee', 1, fusee], ['obus', 1, obus], ['adrenaline', 1, adrenaline], ['victoire', 1, victoire], ['defaite', 1, defaite],
   ];
-  const fabrique = (nom, i) => { const L = LISTE.find(q => q[0] === nom); sr = L[3] || SR; seed = 1000 + LISTE.indexOf(L) * 97 + i * 13; const lit = nom.startsWith('lit'), x = L[2](i); return { sr, data: norm(lit ? x : filt(x, 'hp', 32, 0.7), lit ? 0.8 : 0.92) }; };
+  // un haut-parleur de téléphone ne rend presque rien sous 400 Hz : les sons graves reçoivent des harmoniques qui les laissent deviner
+  const EXC = { boum: 0.55, mine: 0.4, pas: 0.9, coeur: 0.9, coup: 0.6, precision: 0.5, lourd: 0.5, pompe: 0.6, mortier: 0.65, adrenaline: 0.5, defaite: 0.35, aube: 0.3, mitr: 0.45, fusil: 0.35, pistolet: 0.35, pm: 0.3, tube: 0.45, refus: 0.5, rugit: 0.3, tonnerre: 0.25 };
+  const relief = (x, k) => { if (!k) return x; const h = x.slice(); for (let i = 0; i < h.length; i++) h[i] = Math.tanh(h[i] * 7); mix(x, norm(filt(filt(h, 'hp', 420, 0.7), 'lp', 2400, 0.7), 1), 0, k); return norm(x, 0.92); };
+  const fabrique = (nom, i) => { const L = LISTE.find(q => q[0] === nom); sr = L[3] || SR; seed = 1000 + LISTE.indexOf(L) * 97 + i * 13; const lit = nom.startsWith('lit'), x = L[2](i); return { sr, data: relief(norm(lit ? x : filt(x, 'hp', 32, 0.7), lit ? 0.8 : 0.92), EXC[nom]) }; };
   return { LISTE, fabrique };
 })();
 /* volume, écart minimal entre deux déclenchements (s), priorité, variation de hauteur */
 const MIX = {
-  touche: [0.178, 0.03, 2, 0.04], piece: [0.136, 0.06, 2, 0.02], pose: [0.266, 0.1, 2, 0.05], refus: [0.155, 0.15, 2, 0],
-  progres: [0.174, 0.15, 2, 0.01], carte: [0.166, 0.2, 2, 0.01], pistolet: [0.324, 0.06, 1, 0.06], pm: [0.305, 0.05, 1, 0.06],
-  mitr: [0.186, 0.045, 0, 0.09], fusil: [0.269, 0.055, 1, 0.06], lourd: [0.363, 0.08, 1, 0.06], pompe: [0.351, 0.1, 1, 0.05],
+  touche: [0.20, 0.03, 2, 0.04], piece: [0.20, 0.06, 2, 0.02], pose: [0.36, 0.1, 2, 0.05], refus: [0.23, 0.15, 2, 0],
+  progres: [0.25, 0.15, 2, 0.01], carte: [0.25, 0.2, 2, 0.01], pistolet: [0.324, 0.06, 1, 0.06], pm: [0.305, 0.05, 1, 0.06],
+  mitr: [0.225, 0.045, 0, 0.09], fusil: [0.269, 0.055, 1, 0.06], lourd: [0.363, 0.08, 1, 0.06], pompe: [0.351, 0.1, 1, 0.05],
   precision: [0.380, 0.09, 1, 0.06], tube: [0.376, 0.08, 1, 0.06], roquette: [0.254, 0.09, 1, 0.08], mortier: [0.272, 0.09, 1, 0.08],
-  boum: [0.646, 0.07, 2, 0.08], mine: [0.452, 0.06, 1, 0.1], chair: [0.115, 0.05, 0, 0.16], plainte: [0.176, 0.2, 1, 0.07], cri: [0.176, 1.4, 2, 0.06],
+  boum: [0.646, 0.07, 2, 0.08], mine: [0.452, 0.06, 1, 0.1], chair: [0.16, 0.05, 0, 0.16], plainte: [0.27, 0.2, 1, 0.07], cri: [0.24, 1.4, 2, 0.06],
   rugit: [0.653, 0.6, 2, 0.03], coup: [0.389, 0.13, 2, 0.1], pas: [0.245, 0.2, 1, 0.07], verre: [0.216, 0.07, 1, 0.1], tonnerre: [0.525, 0.8, 2, 0.08],
-  recharge: [0.351, 0.25, 1, 0.05], vapeur: [0.079, 0.3, 0, 0.12], acide: [0.160, 0.15, 1, 0.12], sirene: [0.164, 1, 2, 0], alarme: [0.158, 1, 2, 0],
-  aube: [0.188, 1, 2, 0], coeur: [0.359, 0.3, 2, 0.02], fusee: [0.237, 0.5, 1, 0.05], obus: [0.221, 0.5, 2, 0.03], adrenaline: [0.309, 0.5, 2, 0],
-  victoire: [0.473, 1, 2, 0], defaite: [0.562, 1, 2, 0], litJour: [0.075], litNuit: [0.112], litPluie: [0.120], litGel: [0.111], litBrume: [0.112],
-  litLune: [0.114], litHorde: [0.305], litFeu: [0.260],
+  recharge: [0.40, 0.25, 1, 0.05], vapeur: [0.13, 0.3, 0, 0.12], acide: [0.160, 0.15, 1, 0.12], sirene: [0.164, 1, 2, 0], alarme: [0.158, 1, 2, 0],
+  aube: [0.30, 1, 2, 0], coeur: [0.359, 0.3, 2, 0.02], fusee: [0.237, 0.5, 1, 0.05], obus: [0.221, 0.5, 2, 0.03], adrenaline: [0.309, 0.5, 2, 0],
+  victoire: [0.473, 1, 2, 0], defaite: [0.562, 1, 2, 0], litJour: [0.16], litNuit: [0.19], litPluie: [0.18], litGel: [0.17], litBrume: [0.26],
+  litLune: [0.28], litHorde: [0.36], litFeu: [0.260],
 };
 const SND = {
-  ctx: null, buf: {}, last: {}, lits: {}, voix: 0, feu: 0, tp: 2, ts: 0, tc: 1, th: 0, near: 0, tn: 0, clk: null,
+  ctx: null, buf: {}, last: {}, lits: {}, fins: [], el: null, feu: 0, tp: 2, ts: 0, tc: 1, th: 0, near: 0, tn: 0, clk: null,
   now() { return this.clk ? this.clk() : this.ctx.currentTime; },
-  level() { if (!this.ctx) return; const k = v => Math.pow(v / 100, 1.5); this.fx.gain.value = k(SET.sfx); this.am.gain.value = k(SET.amb); },
-  // iPhone : par défaut le son suit le bouton silencieux ; l'option « même en silencieux » passe en mode lecture
-  mode() { try { if (navigator.audioSession) navigator.audioSession.type = SET.silencieux ? 'playback' : 'ambient'; } catch (e) { /* réglage absent */ } },
+  // voix en cours, comptées d'après leur fin prévue : Safari oublie parfois de signaler la fin d'un son, et le jeu finissait muet
+  get voix() { if (!this.ctx) return 0; const t = this.now(); this.fins = this.fins.filter(f => f > t); return this.fins.length; },
+  level() { if (!this.ctx) return; const k = v => SET.son ? Math.pow(v / 100, 1.5) : 0; this.fx.gain.value = k(SET.sfx); this.am.gain.value = k(SET.amb); },
+  // iPhone : « playback » fait sortir le son même en mode silencieux ; « ambient » suit le bouton silencieux et laisse jouer la musique d'une autre application
+  mode() { try { if (navigator.audioSession) navigator.audioSession.type = SET.silencieux ? 'playback' : 'ambient'; } catch (e) { /* réglage absent */ } this.piste(); },
+  // iPhone sans ce réglage (avant iOS 16.4) : une piste muette en boucle fait passer le jeu par le volume des médias
+  piste() {
+    if (navigator.audioSession || !IOS) return; const joue = SET.silencieux && SET.son && !document.hidden;
+    if (!this.el && joue) { const n = 8000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), s = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); }; s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44); this.el = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); this.el.loop = true; this.el.setAttribute('playsinline', ''); this.el.setAttribute('x-webkit-airplay', 'deny'); }
+    if (this.el) { if (joue && this.el.paused) this.el.play().catch(() => {}); else if (!joue) this.el.pause(); }
+  },
   cable(c) {
-    const cp = c.createDynamicsCompressor(); cp.threshold.value = -15; cp.knee.value = 12; cp.ratio.value = 5; cp.attack.value = 0.004; cp.release.value = 0.22;
-    this.fx = c.createGain(); this.am = c.createGain(); this.out = c.createGain(); this.out.gain.value = 1.3;
-    this.fx.connect(cp); this.am.connect(cp); cp.connect(this.out); this.out.connect(c.destination); this.level();
+    // compresseur, gain, puis limiteur : plus fort sans saturer
+    const cp = c.createDynamicsCompressor(), li = c.createDynamicsCompressor(); cp.threshold.value = -17; cp.knee.value = 12; cp.ratio.value = 4; cp.attack.value = 0.004; cp.release.value = 0.2;
+    li.threshold.value = -3; li.knee.value = 0; li.ratio.value = 20; li.attack.value = 0.001; li.release.value = 0.1;
+    this.fx = c.createGain(); this.am = c.createGain(); this.out = c.createGain(); this.out.gain.value = 1.55;
+    this.fx.connect(cp); this.am.connect(cp); cp.connect(this.out); this.out.connect(li); li.connect(c.destination); this.level();
   },
   init() {
-    if (this.ctx) { this.reveil(); return; }
+    if (this.ctx) { this.reveil(); this.piste(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { this.mode(); this.ctx = new AC(); this.cable(this.ctx); this.fabriquer(); } catch (e) { this.ctx = null; }
   },
   reveil() { const c = this.ctx; if (c && !this.clk && c.state !== 'running' && !document.hidden) { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } },
-  veille() { const c = this.ctx; if (c && !this.clk && c.state === 'running') { const p = c.suspend(); if (p && p.catch) p.catch(() => {}); } },
+  veille() { const c = this.ctx; if (c && !this.clk && c.state === 'running') { const p = c.suspend(); if (p && p.catch) p.catch(() => {}); } this.piste(); },
   // un échantillon par tranche de temps : la fabrication ne bloque jamais l'image
   fabriquer() {
     const todo = []; SYN.LISTE.forEach(([n, k]) => { for (let i = 0; i < k; i++) todo.push([n, i]); });
-    const suite = () => { const q = todo.shift(); if (!q || !this.ctx) return; this.ajouter(q[0], q[1]); setTimeout(suite, 12); };
+    const suite = () => { const q = todo.shift(); if (!q || !this.ctx) return; try { this.ajouter(q[0], q[1]); } catch (e) { /* un son refusé ne prive pas des autres */ } setTimeout(suite, 12); };
     suite();
   },
-  ajouter(n, i) { const r = SYN.fabrique(n, i), b = this.ctx.createBuffer(1, r.data.length, r.sr); b.getChannelData(0).set(r.data); (this.buf[n] = this.buf[n] || [])[i] = b; },
+  ajouter(n, i) {
+    const r = SYN.fabrique(n, i), c = this.ctx; let b, d = r.data;
+    try { b = c.createBuffer(1, d.length, r.sr); } catch (e) { const k = r.sr / c.sampleRate, m = Math.floor(d.length / k); b = c.createBuffer(1, m, c.sampleRate); const q = new Float32Array(m); for (let j = 0; j < m; j++) { const x = j * k, a = Math.floor(x); q[j] = d[a] + ((d[a + 1] || 0) - d[a]) * (x - a); } d = q; }
+    b.getChannelData(0).set(d); (this.buf[n] = this.buf[n] || [])[i] = b;
+  },
+  // réglages : une rafale, une explosion, un rugissement
+  essai() { this.init(); [['fusil', 0], ['fusil', 130], ['fusil', 260], ['pompe', 700], ['boum', 1250], ['rugit', 2100]].forEach(([k, t]) => setTimeout(() => this.play(k), t)); },
   // x : position sur la carte (gauche-droite) ; o.g volume, o.v vitesse de lecture (hauteur)
   play(kind, x, o) {
     if (this.muet) return;
     if (kind === 'feu') { this.feu = 0.22; return; }
     const c = this.ctx, M = MIX[kind], B = this.buf[kind];
-    if (!c || !M || !B || !SET.sfx || (!this.clk && c.state !== 'running')) return;
+    if (!c || !M || !B || !SET.son || !SET.sfx || (!this.clk && c.state !== 'running')) return;
     const t = this.now(); if (this.last[kind] != null && t - this.last[kind] < M[1]) return;
     if (this.voix >= (M[2] === 0 ? 18 : M[2] === 1 ? 26 : 36)) return;
     this.last[kind] = t;
@@ -1697,9 +1723,8 @@ const SND = {
     s.buffer = B[Math.floor(Math.random() * B.length)]; s.playbackRate.value = (o && o.v || 1) * (1 + (Math.random() - 0.5) * 2 * M[3]);
     g.gain.value = M[0] * (o && o.g || 1) * (0.9 + Math.random() * 0.2); s.connect(g);
     if (x != null && c.createStereoPanner) { out = c.createStereoPanner(); out.pan.value = clamp((x / W - 0.5) * 1.5, -0.75, 0.75); g.connect(out); }
-    out.connect(this.fx); this.voix++; s.onended = () => { this.voix--; out.disconnect(); };
-    s.start(t);
-    if (this.clk) { this.fin = this.fin || []; this.fin.push(t + s.buffer.duration / s.playbackRate.value); }
+    out.connect(this.fx); s.onended = () => out.disconnect();
+    s.start(t); this.fins.push(t + s.buffer.duration / s.playbackRate.value);
   },
   // ambiance en boucle, en fondu vers le volume demandé ; coupée après cinq secondes de silence
   lit(n, v) {
@@ -1715,7 +1740,6 @@ const SND = {
   // appelé à chaque image : ambiance selon l'heure et la météo, horde, pas lourds, cris, battement de cœur
   tick(dt) {
     const c = this.ctx; if (!c || !G || (!this.clk && c.state !== 'running')) return;
-    if (this.clk && this.fin) { const t = this.now(); this.voix = this.fin.filter(f => f > t).length; }
     const w = G.mode === 'wave', act = w && !G.paused, k = w ? G.nt.meteo : null, d = G.paused ? 0.4 : 1, Z = w ? G.zombies : [], n = Z.length;
     if ((this.tn -= dt) <= 0) { this.tn = 0.4; let q = 0; for (const z of Z) if (!z.dead) q = Math.max(q, z.atBase ? 1 : z.d / z.path.total); this.near = q; }
     if (act) this.feu -= dt; else this.feu = 0;
@@ -3070,6 +3094,8 @@ function act(a, ds) {
     case 'menu': if (G.mode === 'wave') G.paused = true; showOverlay('pause'); renderButtons(); return;
     case 'reglages': showOverlay('reglages'); return;
     case 'muet': SET.silencieux = !SET.silencieux; saveSet(); SND.mode(); showOverlay('reglages'); return;
+    case 'son': SET.son = !SET.son; saveSet(); SND.mode(); SND.level(); if (SET.son) SND.play('progres'); showOverlay(OVK); return;
+    case 'sonTest': SET.son = true; SET.sfx = Math.max(SET.sfx, 50); saveSet(); SND.mode(); SND.level(); SND.essai(); showOverlay('reglages'); setTimeout(() => { const e = $('sonEtat'); if (e) e.innerHTML = SND.ctx && SND.ctx.state === 'running' ? 'Vous devez entendre une rafale, une explosion, puis un rugissement. <b>Rien ?</b> Montez le volume avec les boutons du téléphone pendant le test, et vérifiez qu\'aucun casque ni enceinte Bluetooth n\'est connecté.' : 'Le téléphone bloque encore le son : touchez à nouveau « Tester le son ».'; }, 350); return;
     case 'fx': SET.effets = SET.effets ? 0 : 1; saveSet(); applySet(); showOverlay('reglages'); return;
     case 'quit': toTitle(); return;
     case 'restart': if (!confirmTwice('restart', 'Confirmer ?')) return; act('replay', {}); return;
@@ -3655,6 +3681,8 @@ const AICO = {
   defis: sv24('<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.100"/><circle cx="12" cy="12" r="3.600" fill="none" stroke="currentColor" stroke-width="2.100"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/>'),
   best: sv24('<path d="M12 3c-4.700 0-7.800 3.100-7.800 7.200 0 2.500 1.100 4.300 2.700 5.300V19h2.300v-1.800h1.700V19h2.200v-1.800h1.700V19h2.300v-3.500c1.600-1 2.700-2.800 2.700-5.300C19.800 6.100 16.700 3 12 3z" fill="currentColor"/><circle cx="8.900" cy="11" r="1.900" fill="#14171a"/><circle cx="15.100" cy="11" r="1.900" fill="#14171a"/>'),
   play: sv24('<path d="M7 4.500v15L19.500 12z" fill="currentColor"/>'),
+  son: sv24('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M15 9a4.300 4.300 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
+  sonNon: sv24('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9.500l5 5M20.500 9.500l-5 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>'),
   de: sv24('<rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="8.500" cy="8.500" r="1.500"/><circle cx="15.500" cy="8.500" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="8.500" cy="15.500" r="1.500"/><circle cx="15.500" cy="15.500" r="1.500"/></g>'),
   part: sv24('<path d="M12 15V3.500M8 7l4-3.800L16 7M6.500 10.500H5v10h14v-10h-1.500" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/>'),
   arbre: sv24('<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19v-6.500M12 12.500 6.500 8M12 12.500 17.500 8"/></g><circle cx="12" cy="19.500" r="2.300" fill="currentColor"/><circle cx="6.500" cy="6" r="2.500" fill="currentColor"/><circle cx="17.500" cy="6" r="2.500" fill="currentColor"/>'),
@@ -3662,6 +3690,7 @@ const AICO = {
   but: sv24('<path d="M4 21V8h2.600V5h2.600v3h1.500V5h2.600v3h1.500V5h2.600v3H20v13h-5.500v-4.200a2.500 2.500 0 0 0-5 0V21z" fill="currentColor"/>'),
 };
 let OVK = null;
+const btnSon = () => `<button class="hp ${SET.son ? '' : 'non'}" data-act="son" aria-label="${SET.son ? 'Couper le son' : 'Remettre le son'}">${AICO[SET.son ? 'son' : 'sonNon']}</button>`;
 const tuile = (act, ic, t, s, extra) => `<button class="tuile" data-act="${act}" ${extra || ''}><span class="ti2">${AICO[ic]}</span><span class="tx"><b>${t}</b><small>${s}</small></span></button>`;
 const aideRow = (ic, t, s) => `<div class="aide"><span class="ti2">${ic}</span><div><b>${t}</b><span>${nbsp(s)}</span></div></div>`;
 const BTIP = Object.assign({ walker: 'lent et sans protection, dangereux en nombre.' }, ZTIP, { boss: 'hurle quand elle est blessée : lampes brisées, équipes sonnées. Feu, explosifs, tir concentré.' });
@@ -3676,7 +3705,7 @@ function showOverlay(kind) {
       G.draft.map(id => { const C = CARDS[id], n = cardN(id); return `<button class="dcard" style="--c:${CAT_COL[C.cat]}" data-act="card" data-id="${id}"><span class="dk">${C.cat}</span><b>${C.name}</b><div class="dd">${cardDesc(id)}</div>${n && id !== 'ravit' ? `<div class="ds">Déjà prise ${n} fois · maximum ${C.max}</div>` : ''}</button>`; }).join('') +
       (G.rerolls > 0 ? `<button class="big alt" data-act="reroll">Relancer le tirage (${G.rerolls})</button>` : '');
   } else if (kind === 'pause') {
-    h += `<h2>Pause</h2><div class="sub">${G.mode === 'wave' ? `Vague ${G.wave} en cours` : `Avant la vague ${G.wave + 1}`} · ${G.daily ? 'défi du jour' : (G.sand ? 'bac à sable · ' : '') + DIFF[G.diff].name + (G.menace ? ' · Menace ' + G.menace : '')}${G.mission ? '' : ` · <span style="white-space:nowrap">${mapName(G.map)}</span>`}</div>` +
+    h += btnSon() + `<h2>Pause</h2><div class="sub">${G.mode === 'wave' ? `Vague ${G.wave} en cours` : `Avant la vague ${G.wave + 1}`} · ${G.daily ? 'défi du jour' : (G.sand ? 'bac à sable · ' : '') + DIFF[G.diff].name + (G.menace ? ' · Menace ' + G.menace : '')}${G.mission ? '' : ` · <span style="white-space:nowrap">${mapName(G.map)}</span>`}</div>` +
       `<button class="big" data-act="resume">Reprendre</button>` +
       `<div class="row2"><button class="big alt" data-act="reglages">Réglages</button><button class="big alt" data-act="aide">Aide</button></div>` +
       `<div class="row2"><button class="big alt" data-act="restart">Recommencer</button><button class="big alt" data-act="quit">Quitter</button></div>` +
@@ -3685,8 +3714,9 @@ function showOverlay(kind) {
   } else if (kind === 'reglages') {
     const sl = (id, lab, v) => `<label class="slid"><span>${lab}</span><input type="range" min="0" max="100" step="5" value="${v}" data-set="${id}" aria-label="${lab}"><b>${v ? v + ' %' : 'coupé'}</b></label>`;
     h += `<h2 style="color:var(--khaki)">Réglages</h2><div class="sub">Gardés sur cet appareil.</div>` +
+      `<div class="row2"><button class="big alt" data-act="son">Son : ${SET.son ? 'activé' : 'coupé'}</button><button class="big alt" data-act="sonTest">Tester le son</button></div><div id="sonEtat" class="rec cinfo"></div>` +
       sl('sfx', 'Effets sonores', SET.sfx) + sl('amb', 'Ambiance', SET.amb) +
-      (navigator.audioSession ? `<button class="big alt" data-act="muet">Son en mode silencieux : ${SET.silencieux ? 'oui' : 'non'}</button>` : '') +
+      (IOS || navigator.audioSession ? `<button class="big alt" data-act="muet">Son même en mode silencieux : ${SET.silencieux ? 'oui' : 'non'}</button><div class="rec cinfo">${SET.silencieux ? 'Le jeu coupe la musique d\'une autre application.' : 'Le jeu se tait quand l\'iPhone est en silencieux, et laisse jouer votre musique.'}</div>` : '') +
       `<button class="big alt" data-act="fx">Effets visuels : ${SET.effets ? 'complets' : 'réduits'}</button>` +
       `<div class="rec">Effets réduits : ni brume, ni cendres. À essayer si l'image saccade ou si le téléphone chauffe.</div>` +
       `<button class="big alt" data-act="prog">Ma progression : copier, coller</button>` +
@@ -3808,7 +3838,7 @@ function showOverlay(kind) {
   } else {
     const st = MISSIONS.reduce((a, M) => a + ((META.camp[M.id] || {}).stars || 0), 0), top = DIFF_ORDER.slice().reverse().find(k => best[k].w > 0), nk = Object.keys(META.kz || {}).length;
     const neuf = !saves.length && !top && !st, D = META.daily && META.daily.date === todayKey() ? META.daily : null, first = saves[0];
-    h = '<div class="ov acc">' + `<div class="logo"><span>DERNIER</span><b>BASTION</b><i>Tenez jusqu'à l'aube.</i></div><div>` +
+    h = '<div class="ov acc">' + btnSon() + `<div class="logo"><span>DERNIER</span><b>BASTION</b><i>Tenez jusqu'à l'aube.</i></div><div>` +
       (first ? `<button class="go" data-act="continue" data-slot="${first.k}"><span class="gi2">${AICO.play}</span><span><b>Reprendre</b><small>${saveLabel(first)}</small></span></button>`
         : neuf ? `<button class="go" data-act="mBrief" data-id="m1"><span class="gi2">${AICO.play}</span><span><b>Commencer</b><small>Mission 1, avec un guide pas à pas</small></span></button>`
         : `<button class="go" data-act="new"><span class="gi2">${AICO.play}</span><span><b>Jouer</b><small>Partie libre, ${FREE_WAVES} nuits à tenir</small></span></button>`) +
