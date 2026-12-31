@@ -2436,7 +2436,7 @@ function loadBest() {
   const b = {}; DIFF_ORDER.forEach(k => b[k] = { w: 0, won: false });
   try {
     const j = JSON.parse(localStorage.getItem(BKEY2) || 'null');
-    if (j) DIFF_ORDER.forEach(k => { if (j[k]) b[k] = { w: j[k].w || 0, won: !!j[k].won, m: j[k].m || 0 }; });
+    if (j) DIFF_ORDER.forEach(k => { if (j[k]) b[k] = { w: j[k].w || 0, won: !!j[k].won, m: j[k].m || 0, al: j[k].al || 0 }; });
   } catch (e) {}
   return b;
 }

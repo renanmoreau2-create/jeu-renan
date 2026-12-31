@@ -271,6 +271,7 @@ async def t_alerte():
         await page.click('#hud .rw'); await page.wait_for_timeout(120); ok(f'Alerte {a[2]}' in await J(page, "() => document.getElementById('alTip').innerText"), 'explication au toucher')
         await page.reload(); await page.wait_for_timeout(300); await J(page, "() => __DB.act('continue', { slot: 'libre' })"); b = await J(page, "() => [__DB.G.al, __DB.G.alMax]")
         ok(abs(a[0] - b[0]) < 0.01 and a[1] == b[1], 'alerte gardée dans la sauvegarde')
+        ok(await J(page, "() => __DB.G.best.normal.al") == a[1], "record d'alerte gardé après rechargement")
         await sans_erreur(err, 'alerte')
 
 async def t_missions():
