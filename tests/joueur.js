@@ -1,0 +1,94 @@
+/* Joueur automatique pour les tests et le calibrage.
+   Il suit une liste d'objectifs dans l'ordre ; quand l'objectif en cours est trop cher, il regarde
+   un peu plus loin pour un achat léger, sinon il économise. Il place ses tours là où elles couvrent
+   le plus de route ouverte. Il ne vise pas, n'appelle pas de vague en avance et prend une carte au hasard. */
+window.JOUEUR = (() => {
+  const D = window.__DB, T = 40;
+  const pos = (p, d) => { let s = p.segs[p.segs.length - 1]; for (const g of p.segs) if (d <= g.start + g.len) { s = g; break; } const t = Math.max(0, Math.min(s.len, d - s.start)); return [s.a.x + s.dx * t, s.a.y + s.dy * t]; };
+  function couverture(x, y, R, m) {
+    const w = D.G.wave + 2; let s = 0;
+    for (const p of D.PATHS) { if (p.opens > w) continue; for (let d = 0; d < p.total - 20; d += 10) { const q = pos(p, d), k = Math.hypot(q[0] - x, q[1] - y); if (k <= R && k >= (m || 0)) s += 0.6 + 0.6 * d / p.total; } }
+    return s;
+  }
+  const libre = (c, r) => !D.G.defs.some(d => d.c === c && d.r === r);
+  function meilleurePlace(type) {
+    const G = D.G, side = D.DEF[type].place === 'side', L = D.DEF[type].levels[Math.min(2, G.defTech[type] || 0)];
+    let best = null, bs = -1;
+    (side ? D.SLOTS : D.TRAP_SLOTS).forEach(([c, r]) => {
+      if (!libre(c, r) || !D.canPlace(type, c, r)) return;
+      const x = c * T + 20, y = r * T + 20; let s;
+      if (side) s = couverture(x, y, L.range, L.min);
+      else {
+        const i = D.PATHS.findIndex(p => p.opens <= G.wave + 1 && p.cells.includes(c + ',' + r));
+        if (i < 0) return;
+        s = 1 + G.defs.filter(d => D.DEF[d.type].place === 'side' && Math.hypot(d.x - x, d.y - y) <= (D.DEF[d.type].levels[d.lv].range || 0)).length;
+        // répartir les pièges entre les routes
+        s /= 1 + G.defs.filter(d => D.DEF[d.type].place === 'path' && D.PATHS[i].cells.includes(d.c + ',' + d.r)).length * 0.5;
+      }
+      if (s > bs) { bs = s; best = [c, r]; }
+    });
+    return bs > 0 ? best : null;
+  }
+  const nb = (t, lv) => D.G.defs.filter(d => d.type === t && d.lv >= (lv || 0)).length;
+  // un objectif : null s'il est atteint ou impossible, sinon { cout, faire }
+  function objectif(o) {
+    const G = D.G, [k, a, b, c] = o;
+    if (k === 'n') { const n = D.NODE[a]; if (!n || !D.nodeAvailable(n)) return null; const u = { mgnest: 50, wire: 80, sniper: 250, mine: 150, ditch: 120, mortar: 600, flamer: 600 };
+      const cost = n.kind === 'weapon' ? D.WEAPONS.find(w => w.id === n.ref).cost : n.kind === 'def' ? u[n.ref] : n.kind === 'tech' ? Math.round(D.DEF[n.ref].levels[n.lv].cost * 1.5) : n.kind === 'bonus' ? D.BONUS[n.ref].levels[0].cost : n.kind === 'bunker' ? D.BUNKER_LV[n.ref].cost : D.MODULES[n.ref].levels[0].cost;
+      return { cout: cost, faire: () => D.buyNode(a) }; }
+    if (k === 'b') { if (!G.unlocked[a] || nb(a) >= b) return null; const p = meilleurePlace(a); if (!p) return null; return { cout: D.placeCost(a), faire: () => D.buildAt(a, p[0], p[1]) }; }
+    if (k === 'u') { if (G.defTech[a] < b || nb(a, b) >= c) return null; const l = G.defs.filter(d => d.type === a && d.lv === b - 1).sort((x, y) => y.st.dmg - x.st.dmg)[0]; if (!l) return null; return { cout: D.DEF[a].levels[b].cost, faire: () => D.upgradeInst(l) }; }
+    if (k === 'k') { const l = G.defs.filter(d => d.type === a && !d.kit).sort((x, y) => y.st.dmg - x.st.dmg)[0]; if (!l || G.defs.filter(d => d.type === a && d.kit).length >= b) return null; const K = D.GUN[a]; return { cout: K.kitCost, faire: () => { G.money -= K.kitCost; l.kit = 1; l.spent += K.kitCost; return true; } }; }
+    if (k === 'l') { if (G.light >= a) return null; const cost = [250, 700, 1600][G.light]; return { cout: cost, faire: () => { D.act('lightUp', {}); return true; } }; }
+    if (k === 'w') { const id = G.equipped, w = D.WEAPONS.find(x => x.id === id), st = G.weapons[id]; if (st.up[a]) return null; return { cout: D.upCost(w, a), faire: () => { D.act('upW', { id, b: a }); return true; } }; }
+    if (k === 'm') { const lv = G.mods[a]; if (lv < 1 || lv >= b) return null; return { cout: D.MODULES[a].levels[lv].cost, faire: () => { D.act('modUp', { id: a }); return true; } }; }
+    if (k === 'B') { const lv = G.bonus[a]; if (lv < 1 || lv >= b) return null; return { cout: D.BONUS[a].levels[lv].cost, faire: () => { D.act('upB', { id: a }); return true; } }; }
+    return null;
+  }
+  const n = a => ['n', a], b = (a, q) => ['b', a, q], u = (a, l, q) => ['u', a, l, q];
+  const PLANS = {
+    equilibre: [n('mgnest'), b('mgnest', 2), n('wire'), b('wire', 1), n('mp5'), b('mgnest', 3), n('mine'), b('mine', 1), n('sniper'), b('sniper', 1), ['l', 1], n('muret'), b('mine', 2), n('mgnest2'), u('mgnest', 1, 2),
+      ['w', 1], n('ditch'), b('ditch', 1), b('sniper', 2), ['w', 0], n('mortar'), b('mortar', 1), u('mgnest', 1, 3), n('hesco'), n('mWire'), ['l', 2], n('wire2'), u('wire', 1, 1), n('mine2'), u('mine', 1, 2), n('repair'), n('hk416'), n('sniper2'), u('sniper', 1, 2),
+      n('mgnest3'), u('mgnest', 2, 2), b('mortar', 2), n('mClay'), n('superTir'), b('mine', 4), u('mine', 1, 4), n('ditch2'), u('ditch', 1, 1), n('casemate'), ['l', 3], n('mortar2'), u('mortar', 1, 2), n('flamer'), b('flamer', 1), n('arty'), u('mgnest', 2, 3), ['k', 'mgnest', 3], n('mMg'), ['w', 1], ['w', 0],
+      n('sniper3'), u('sniper', 2, 2), b('ditch', 3), u('ditch', 1, 3), n('minimi'), ['w', 1], ['w', 0], n('mine3'), u('mine', 2, 4), n('blinde'), n('mortar3'), u('mortar', 2, 2), n('flamer2'), u('flamer', 1, 1), b('flamer', 2), b('sniper', 3), u('sniper', 1, 3), u('sniper', 2, 3), n('m32'), ['w', 1], ['w', 0], ['m', 'claymore', 2], ['m', 'mg', 2],
+      ['k', 'sniper', 3], ['k', 'flamer', 2], n('wire3'), b('wire', 3), u('wire', 1, 3), u('wire', 2, 3), n('ditch3'), u('ditch', 2, 3), n('mFlame'), n('mRock'), n('flamer3'), u('flamer', 1, 2), u('flamer', 2, 2), b('mortar', 3), u('mortar', 1, 3), u('mortar', 2, 3), b('mine', 6), u('mine', 1, 6), u('mine', 2, 6), ['m', 'wire', 3], ['m', 'claymore', 3], ['m', 'mg', 3], ['B', 'repair', 3], ['B', 'arty', 3], ['B', 'superTir', 3],
+      n('scar'), n('carlg'), ['w', 1], ['w', 0], ['w', 2], ['m', 'flame', 3], ['m', 'rockets', 3], n('hecate'), n('m2flame'), n('shmel'), ['w', 1], ['w', 0], ['w', 2]],
+    genie: [n('mgnest'), b('mgnest', 2), n('wire'), b('wire', 1), n('mine'), b('mine', 2), n('ditch'), b('ditch', 1), n('mp5'), b('mgnest', 3), n('mine2'), u('mine', 1, 2), ['l', 1], n('muret'), b('mine', 4), u('mine', 1, 4), n('sniper'), b('sniper', 2), n('ditch2'), b('ditch', 2), u('ditch', 1, 2), n('mgnest2'), u('mgnest', 1, 3), n('mWire'), n('hesco'),
+      ['w', 1], ['w', 0], n('flamer'), b('flamer', 1), ['l', 2], n('wire2'), b('wire', 2), u('wire', 1, 2), n('mine3'), u('mine', 2, 4), n('repair'), n('mClay'), b('flamer', 2), n('mortar'), b('mortar', 1), n('flamer2'), u('flamer', 1, 2), n('casemate'), ['l', 3], n('ditch3'), u('ditch', 2, 2), b('mine', 6), u('mine', 1, 6), u('mine', 2, 6), n('hk416'), n('sniper2'), u('sniper', 1, 2), n('mgnest3'), u('mgnest', 2, 3), n('mFlame'),
+      n('flamer3'), u('flamer', 2, 2), n('blinde'), ['m', 'claymore', 3], n('arty'), n('mortar2'), b('mortar', 2), u('mortar', 1, 2), n('minimi'), ['w', 1], ['w', 0], n('mortar3'), u('mortar', 2, 2), n('mMg'), n('mRock'), ['m', 'mg', 3], ['m', 'flame', 3], n('sniper3'), u('sniper', 2, 2), n('m32'), n('carlg'), ['w', 1], ['w', 0], ['m', 'rockets', 3], n('m2flame'), n('shmel'), ['w', 1], ['w', 0]],
+  };
+  function acheter(plan) {
+    const G = D.G, L = PLANS[plan] || PLANS.equilibre;
+    for (let tour = 0; tour < 400; tour++) {
+      let fait = false, vus = 0;
+      for (const o of L) {
+        const x = objectif(o); if (!x) continue;
+        vus++;
+        if (x.cout <= G.money && (vus === 1 || x.cout <= G.money * 0.3)) { const m = G.money; if (x.faire() !== false && G.money < m + 1) { fait = true; break; } }
+        if (vus > 5) break;
+      }
+      if (!fait) break;
+    }
+    // réparer avec le tiers de ce qui reste, ou tout si le bastion est bas
+    const max = D.bunkerMax(), manque = max - G.hp;
+    if (manque > max * 0.08) { const garde = G.hp < max * 0.55 ? 0 : G.money * 0.6, m = G.money; G.money = m - garde; D.act('repair', {}); G.money += garde; }
+  }
+  // joue une vague entière ; rend le résumé
+  function vague(opts) {
+    const G = D.G; opts = opts || {};
+    const hp0 = G.hp, w = G.wave + 1; D.startWave();
+    let t = 0; const lim = 60 * 600;
+    for (let i = 0; i < lim && G.mode === 'wave'; i++) {
+      D.update(1 / 60); t += 1 / 60;
+      if (i % 30 === 0) {
+        const max = D.bunkerMax();
+        if (G.bonus.repair && G.bcd.repair <= 0 && G.hp < max * 0.6) D.useBonus('repair');
+        if (G.bonus.superTir && G.bcd.superTir <= 0 && G.zombies.length > 25) D.useBonus('superTir');
+        if (G.bonus.arty && G.bcd.arty <= 0 && G.zombies.length > 20) { const z = G.zombies.filter(q => !q.dead).sort((p, q) => (q.type === 'boss') - (p.type === 'boss') || (p.path.total - p.d) - (q.path.total - q.d))[0]; if (z) D.artyStrike(z.x, z.y); }
+      }
+    }
+    if (G.draft) { const c = G.draft[Math.floor(Math.random() * G.draft.length)]; D.pickCard(c); while (D.G.draft) D.pickCard(D.G.draft[0]); }
+    return { w, lost: G.mode === 'over' ? 100 : Math.round(Math.max(0, G.waveDmg || 0) / D.bunkerMax() * 100), t: Math.round(t), mort: G.mode === 'over', m: Math.round(G.money), miss: G.report ? G.report.miss : 0, hp: Math.round(G.hp / D.bunkerMax() * 100) };
+  }
+  return { acheter, vague, PLANS, couverture, meilleurePlace };
+})();

@@ -238,6 +238,7 @@
   .ov .big{display:block;width:100%;margin-top:10px;padding:14px;border-radius:10px;font-weight:700;font-size:15px;background:var(--khaki);color:#16140c}
   .ov .big.alt{background:#262b2e;color:var(--txt);border:1px solid var(--line)}
   .ov .rec{margin-top:14px;font-size:12px;color:var(--mute);line-height:1.6}
+  .ov .rec.warn{color:#f0a08a}
   .ov .big.diff{text-align:left;font-weight:400}
   .ov .big.diff b{display:block;font-size:16px}
   .ov .big.diff span{font-size:12px;opacity:.8}
@@ -387,6 +388,11 @@
   #recap .rt span{font-size:11.5px;color:var(--mute)}
   #recap .rt em{display:block;font-style:normal;font-size:11.5px;color:#f0a08a}
   #recap .xbtn{flex:0 0 30px;width:30px;height:30px}
+  #pauseBar{position:absolute;top:60px;left:8px;right:8px;max-width:380px;margin:0 auto;z-index:5;display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;border-radius:14px;background:linear-gradient(180deg,rgba(44,40,27,.97),rgba(26,24,17,.97));border:1px solid #6d5d35;box-shadow:0 8px 22px rgba(0,0,0,.55)}
+  #pauseBar.hide{display:none}
+  #pauseBar .rt{flex:1;line-height:1.25}
+  #pauseBar .rt b{display:block;font-size:14px;color:var(--gold1)}
+  #pauseBar .rt span{font-size:11.5px;color:#c9c4b4}
   /* arbre */
   #tree{background:radial-gradient(ellipse at 50% 38%,#1d2124 0%,#0b0c0d 78%)}
   .thead{padding:10px 12px;background:linear-gradient(180deg,#1a1d1f,#131517);border-bottom:1px solid #2a2f32;box-shadow:0 6px 16px rgba(0,0,0,.35);position:relative;z-index:3}
@@ -442,8 +448,15 @@
   .ov .big.alt{background:linear-gradient(180deg,#2b3134,#22272a);color:var(--txt);border:1px solid #3a4247;box-shadow:0 3px 0 #0b0c0d,inset 0 1px 0 rgba(255,255,255,.05)}
   .ov .big.diff{border-radius:14px}
   .ov .why{border-radius:13px;background:#15181a}
-  .ov .big.pset{display:flex;align-items:center;justify-content:center;gap:10px}
-  .ov .big .pi svg{width:18px;height:18px;display:block}
+  .ov .big.warn{background:linear-gradient(180deg,#6a2d24,#4a1f18);border-color:#8d3f32;color:#ffd9cf}
+  .slid{display:flex;align-items:center;gap:10px;margin-top:9px;padding:12px 13px;border-radius:13px;background:linear-gradient(180deg,var(--pan1),var(--pan2));border:1px solid var(--edge);font-size:13px;font-weight:600;text-align:left}
+  .slid span{flex:0 0 108px}
+  .slid b{flex:0 0 50px;text-align:right;color:var(--gold1);font-variant-numeric:tabular-nums}
+  .slid input{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:28px;background:transparent;margin:0}
+  .slid input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#30363a}
+  .slid input::-moz-range-track{height:6px;border-radius:3px;background:#30363a}
+  .slid input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:linear-gradient(180deg,#e2cd8a,#b0974f);border:1px solid #7d6a3c;box-shadow:0 2px 5px rgba(0,0,0,.6)}
+  .slid input::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#c8b273;border:1px solid #7d6a3c}
   .dcard{border-radius:15px;background:linear-gradient(180deg,#22272a,#181b1d);border:1px solid #33393d;border-left:5px solid var(--c);box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);padding:14px 14px 13px 16px}
   .dcard .dk{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.05);font-weight:800}
   .dcard b{font-size:17px;font-weight:800;margin:6px 0 4px}
@@ -496,6 +509,7 @@
     <div id="gates"></div>
     <div id="gateTip" class="hide"></div>
     <div id="recap" class="hide"></div>
+    <div id="pauseBar" class="hide"><span class="rt"><b>Pause</b><span>Construisez, améliorez.</span></span><button class="btn" data-act="menu">Menu</button><button class="btn buy" data-act="resume">Reprendre</button></div>
     <div id="banner"><b id="banT"></b><span id="banS"></span></div>
     <section id="panel" class="closed"></section>
   </div>
@@ -536,6 +550,11 @@ function loadMeta() {
 function saveMeta() { try { localStorage.setItem(MKEY, JSON.stringify(META)); } catch (e) {} }
 let META = loadMeta();
 const perk = id => (G && G.daily) ? 0 : (META.perks[id] || 0);
+/* Réglages de l'appareil (V4.0) : gardés d'une partie à l'autre, séparés de la progression */
+const SETK = 'dernierBastion.reglages.v1';
+const SET = { sfx: 80, amb: 60, silencieux: false, vitesse: 1, effets: 1 };
+try { Object.assign(SET, JSON.parse(localStorage.getItem(SETK) || '{}')); } catch (e) {}
+const saveSet = () => { try { localStorage.setItem(SETK, JSON.stringify(SET)); } catch (e) {} };
 // tirage reproductible (défi du jour) : même graine, mêmes vagues et mêmes cartes pour tout le monde
 function seeded(str) {
   let h = 1779033703 ^ str.length;
@@ -987,7 +1006,7 @@ function freshState() {
     defs: [], defMap: new Map(),
     zombies: [], projs: [], tracers: [], booms: [], parts: [], texts: [],
     queue: [], spawnT: 0, waveCount: 0, killed: 0,
-    speed: 1, paused: false, tab: 'bastion', panelOpen: false, placing: null, selected: null, focus: null, gateTip: null,
+    speed: SET.vitesse, paused: false, tab: 'bastion', panelOpen: false, placing: null, selected: null, focus: null, gateTip: null,
     unlocked: {}, defTech: { wire: 0, mine: 0, ditch: 0, mgnest: 0, sniper: 0, mortar: 0, flamer: 0 },
     bonus: { superTir: 0, arty: 0, repair: 0 }, bcd: { superTir: 0, arty: 0, repair: 0 }, superT: 0, superMult: 1, aim: null, wst: {}, heroIdle: 0,
     pressure: 1, hpScale: 1, power: 0, waveDmg: 0, budget: 0, depthSum: 0, depthN: 0, lastDepth: 0, pMax: 1, treeOpen: false, treeSel: null, treePaused: false, tv: { x: 0, y: 0, s: 1 }, tvInit: false, treeSeen: {},
@@ -1016,7 +1035,8 @@ const SP = {
   horn:   { ft:'bandpass', f:500,  v:0.15, d:0.7,  gap:0.5,  tone:210, sq:true },
 };
 const SND = {
-  ctx: null, on: true, noise: null, master: null, last: {},
+  ctx: null, noise: null, master: null, last: {},
+  level() { if (this.master) this.master.gain.value = 0.45 * SET.sfx / 100; },
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     try {
@@ -1024,11 +1044,11 @@ const SND = {
       this.ctx = new AC();
       const len = this.ctx.sampleRate; const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      this.noise = buf; this.master = this.ctx.createGain(); this.master.gain.value = 0.35; this.master.connect(this.ctx.destination);
+      this.noise = buf; this.master = this.ctx.createGain(); this.level(); this.master.connect(this.ctx.destination);
     } catch (e) { this.ctx = null; }
   },
   play(kind) {
-    if (!this.on || !this.ctx) return;
+    if (!SET.sfx || !this.ctx) return;
     const P = SP[kind]; if (!P) return;
     const now = this.ctx.currentTime;
     if (this.last[kind] && now - this.last[kind] < P.gap) return;
@@ -1176,7 +1196,9 @@ function buildWave(w) {
 const LATE = { facile: [99, 0], normal: [19, 0.035], cauchemar: [12, 0.05] };
 const lateMult = w => { if (curMission()) return 1; const L = LATE[G.diff] || LATE.normal; return 1 + L[1] * Math.max(0, w - L[0]); };
 const earlyPrime = () => Math.round(eco(G.wave + 1) * (50 + 15 * eff(G.wave + 1)) * 0.5 * PACE * DIFF[G.diff].rew * G.mz.money);
-const canEarly = () => G.mode === 'wave' && !G.queue.length && !G.paused;
+const canEarly = () => G.mode === 'wave' && !G.queue.length && !G.paused && (G.won || G.wave < VICTORY);
+// message différé : ignoré si la vague est finie entre-temps
+const later = (ms, fn) => { const g = G, w = G.wave; setTimeout(() => { if (G === g && G.mode === 'wave' && G.wave === w) fn(); }, ms); };
 function statSources() {
   const out = [{ name: "L'homme", st: G.st.hero }];
   G.defs.forEach(d => out.push({ name: defLabel(d), st: d.st, def: d }));
@@ -1208,7 +1230,7 @@ function launchWave(early) {
     statSources().forEach(s => { s.st.wd = 0; s.st.wk = 0; });
     G.placing = null; G.selected = null; G.slotMenu = null; G.treeOpen = false; G.treePaused = false;
     // entre deux vagues : armes rechargées, canons refroidis, réservoirs pleins
-    G.defs.forEach(d => { d.cd = 0; d.heat = 0; d.oh = 0; });
+    G.defs.forEach(d => { d.cd = 0; d.heat = 0; d.oh = 0; d.now = 0; });
     G.wst = {}; G.ms.mgG = { heat: 0, oh: 0, idle: 0 }; G.ms.flG = { heat: 0, oh: 0, idle: 0 };
     G.ms.clayCd = 0;
   }
@@ -1224,8 +1246,8 @@ function launchWave(early) {
   banner(early ? `Vague ${G.wave} appelée` : `Vague ${G.wave}`,
     `${early ? 'Pas de repos pour les équipes · ' : 'La nuit tombe · '}${q.length} zombies · ${S0.paths.length > 1 ? 'routes' : 'route'} ${S0.paths.join(', ')}` + (np ? ` · la route ${np.name} s'ouvre` : '') + (S0.boss ? ' · Abomination' : '') + (G.wave === VICTORY && !G.won ? ' · dernière avant la victoire' : ''), true, 2300);
   const fresh = Object.keys(ZTIP).filter(k => zFrom(k) === G.wave);
-  fresh.forEach((k, i) => setTimeout(() => toast(`Nouveau : ${ZT[k].name}, ${ZTIP[k]}`, 4000), 2600 + i * 4200));
-  if (bossCount(G.wave)) setTimeout(() => toast("Une Abomination approche. Concentrez tout sur elle.", 3500), 2600 + fresh.length * 4200);
+  fresh.forEach((k, i) => later(2600 + i * 4200, () => toast(`Nouveau : ${ZT[k].name}, ${ZTIP[k]}`, 4000)));
+  if (bossCount(G.wave)) later(2600 + fresh.length * 4200, () => toast("Une Abomination approche. Concentrez tout sur elle.", 3500));
   SND.play('horn');
   G.panelOpen = false;
   renderAll();
@@ -1692,6 +1714,7 @@ function explodeFx(x, y, r, fire) {
 function floatText(x, y, s) { G.texts.push({ x, y, s, t: 0, life: 1.2 }); }
 const FALLS = [];
 function updateFx(dt) {
+  fadeDecals(dt);
   for (let i = FALLS.length - 1; i >= 0; i--) { const f = FALLS[i]; if (G.time < f.t0) FALLS.splice(i, 1); else if (G.time - f.t0 > 0.45) { layCorpse(f); FALLS.splice(i, 1); } }
   for (const p of G.parts) {
     p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -1749,9 +1772,8 @@ function gameOver() {
   G.bossLeft = boss ? boss.hp / boss.maxHp : 0;
   G.mode = 'over';
   if (G.daily) { recordDaily(); completeGoal('daily'); }
-  if (G.mission) { try { localStorage.removeItem(SKEY); } catch (e) {} }
   recordBest();
-  try { localStorage.removeItem(SKEY); } catch (e) {}
+  dropSave(slotOf(G));
   explodeFx(BX, BY, 70, true); G.shake = 10; SND.play('boom');
   setTimeout(() => showOverlay('over'), 900);
   renderAll();
@@ -1862,7 +1884,7 @@ function upgradeInst(d) {
   if (!d || d.lv >= 2 || d.lv >= G.defTech[d.type]) return false;
   const c = DEF[d.type].levels[d.lv + 1].cost;
   if (!spend(c)) return false;
-  d.lv++; d.spent += c;
+  d.lv++; d.spent += c; if (G.mode === 'build') d.now = (d.now || 0) + c;
   toast(`${DEF[d.type].levels[d.lv].n} : cette défense est améliorée.`, 2000);
   return true;
 }
@@ -1897,7 +1919,7 @@ function missionWon() {
   if (!ch) { if (G.stars > P.stars) { bonus += 5 * (G.stars - P.stars); P.stars = G.stars; } }
   else if (!P[ch]) { P[ch] = true; bonus += 15; }
   G.missionBonus = bonus; META.ins += bonus; G.insRun += bonus; saveMeta();
-  try { localStorage.removeItem(SKEY); } catch (e) {}
+  dropSave('mission');
 }
 const STAR = on => `<svg class="star ${on ? 'on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z"/></svg>`;
 const starsHtml = (n, big) => `<span class="stars ${big ? 'lg' : ''}" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1, 2, 3].map(i => STAR(i <= n)).join('')}</span>`;
@@ -1947,16 +1969,31 @@ function defeatHtml() {
   if (nxt) { const miss = Math.ceil(nxt.c - META.ins); h += `<div class="rec">${miss > 0 ? `Plus que <span class="ins">${miss} insigne${miss > 1 ? 's' : ''}</span> pour « ${PERKS[nxt.id].name} »` : `« ${PERKS[nxt.id].name} » est à votre portée au Quartier général`}.</div>`; }
   return h;
 }
+/* Une sauvegarde par mode (V4.0) : partie libre, mission, défi du jour. Lancer l'un n'efface plus les autres. */
+const SAVE_KEYS = { libre: SKEY, mission: SKEY + '.mission', defi: SKEY + '.defi' };
+const slotOf = g => g.mission ? 'mission' : g.daily ? 'defi' : 'libre';
+function readSave(k) {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEYS[k]) || 'null');
+    if (!d || !(d.v >= 4 && d.v <= 6)) return null;
+    if (k === 'defi' && d.daily !== todayKey()) return null;      // le défi d'hier est clos
+    return d;
+  } catch (e) { return null; }
+}
+const dropSave = k => { try { localStorage.removeItem(SAVE_KEYS[k]); } catch (e) {} };
+// avant la V4.0, tout partageait la même place : ranger la partie en cours au bon endroit
+(() => { const d = readSave('libre'); if (!d || !(d.mission || d.daily)) return; try { localStorage.setItem(SAVE_KEYS[slotOf(d)], JSON.stringify(d)); } catch (e) {} dropSave('libre'); })();
+const allSaves = () => Object.keys(SAVE_KEYS).map(k => ({ k, s: readSave(k) })).filter(x => x.s).sort((a, b) => (b.s.t || 0) - (a.s.t || 0));
+const saveLabel = ({ k, s }) => k === 'mission' ? `Mission ${(MIS(s.mission.id) || {}).n || ''} · vague ${s.wave + 1}` : k === 'defi' ? `Défi du jour · vague ${s.wave + 1}` : `Partie libre · vague ${s.wave + 1} · ${DIFF[s.diff || 'normal'].name}`;
 function saveGame() {
   if (G.mode !== 'build') return;
   try {
-    localStorage.setItem(SKEY, JSON.stringify({ v:6, wave:G.wave, money:G.money, bunkerLv:G.bunkerLv, hp:G.hp, mods:G.mods, modKit:G.modKit, light:G.light, crew:G.crew,
+    localStorage.setItem(SAVE_KEYS[slotOf(G)], JSON.stringify({ v:6, t:Date.now(), wave:G.wave, money:G.money, bunkerLv:G.bunkerLv, hp:G.hp, mods:G.mods, modKit:G.modKit, light:G.light, crew:G.crew,
       weapons:G.weapons, equipped:G.equipped, unlocked:G.unlocked, defTech:G.defTech, bonus:G.bonus, pressure:G.pressure,
       diff:G.diff, won:G.won, st:G.st, defNo:G.defNo, menace:G.menace, daily:G.daily, trk:G.trk, draftN:G.draftN, prevBest:G.prevBest, mission:G.mission, dmgTot:G.dmgTot || 0, cards:G.cards, draft:G.draft, draftsDue:G.draftsDue, nextDraft:G.nextDraft, rerolls:G.rerolls, insRun:G.insRun,
-      defs:G.defs.map(d => ({ type:d.type, c:d.c, r:d.r, lv:d.lv, spent:d.spent, st:d.st, no:d.no, tgt:d.tgt, kit:d.kit || 0, fat:d.fat || 0 })) }));
+      defs:G.defs.map(d => ({ type:d.type, c:d.c, r:d.r, lv:d.lv, spent:d.spent, st:d.st, no:d.no, tgt:d.tgt, kit:d.kit || 0, fat:d.fat || 0, now:d.now || 0 })) }));
   } catch (e) {}
 }
-function loadSave() { try { const s = localStorage.getItem(SKEY); if (!s) return null; const d = JSON.parse(s); return d && d.v >= 4 && d.v <= 6 ? d : null; } catch (e) { return null; } }
 
 function newGame(fromSave, diff, opts) {
   G = freshState();
@@ -1981,7 +2018,7 @@ function newGame(fromSave, diff, opts) {
     G.pressure = clamp(d.pressure || 1, DIR.pMin, DIR.pMax); G.won = !!d.won;
     if (d.st) Object.keys(G.st).forEach(k => { if (d.st[k]) G.st[k] = Object.assign(newSt(), d.st[k]); });
     d.defs.forEach(x => { const mv = CUR_MAP === 'carrefour' && TRAP_MOVED[x.c + ',' + x.r]; if (mv && DEF[x.type].place === 'path' && !d.defs.some(y => y.c === mv[0] && y.r === mv[1])) { x.c = mv[0]; x.r = mv[1]; }
-      if (G.unlocked[x.type]) { const dd = addDef(x.type, x.c, x.r, x.lv || 0, x.spent); if (x.st) dd.st = Object.assign(newSt(), x.st); if (x.no) dd.no = x.no; if (x.tgt && TGT[x.tgt]) dd.tgt = x.tgt; if (x.kit) dd.kit = 1; if (x.fat) dd.fat = x.fat; } });
+      if (G.unlocked[x.type]) { const dd = addDef(x.type, x.c, x.r, x.lv || 0, x.spent); if (x.st) dd.st = Object.assign(newSt(), x.st); if (x.no) dd.no = x.no; if (x.tgt && TGT[x.tgt]) dd.tgt = x.tgt; if (x.kit) dd.kit = 1; if (x.fat) dd.fat = x.fat; if (x.now) dd.now = x.now; } });
     if (d.defNo) G.defNo = Object.assign(G.defNo, d.defNo);
     if (d.trk) G.trk = Object.assign(G.trk, d.trk); G.draftN = d.draftN || 0; G.prevBest = d.prevBest || 0; G.dmgTot = d.dmgTot || 0;
     G.cards = d.cards || {}; G.draft = d.draft || null; G.draftsDue = d.draftsDue || (G.draft ? 1 : 0); G.rerolls = d.rerolls || 0; G.insRun = d.insRun || 0;
@@ -2010,7 +2047,7 @@ function addDef(type, c, r, lv, spent) {
   const L = lv || 0;
   G.defNo[type] = (G.defNo[type] || 0) + 1;
   if (type === 'sniper') G.trk.sniper = true;
-  const d = { type, c, r, x: c * T + T / 2, y: r * T + T / 2, lv: L, spent: spent || placeCost(type), cd: 0, ang: -Math.PI / 2, flash: 0, on: 0,
+  const d = { type, c, r, x: c * T + T / 2, y: r * T + T / 2, lv: L, spent: spent || placeCost(type), now: G.mode === 'build' ? (spent || 0) : 0, cd: 0, ang: -Math.PI / 2, flash: 0, on: 0,
     st: newSt(), no: G.defNo[type], tgt: type === 'sniper' ? 'strong' : 'first', heat: 0, oh: 0, idle: 0, kit: 0, stress: 0, fat: 0, shotT: -9 };
   G.defs.push(d); G.defMap.set(c + ',' + r, d);
   return d;
@@ -2031,10 +2068,14 @@ function openDefMenu(d, prev) {
   G.slotMenu = { c: d.c, r: d.r, kind: DEF[d.type].place, def: true, pick: null };
   renderAll();
 }
+// tant que la vague n'est pas lancée, ce qui vient d'être dépensé est rendu en entier (erreur de pose)
+const sellValue = d => Math.floor((d.now || 0) + Math.max(0, d.spent - (d.now || 0)) * 0.6);
+const freshDef = d => (d.now || 0) >= d.spent;
 function sellSelected() {
   const d = G.selected; if (!d) return;
-  G.money += Math.floor(d.spent * 0.6); G.defs = G.defs.filter(x => x !== d); G.defMap.delete(d.c + ',' + d.r); G.selected = null;
-  toast(`Défense vendue : +${fmt(d.spent * 0.6)}`, 1300);
+  const v = sellValue(d);
+  G.money += v; G.defs = G.defs.filter(x => x !== d); G.defMap.delete(d.c + ',' + d.r); G.selected = null;
+  toast(`${freshDef(d) ? 'Pose annulée' : 'Défense vendue'} : +${fmt(v)}`, 1300);
 }
 function defMenuHtml(S, money) {
   const d = G.selected, D = DEF[d.type], N = D.levels[d.lv + 1], side = D.place === 'side';
@@ -2043,7 +2084,7 @@ function defMenuHtml(S, money) {
   else if (G.defTech[d.type] > d.lv) { const c = N.cost; up = `<button class="${S.pick === 'up' ? 'pick' : ''}" data-act="dUp" data-cost="${c}" ${money < c ? 'disabled' : ''}><span class="l">${S.pick === 'up' ? 'Confirmer' : 'Niv. ' + (d.lv + 2)}</span><span class="n">améliorer</span><span class="p">${fmt(c)}</span></button>`; }
   else up = G.mode === 'wave' ? `<button disabled><span class="l">Niv. ${d.lv + 2}</span><span class="n">arbre après la vague</span></button>` : `<button data-act="openNode" data-id="${d.type}${d.lv + 2}"><span class="l">Niv. ${d.lv + 2}</span><span class="n">à débloquer</span><span class="p">Arbre</span></button>`;
   const tg = side ? `<button data-act="dTgt"><span class="l">Cible</span><span class="n">touchez pour changer</span><span class="p">${TGT[d.tgt]}</span></button>` : '';
-  const sell = `<button class="${S.pick === 'sell' ? 'pick' : ''}" data-act="dSell"><span class="l">${S.pick === 'sell' ? 'Confirmer' : 'Vendre'}</span><span class="p">+${fmt(d.spent * 0.6)}</span></button>`;
+  const sell = `<button class="${S.pick === 'sell' ? 'pick' : ''}" data-act="dSell"><span class="l">${S.pick === 'sell' ? 'Confirmer' : freshDef(d) ? 'Annuler' : 'Vendre'}</span>${freshDef(d) ? '<span class="n">remboursé</span>' : ''}<span class="p">+${fmt(sellValue(d))}</span></button>`;
   const info = `<button data-act="dInfo"><span class="l">Détails</span><span class="n">bilan, stats</span></button>`;
   const K = GUN[d.type];
   const kit = !K ? '' : d.kit ? `<button disabled><span class="l">${K.kitL}</span><span class="n">${K.kitN}, acquis</span></button>`
@@ -2132,7 +2173,7 @@ function act(a, ds) {
     case 'closeSlot': if (G.slotMenu && G.slotMenu.def) G.selected = null; G.slotMenu = null; break;
     case 'dUp': { const S = G.slotMenu; if (!S || !S.def) break; if (S.pick !== 'up') { S.pick = 'up'; break; } upgradeInst(G.selected); S.pick = null; break; }
     case 'dSell': { const S = G.slotMenu; if (!S || !S.def) break; if (S.pick !== 'sell') { S.pick = 'sell'; break; } sellSelected(); G.slotMenu = null; break; }
-    case 'dKit': { const S = G.slotMenu, d = G.selected; if (!S || !S.def || !d || !GUN[d.type] || d.kit) break; if (S.pick !== 'kit') { S.pick = 'kit'; break; } if (spend(GUN[d.type].kitCost)) { d.kit = 1; d.spent += GUN[d.type].kitCost; SND.play('click'); toast(`${GUN[d.type].kit} : ${defLabel(d)}.`, 1500); if (G.mode === 'build') saveGame(); } S.pick = null; break; }
+    case 'dKit': { const S = G.slotMenu, d = G.selected; if (!S || !S.def || !d || !GUN[d.type] || d.kit) break; if (S.pick !== 'kit') { S.pick = 'kit'; break; } if (spend(GUN[d.type].kitCost)) { d.kit = 1; d.spent += GUN[d.type].kitCost; if (G.mode === 'build') d.now = (d.now || 0) + GUN[d.type].kitCost; SND.play('click'); toast(`${GUN[d.type].kit} : ${defLabel(d)}.`, 1500); if (G.mode === 'build') saveGame(); } S.pick = null; break; }
     case 'lightUp': { if (G.light >= 3) break; const c = LIGHT_LV[G.light].cost; if (spend(c)) { G.light++; lightDirty = true; SND.play('click'); toast(`${LIGHT_LV[G.light - 1].n} : ${LIGHT_LV[G.light - 1].d}.`, 2600); if (G.mode === 'build') saveGame(); } break; }
     case 'modKit': { const id = ds.id, K = GUN[MOD_GUN[id]]; if (!K || !G.mods[id] || G.modKit[id]) break; if (spend(K.kitCost)) { G.modKit[id] = 1; SND.play('click'); toast(`${K.kit} : ${MODULES[id].name}.`, 1500); if (G.mode === 'build') saveGame(); } break; }
     case 'dTgt': { const d = G.selected; if (d && G.slotMenu) { const ks = Object.keys(TGT); d.tgt = ks[(ks.indexOf(d.tgt) + 1) % ks.length]; G.slotMenu.pick = null; } break; }
@@ -2155,36 +2196,47 @@ function act(a, ds) {
     case 'tz': treeZoom(+ds.z); return;
     case 'tcenter': treeCenter(G.treeSel || ROOT); return;
     case 'new': showOverlay('diff'); return;
-    case 'newDiff': { try { localStorage.removeItem(SKEY); } catch (e) {} newGame(null, ds.d, { menace: META.menacePick || 0 }); return; }
-    case 'replay': { const o = { menace: G.menace, daily: G.daily ? todayKey() : null, mission: G.mission }; try { localStorage.removeItem(SKEY); } catch (e) {} newGame(null, G.daily || G.mission ? 'normal' : G.diff, o); return; }
+    case 'newDiff': { dropSave('libre'); newGame(null, ds.d, { menace: META.menacePick || 0 }); return; }
+    case 'replay': { const o = { menace: G.menace, daily: G.daily ? todayKey() : null, mission: G.mission }; dropSave(slotOf(G)); newGame(null, G.daily || G.mission ? 'normal' : G.diff, o); return; }
     case 'campaign': showOverlay('camp'); return;
     case 'mBrief': BRIEF = { id: ds.id, ch: ds.ch || null }; showOverlay('brief'); return;
-    case 'mStart': { try { localStorage.removeItem(SKEY); } catch (e) {} newGame(null, 'normal', { mission: { id: BRIEF.id, ch: BRIEF.ch } }); return; }
-    case 'daily': { try { localStorage.removeItem(SKEY); } catch (e) {} newGame(null, 'normal', { daily: todayKey() }); return; }
+    case 'mStart': { dropSave('mission'); newGame(null, 'normal', { mission: { id: BRIEF.id, ch: BRIEF.ch } }); return; }
+    case 'daily': { dropSave('defi'); newGame(null, 'normal', { daily: todayKey() }); return; }
     case 'dailyInfo': showOverlay('daily'); return;
     case 'goals': showOverlay('goals'); return;
     case 'mzPick': META.menacePick = clamp(+ds.l, 0, META.menace); saveMeta(); showOverlay('diff'); return;
     case 'share': shareResult(); return;
-    case 'resume': hideOverlay(); if (G.mode === 'wave') G.paused = false; renderButtons(); return;
-    case 'sound': SND.init(); SND.on = !SND.on; showOverlay('pause'); return;
+    case 'resume': hideOverlay(); if (G.mode === 'wave') G.paused = false; renderAll(); return;
     case 'back': showOverlay(ds.to || (G.mode === 'over' ? 'over' : G.mode === 'title' ? 'title' : G.draft ? 'draft' : 'victory')); return;
     case 'endless': hideOverlay(); toast('Mode infini : jusqu\'où tiendrez-vous ?', 2600); if (G.draft) showOverlay('draft'); return;
     case 'tgt': if (G.selected && TGT[ds.m]) G.selected.tgt = ds.m; break;
     case 'selDef': { const d = G.defs[+ds.i]; if (d) { G.selected = d; G.tab = 'def'; G.panelOpen = true; G.slotMenu = null; } break; }
     case 'closeReport': G.report = null; break;
-    case 'continue': { const s = loadSave(); newGame(s); return; }
+    case 'continue': { const s = readSave(ds.slot || 'libre'); if (s) newGame(s); else showOverlay('title'); return; }
+    case 'menu': if (G.mode === 'wave') G.paused = true; showOverlay('pause'); renderButtons(); return;
+    case 'reglages': showOverlay('reglages'); return;
+    case 'fx': SET.effets = SET.effets ? 0 : 1; saveSet(); applySet(); showOverlay('reglages'); return;
+    case 'quit': toTitle(); return;
+    case 'restart': if (!confirmTwice('restart', 'Confirmer ?')) return; act('replay', {}); return;
   }
   if (G.mode === 'build') saveGame();
   renderAll();
 }
-let confirmArmed = 0;
-function confirmNew() {
-  if (Date.now() - confirmArmed < 4000) return true;
-  confirmArmed = Date.now();
-  const b = document.querySelector('#overlay [data-act="new"]');
-  if (b) b.textContent = 'Toucher encore pour effacer la sauvegarde';
+// action sans retour : un second appui dans les 4 secondes la confirme
+const ARMED = {};
+function confirmTwice(a, txt) {
+  if (Date.now() - (ARMED[a] || 0) < 4000) { ARMED[a] = 0; return true; }
+  ARMED[a] = Date.now();
+  const b = document.querySelector(`#overlay [data-act="${a}"]`); if (b) { b.textContent = txt; b.classList.add('warn'); }
   return false;
 }
+// retour à l'accueil : la partie reste sauvegardée (une vague en cours se rejoue depuis l'aube)
+function toTitle() {
+  if (G.mode === 'build') saveGame();
+  G = freshState(); VICTORY = FREE_WAVES; PACE = 1.6; EFF0 = 1; EFF = {};
+  loadMap('carrefour'); renderAll(); showOverlay('title');
+}
+function applySet() { GFX.fog = GFX.fx = SET.effets ? 1 : 0; }
 
 function onTap(wx, wy, sx, sy) {
   SND.init();
@@ -2505,7 +2557,7 @@ function sheetDef() {
         ? `<div class="br"><span style="flex:1;font-size:12px">Niv. ${d.lv + 2} · ${N.n} : ${defDesc(d.type, N)}</span></div><div class="row" style="margin-top:6px"><button class="btn buy" data-act="upInst" data-cost="${N.cost}">Améliorer celle-ci : ${fmt(N.cost)}</button>`
         : `<div class="note" style="margin-top:6px">Niveau ${d.lv + 2} (${N.n}) : option à débloquer dans l'arbre${G.mode === 'wave' ? ', entre deux vagues' : ''}.</div><div class="row" style="margin-top:6px">` + (G.mode === 'wave' ? '' : `<button class="btn buy" data-act="openNode" data-id="${d.type}${d.lv + 2}">Voir dans l'arbre</button>`);
     } else h += '<div class="row" style="margin-top:6px"><span class="tag">Niveau max</span>';
-    h += `<button class="btn red" data-act="sellDef">Vendre +${fmt(d.spent * 0.6)}</button></div>`;
+    h += `<button class="btn red" data-act="sellDef">${freshDef(d) ? 'Annuler' : 'Vendre'} +${fmt(sellValue(d))}</button></div>`;
     if (D.place === 'side') h += `<div class="tgt"><span class="bl">Priorité de tir</span>${Object.keys(TGT).map(m => `<button class="wchip ${d.tgt === m ? 'eq' : ''}" data-act="tgt" data-m="${m}">${TGT[m]}</button>`).join('')}</div>`;
     h += `<div class="note" style="margin-top:7px">Depuis le début : ${fmt(d.st.kills)} éliminations, ${fmt(d.st.dmg)} dégâts. Dernière vague : ${fmt(d.st.wk)} éliminations.</div></div>`;
   }
@@ -2595,6 +2647,7 @@ function renderButtons() {
   const pk = G.paused ? 'play' : 'pause';
   if ($('btnPause').dataset.k !== pk) { $('btnPause').dataset.k = pk; $('btnPause').innerHTML = ICO[pk]; $('btnPause').setAttribute('aria-label', G.paused ? 'Reprendre' : 'Pause'); }
   $('btnPause').classList.toggle('on', G.paused);
+  $('pauseBar').classList.toggle('hide', !(G.paused && G.mode === 'wave' && !G.panelOpen));
 
   $('weaponBar').classList.toggle('hide', G.panelOpen || !(G.mode === 'build' || G.mode === 'wave'));
 }
@@ -2628,7 +2681,7 @@ function hudFrame() {
 }
 
 function showOverlay(kind) {
-  const o = $('overlay'), save = loadSave(), best = G ? G.best : loadBest(), rt = recText(best);
+  const o = $('overlay'), saves = allSaves(), sv = k => (saves.find(x => x.k === k) || {}).s, best = G ? G.best : loadBest(), rt = recText(best);
   let h = '<div class="ov">';
   const insLine = () => `<div class="rec">Insignes gagnés : <span class="ins">+${fmt(G.insRun)}</span> · en réserve : ${fmt(META.ins)}. À dépenser au Quartier général.</div>`;
   if (kind === 'draft') {
@@ -2638,8 +2691,16 @@ function showOverlay(kind) {
   } else if (kind === 'pause') {
     h += `<h2>Pause</h2><div class="sub">${G.mode === 'wave' ? `Vague ${G.wave} en cours` : `Avant la vague ${G.wave + 1}`} · ${G.daily ? 'défi du jour' : DIFF[G.diff].name + (G.menace ? ' · Menace ' + G.menace : '')}</div>` +
       `<button class="big" data-act="resume">Reprendre</button>` +
-      `<button class="big alt pset" data-act="sound"><span class="pi">${ICO[SND.on ? 'sndOn' : 'sndOff']}</span>Son : ${SND.on ? 'activé' : 'coupé'}</button>` +
-      `<div class="rec">La partie est sauvegardée au début de chaque vague.</div>`;
+      `<button class="big alt" data-act="reglages">Réglages</button>` +
+      `<div class="row2"><button class="big alt" data-act="restart">Recommencer</button><button class="big alt" data-act="quit">Quitter</button></div>` +
+      `<div class="rec">${G.mode === 'wave' ? `Quitter garde la partie : la vague ${G.wave} sera à rejouer depuis l'aube.` : 'Quitter garde la partie : vous la reprendrez ici.'}</div>`;
+  } else if (kind === 'reglages') {
+    const sl = (id, lab, v) => `<label class="slid"><span>${lab}</span><input type="range" min="0" max="100" step="5" value="${v}" data-set="${id}" aria-label="${lab}"><b>${v ? v + ' %' : 'coupé'}</b></label>`;
+    h += `<h2 style="color:var(--khaki)">Réglages</h2><div class="sub">Gardés sur cet appareil.</div>` +
+      sl('sfx', 'Effets sonores', SET.sfx) +
+      `<button class="big alt" data-act="fx">Effets visuels : ${SET.effets ? 'complets' : 'réduits'}</button>` +
+      `<div class="rec">Effets réduits : ni brume, ni cendres. À essayer si l'image saccade ou si le téléphone chauffe.</div>` +
+      `<button class="big" data-act="back" data-to="${G.mode === 'title' ? 'title' : 'pause'}">Retour</button>`;
   } else if (kind === 'hq') {
     h += `<h2 style="color:var(--khaki)">Quartier général</h2><div class="sub">Insignes en réserve : <span class="ins">${fmt(META.ins)}</span>. Ils se gagnent à chaque vague tenue (x0,5 en Facile, x1,5 en Cauchemar, bonus à la victoire et en Menace).</div>` +
       PERK_ORDER.map(id => { const P = PERKS[id], r = META.perks[id] || 0, max = P.cost.length, c = P.cost[r];
@@ -2668,7 +2729,7 @@ function showOverlay(kind) {
             : `<div class="note" style="margin-top:6px">Gagnez la mission ${M.n - 1} pour l'ouvrir.</div>`) + '</div>';
       }).join('') +
       `<div class="rec">Les défis s'ouvrent après une première victoire : « Génie » sans aucune tour, ou une seule sorte de tour.</div>` +
-      (save ? `<div class="rec">Lancer une mission efface la partie en cours (vague ${save.wave + 1}).</div>` : '') +
+      (sv('mission') ? `<button class="big" data-act="continue" data-slot="mission">Reprendre · ${saveLabel({ k: 'mission', s: sv('mission') })}</button><div class="rec">Lancer une autre mission remplace celle-ci. La partie libre n'est pas touchée.</div>` : '') +
       `<button class="big alt" data-act="back" data-to="title">Retour</button>`;
   } else if (kind === 'brief') {
     const M = MIS(BRIEF.id), ch = BRIEF.ch;
@@ -2690,15 +2751,15 @@ function showOverlay(kind) {
       DIFF_ORDER.map(k => `<button class="big diff ${k === 'normal' ? '' : 'alt'}" data-act="newDiff" data-d="${k}"><b>${DIFF[k].name}</b><span>${DIFF[k].desc}${best[k].w ? ` Record : vague ${best[k].w}${best[k].won ? ', victoire' : ''}.` : ''}</span></button>`).join('') +
       (META.menace > 0 ? `<div class="rec" style="margin-top:12px">Niveau de menace</div><div class="mz">${Array.from({ length: META.menace + 1 }, (_, l) => `<button class="wchip ${(META.menacePick || 0) === l ? 'eq' : ''}" data-act="mzPick" data-l="${l}">${l ? 'M' + l : 'Aucune'}</button>`).join('')}</div>` +
         `<div class="rec">${META.menacePick ? MENACE.slice(0, META.menacePick).map(x => x.desc).join(' · ') + ` · insignes +${25 * META.menacePick} %` : 'Sans contrainte supplémentaire.'}</div>` : '') +
-      (save ? `<div class="rec">La partie en cours (vague ${save.wave + 1}) sera effacée.</div>` : '') +
+      (sv('libre') ? `<div class="rec warn">Votre partie libre en cours (vague ${sv('libre').wave + 1}) sera remplacée.</div>` : '') +
       `<button class="big alt" data-act="back">Retour</button>`;
   } else if (kind === 'daily') {
     const key = todayKey(), M = dailyMod(key), D = META.daily && META.daily.date === key ? META.daily : null;
     h += `<h2 style="color:var(--khaki)">Défi du ${frDate(key)}</h2><div class="sub">La même partie pour tout le monde aujourd'hui : mêmes vagues, même contrainte. Demain, un autre défi.</div>` +
       `<div class="why"><b>Contrainte du jour</b> : ${M.name} (${M.desc}).<br>Difficulté Normal, sans les avantages du Quartier général. Les insignes gagnés comptent.</div>` +
       (D ? `<div class="rec">Votre meilleur résultat aujourd'hui : vague ${D.best}${D.won ? ' (victoire)' : ''}.</div>` : '') +
-      (save ? `<div class="rec">La partie en cours (vague ${save.wave + 1}) sera effacée.</div>` : '') +
-      `<button class="big" data-act="daily">Lancer le défi du jour</button><button class="big alt" data-act="back" data-to="title">Retour</button>`;
+      (sv('defi') ? `<button class="big" data-act="continue" data-slot="defi">Reprendre · vague ${sv('defi').wave + 1}</button>` : '') +
+      `<button class="big ${sv('defi') ? 'alt' : ''}" data-act="daily">${sv('defi') ? 'Recommencer le défi' : 'Lancer le défi du jour'}</button><button class="big alt" data-act="back" data-to="title">Retour</button>`;
   } else if (kind === 'goals') {
     const n = GOALS.filter(g => META.done[g.id]).length;
     h += `<h2 style="color:var(--khaki)">Défis</h2><div class="sub">${n} sur ${GOALS.length} réussis. Chacun rapporte des insignes, une seule fois.</div>` +
@@ -2708,11 +2769,12 @@ function showOverlay(kind) {
     h += `<h1>DERNIER BASTION</h1><div class="sub">Tenez le bastion. Aussi longtemps que possible.</div>` +
       `<p>Les hordes suivent les chemins jusqu'au bastion central. En partie libre, tenez ${FREE_WAVES} vagues pour gagner. L'homme tire tout seul ; touchez un zombie pour lui désigner une cible prioritaire. Pincez la carte pour zoomer, glissez pour vous déplacer.<br><br>` +
       `Tout se développe dans un arbre unique : on commence par un nid de mitrailleuse, puis chaque choix ouvre de nouvelles branches (armes, tours, pièges, bunker). Toutes les ${DRAFT_EVERY} vagues, une carte de ravitaillement au choix change la partie. Entre les parties, les insignes gagnés achètent des avantages permanents au Quartier général.</p>` +
-      (save ? `<button class="big" data-act="continue">Continuer (vague ${save.wave + 1}, ${save.mission && MIS(save.mission.id) ? 'mission ' + MIS(save.mission.id).n : save.daily ? 'défi du jour' : DIFF[save.diff || 'normal'].name})</button>` : '') +
-      `<button class="big ${save ? 'alt' : ''}" data-act="campaign">Campagne</button><button class="big alt" data-act="new">Partie libre</button>` +
+      saves.map((x, i) => `<button class="big ${i ? 'alt' : ''}" data-act="continue" data-slot="${x.k}">Reprendre · ${saveLabel(x)}</button>`).join('') +
+      `<button class="big ${saves.length ? 'alt' : ''}" data-act="campaign">Campagne</button><button class="big alt" data-act="new">Partie libre</button>` +
       `<a class="big alt" href="labo.html" style="text-decoration:none">Laboratoire · la horde qui pousse</a>` +
       `<a class="big alt" href="vr.html" style="text-decoration:none">Version VR · Meta Quest</a>` +
       `<button class="big alt" data-act="dailyInfo">Défi du jour${META.daily && META.daily.date === todayKey() ? ' · vague ' + META.daily.best : ''}</button>` +
+      `<button class="big alt" data-act="reglages">Réglages</button>` +
       `<div class="row2"><button class="big alt" data-act="hq">Quartier général · ${fmt(META.ins)}</button><button class="big alt" data-act="goals">Défis ${GOALS.filter(g => META.done[g.id]).length}/${GOALS.length}</button></div>` +
       (rt ? `<div class="rec">Records · ${rt}</div>` : '');
   }
@@ -2959,7 +3021,12 @@ function corpse(x, y, r, col) {
   dctx.restore();
 }
 function scorch(x, y, r) { const g = dctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(10,8,6,0.45)'); g.addColorStop(1, 'rgba(10,8,6,0)'); dctx.fillStyle = g; dctx.beginPath(); dctx.arc(x, y, r, 0, Math.PI * 2); dctx.fill(); }
-setInterval(() => { if (!G || G.paused) return; dctx.save(); dctx.globalCompositeOperation = 'destination-out'; dctx.fillStyle = 'rgba(0,0,0,0.05)'; dctx.fillRect(0, 0, W, H); dctx.restore(); }, 1500);
+// effacement progressif : lent pendant l'assaut, rapide à l'aube pour revoir la route et les emplacements
+let decT = 0;
+function fadeDecals(dt) {
+  decT += dt; const day = G.mode === 'build', every = day ? 0.3 : 1.5; if (decT < every) return;
+  decT = 0; dctx.save(); dctx.globalCompositeOperation = 'destination-out'; dctx.fillStyle = `rgba(0,0,0,${day ? 0.12 : 0.05})`; dctx.fillRect(0, 0, W, H); dctx.restore();
+}
 
 /* ---------- Décor statique : lampadaires, épaves, portails ---------- */
 const LAMPS = [], DECOR = [], GATES = [], FIRES = [];
@@ -3078,14 +3145,6 @@ function genBG(seed, cvs, s, mx, my) {
     if (!cen && R() < 0.45) { let fx = x0 + 6 + R() * (T - 12), fy = y0 + 6 + R() * (T - 12); b.strokeStyle = 'rgba(8,8,10,0.6)'; b.lineWidth = 0.7; b.beginPath(); b.moveTo(fx, fy); for (let j = 0; j < 4; j++) { fx = clamp(fx + (R() - 0.5) * 12, x0 + 5, x0 + T - 5); fy = clamp(fy + (R() - 0.5) * 12, y0 + 5, y0 + T - 5); b.lineTo(fx, fy); } b.stroke(); }
   });
   strokeAll(1.6, 'rgba(205,196,150,0.6)', [9, 9]);
-  // emplacements de pièges peints sur la route
-  TRAP_SLOTS.forEach(([c, r]) => {
-    const x = c * T, y = r * T;
-    b.fillStyle = 'rgba(214,184,92,0.07)'; b.fillRect(x + 5, y + 5, T - 10, T - 10);
-    b.strokeStyle = 'rgba(214,184,92,0.75)'; b.lineWidth = 1.4; b.setLineDash([4, 3]); b.strokeRect(x + 5.5, y + 5.5, T - 11, T - 11); b.setLineDash([]);
-    b.fillStyle = 'rgba(214,184,92,0.8)';
-    [[x + 5, y + 5], [x + T - 9, y + 5], [x + 5, y + T - 9], [x + T - 9, y + T - 9]].forEach(([px, py]) => b.fillRect(px, py, 4, 4));
-  });
   // gravats au sol
   DECOR.filter(d => d.kind === 'rubble').forEach(d => {
     for (let j = 0; j < 9; j++) { b.fillStyle = R() < 0.5 ? '#4a4944' : '#36352f'; b.fillRect(d.x + (R() - 0.5) * 24, d.y + (R() - 0.5) * 20, 2 + R() * 5, 2 + R() * 4); }
@@ -3105,24 +3164,51 @@ function genBG(seed, cvs, s, mx, my) {
   const lg = b.createRadialGradient(BX, BY, 30, BX, BY, Math.max(W, H) * 0.8);
   lg.addColorStop(0, 'rgba(255,226,170,0.05)'); lg.addColorStop(0.55, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,0.3)');
   b.fillStyle = lg; b.fillRect(-MX, -MY, AW, AH);
+  // V4.0 : lumière du jour (plus claire, plus chaude) ; le noir de la nuit est renforcé d'autant dans buildLights.
+  // Les emplacements sont peints après, pour garder leurs couleurs franches.
+  b.save(); b.setTransform(1, 0, 0, 1, 0, 0);
+  b.globalCompositeOperation = 'soft-light'; b.fillStyle = 'rgba(255,236,200,0.6)'; b.fillRect(0, 0, b.canvas.width, b.canvas.height);
+  b.globalCompositeOperation = 'screen'; b.fillStyle = 'rgba(255,214,150,0.09)'; b.fillRect(0, 0, b.canvas.width, b.canvas.height);
+  b.restore();
+  // emplacements de pièges peints sur la route
+  TRAP_SLOTS.forEach(([c, r]) => {
+    const x = c * T, y = r * T;
+    b.fillStyle = 'rgba(30,26,14,0.22)'; b.fillRect(x + 5, y + 5, T - 10, T - 10);
+    [['rgba(24,20,8,0.6)', 3], ['#e6c25e', 1.5]].forEach(([col, lw]) => { b.strokeStyle = col; b.lineWidth = lw; b.setLineDash([4, 3]); b.strokeRect(x + 5.5, y + 5.5, T - 11, T - 11); }); b.setLineDash([]);
+    [[x + 5, y + 5], [x + T - 9, y + 5], [x + 5, y + T - 9], [x + T - 9, y + T - 9]].forEach(([px, py]) => { b.fillStyle = 'rgba(24,20,8,0.6)'; b.fillRect(px - 0.7, py - 0.7, 5.4, 5.4); b.fillStyle = '#e6c25e'; b.fillRect(px, py, 4, 4); });
+  });
   // emplacements de tours : dalles béton balisées
   SLOTS.forEach(([c, r]) => {
     const x = c * T, y = r * T;
-    b.fillStyle = 'rgba(0,0,0,0.4)'; b.fillRect(x + 5, y + 6, T - 9, T - 9);
-    b.fillStyle = '#585a55'; b.fillRect(x + 4, y + 4, T - 8, T - 8);
-    b.strokeStyle = '#33342f'; b.lineWidth = 1; b.strokeRect(x + 4.5, y + 4.5, T - 9, T - 9);
+    b.fillStyle = 'rgba(0,0,0,0.45)'; b.fillRect(x + 5, y + 6.5, T - 8, T - 8);
+    const sg = b.createLinearGradient(x, y, x + T, y + T); sg.addColorStop(0, '#7f8078'); sg.addColorStop(1, '#62635c');
+    b.fillStyle = sg; b.fillRect(x + 4, y + 4, T - 8, T - 8);
+    b.strokeStyle = '#33342f'; b.lineWidth = 1.2; b.strokeRect(x + 4.5, y + 4.5, T - 9, T - 9);
     b.strokeStyle = 'rgba(120,120,110,0.5)'; b.beginPath(); b.moveTo(x + 9, y + 15); b.lineTo(x + 18, y + 13); b.moveTo(x + 24, y + 28); b.lineTo(x + 31, y + 25); b.stroke();
-    b.strokeStyle = '#d6b85c'; b.lineWidth = 2.2; const L = 7, m = 6;
-    [[x + m, y + m, 1, 1], [x + T - m, y + m, -1, 1], [x + m, y + T - m, 1, -1], [x + T - m, y + T - m, -1, -1]].forEach(([px, py, sx, sy]) => {
-      b.beginPath(); b.moveTo(px, py + sy * L); b.lineTo(px, py); b.lineTo(px + sx * L, py); b.stroke();
-    });
+    const L = 7, m = 6;
+    [['rgba(24,20,8,0.7)', 4], ['#e6c25e', 2.2]].forEach(([col, lw]) => { b.strokeStyle = col; b.lineWidth = lw;
+      [[x + m, y + m, 1, 1], [x + T - m, y + m, -1, 1], [x + m, y + T - m, 1, -1], [x + T - m, y + T - m, -1, -1]].forEach(([px, py, sx, sy]) => {
+        b.beginPath(); b.moveTo(px, py + sy * L); b.lineTo(px, py); b.lineTo(px + sx * L, py); b.stroke();
+      }); });
   });
 }
 
 /* ---------- Primitives ---------- */
 function ell(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); }
 function seg(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
-function shadowAt(x, y, rx) { ctx.fillStyle = 'rgba(0,0,0,0.4)'; ell(x + 2, PY(y) + 1, rx, rx * 0.45); ctx.fill(); }
+function shadowAt(x, y, rx, h) {
+  ctx.fillStyle = 'rgba(0,0,0,0.4)'; ell(x + 2, PY(y) + 1, rx, rx * 0.45); ctx.fill();
+  if (G.night < 0.5) sunShadow(x, y, rx, h || rx * 1.6);
+}
+// ombre du soleil : vient du haut à gauche, donc couchée vers le bas à droite
+function sunShadow(x, y, rx, h) {
+  const a = (0.5 - G.night) * 0.52; if (a <= 0.01) return;
+  const y0 = PY(y), L = h * 0.85, ux = 0.9, uy = 0.36;
+  ctx.fillStyle = `rgba(24,18,30,${a})`; ctx.beginPath();
+  ctx.moveTo(x - rx * 0.55 * uy, y0 + rx * 0.4); ctx.lineTo(x - rx * 0.55 * uy + L * ux, y0 + rx * 0.4 + L * uy);
+  ctx.quadraticCurveTo(x + (L + rx * 0.9) * ux, y0 + (L + rx * 0.9) * uy, x + rx * 0.55 * uy + L * ux, y0 - rx * 0.32 + L * uy);
+  ctx.lineTo(x + rx * 0.5 * uy, y0 - rx * 0.34); ctx.closePath(); ctx.fill();
+}
 function bag(x, sy) { ctx.fillStyle = '#a48f60'; ctx.strokeStyle = '#5c4e33'; ctx.lineWidth = 0.8; ell(x, sy, 4.4, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,238,196,0.2)'; ell(x - 0.8, sy - 1, 2.6, 1.2); ctx.fill(); }
 function bagRing(cx, cy, rad, rows, half) {
   const n = Math.max(8, Math.round(rad * 0.72));
@@ -3171,7 +3257,7 @@ function soldier(x, y, h, face, s, body) {
 /* ---------- Lampadaires, décor, portails ---------- */
 function drawLamp(l) {
   const x = l.x, y = l.y, top = PY(y, 32), ax = l.x + l.dc * 11, ay = PY(l.y + l.dr * 11, 32);
-  shadowAt(x, y, 3);
+  shadowAt(x, y, 3, 30);
   ctx.fillStyle = '#26282c'; ctx.fillRect(x - 2.2, PY(y, 3), 4.4, 3);
   ctx.strokeStyle = '#1c1e22'; ctx.lineWidth = 2.2; seg(x, PY(y), x, top + 1);
   ctx.strokeStyle = 'rgba(170,178,190,0.22)'; ctx.lineWidth = 0.6; seg(x - 0.6, PY(y, 3), x - 0.6, top + 2);
@@ -3191,12 +3277,12 @@ function drawDecor(d) {
     box3(x - hx * 0.55, x + hx * 0.55, y - hy * 0.5, y + hy * 0.5, 8, 13, '#1c1d20', '#5a3a28');
     ctx.fillStyle = '#121214'; ctx.fillRect(x - hx + 2, PY(y + hy, 3), 4, 3); ctx.fillRect(x + hx - 6, PY(y + hy, 3), 4, 3);
   } else if (d.kind === 'tree') {
-    shadowAt(x, y, 6);
+    shadowAt(x, y, 6, 26);
     ctx.strokeStyle = '#2c2318'; ctx.lineWidth = 2.6; seg(x, PY(y), x, PY(y, 26));
     ctx.lineWidth = 1.4;
     [[-9, 34, -4, 22], [8, 32, 3, 20], [-6, 30, 0, 28], [10, 26, 2, 16], [-11, 24, -1, 14]].forEach(([dx, h2, dx1, h1]) => seg(x + dx1, PY(y, h1), x + dx, PY(y, h2)));
   } else if (d.kind === 'firebarrel') {
-    shadowAt(x, y, 5);
+    shadowAt(x, y, 5, 11);
     ctx.fillStyle = '#5c3020'; ctx.fillRect(x - 4, PY(y, 11), 8, 11);
     ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x - 4, PY(y, 7.5), 8, 1.1); ctx.fillRect(x - 4, PY(y, 3.5), 8, 1.1); ctx.fillRect(x + 1.5, PY(y, 11), 2.5, 11);
     ctx.fillStyle = '#7a4128'; ctx.fillRect(x - 4, PY(y, 11), 1.4, 11);
@@ -3211,7 +3297,7 @@ function drawDecor(d) {
     for (let k = 0; k < 4; k++) { const p = (t * 0.6 + k * 0.25 + d.s) % 1; ctx.globalAlpha = 1 - p; ctx.fillRect(x + Math.sin(t * 2 + k * 3) * 3 * (0.5 + p), PY(y, 14 + p * 26), 1, 1); }
     ctx.globalAlpha = 1;
   } else if (d.kind === 'ruin') {
-    shadowAt(x, y - 2, 14);
+    shadowAt(x, y - 2, 14, 16);
     const hs = [15, 11, 17, 8, 13, 5], dir = d.rot ? 1 : -1, sx = x + dir * 14;
     // retour latéral (derrière), puis façade
     for (let k = 3; k >= 0; k--) { const y0 = y - 6 + k * 3.5, h = [13, 10, 6, 3][k]; box3(sx - 1.6, sx + 1.6, y0, y0 + 3.5, 0, h, '#4a3329', '#6a4d40'); }
@@ -3365,7 +3451,7 @@ function drawDitchFire(d) {
 function drawTower(d) {
   const x = d.x, y = d.y, lv = d.lv;
   const [ux, uy] = scrDir(d.ang), face = ux >= 0 ? 1 : -1;
-  shadowAt(x, y, 15);
+  shadowAt(x, y, 15, { sniper: 40, flamer: 22 }[d.type] || 13);
   if (d.type === 'mgnest' || d.type === 'mortar') {
     const rows = d.type === 'mgnest' ? 2 : 1;
     bagRing(x, y, 12, rows, 'back');
@@ -3711,6 +3797,7 @@ function drawBunker() {
   }
   const f = 23, H2 = HERO_H[lv], x0 = x - f, x1 = x + f, y0 = y - f, y1 = y + f;
   if (G.mods.claymore) [[x - 28, y - 8], [x + 28, y - 8]].forEach(([cx, cy]) => { const on = G.ms.clayCd <= 0; ctx.fillStyle = on ? '#4f6236' : '#2c3324'; ctx.fillRect(cx - 3, PY(cy, 5), 6, 4); ctx.fillStyle = on ? '#6a8048' : '#3a4230'; ctx.fillRect(cx - 3, PY(cy, 5), 6, 1); ctx.strokeStyle = '#1a1c16'; ctx.lineWidth = 0.6; seg(cx - 2, PY(cy, 1), cx - 3, PY(cy)); seg(cx + 2, PY(cy, 1), cx + 3, PY(cy)); });
+  if (G.night < 0.5) sunShadow(BX + 12, BY + 14, 26, H2 * 1.15);
   const bk = bunkerBody(lv);
   ctx.drawImage(bk.c, bk.L, bk.Tp, bk.w, bk.h);
   // modules à l'arrière du toit
@@ -4005,7 +4092,7 @@ function buildLights() {
   const w = Math.max(1, Math.ceil(cv.width / 2)), h = Math.max(1, Math.ceil(cv.height / 2));
   [LC, LMASK, GLOW].forEach(c => { c.width = w; c.height = h; });
   const m = LMASK.getContext('2d'), g = GLOW.getContext('2d'), s = VK / 2;
-  m.fillStyle = 'rgba(6,9,22,0.52)'; m.fillRect(0, 0, w, h);
+  m.fillStyle = 'rgba(6,9,22,0.66)'; m.fillRect(0, 0, w, h);
   const vg = m.createRadialGradient(w / 2, h * 0.48, Math.min(w, h) * 0.32, w / 2, h * 0.48, Math.hypot(w, h) * 0.58); vg.addColorStop(0, 'rgba(4,6,14,0)'); vg.addColorStop(1, 'rgba(4,6,14,0.3)'); m.fillStyle = vg; m.fillRect(0, 0, w, h);
   m.globalCompositeOperation = 'destination-out';
   const ox = VIEW.bx * VIEW.dpr / 2, oy = VIEW.by * VIEW.dpr / 2;
@@ -4200,7 +4287,9 @@ function draw() {
     const g = GATES[p.idx];
     ctx.fillStyle = 'rgba(225,215,185,0.9)'; ctx.font = '600 10px system-ui'; ctx.textAlign = 'center';
     const lx = clamp(g.x, 64, W - 64), ly = g.vertical ? (g.y < H / 2 ? PY(g.y, -18) : PY(g.y, 28)) : PY(g.y, 34);
-    ctx.fillText(`Route ${p.name} : vague ${p.opens}`, lx, ly);
+    const lab = `Route ${p.name} : vague ${p.opens}`, lw = ctx.measureText(lab).width;
+    ctx.fillStyle = 'rgba(14,16,17,0.78)'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(lx - lw / 2 - 6, ly - 10, lw + 12, 14, 7); else ctx.rect(lx - lw / 2 - 6, ly - 10, lw + 12, 14); ctx.fill();
+    ctx.fillStyle = 'rgba(232,222,190,0.95)'; ctx.fillText(lab, lx, ly);
   });
   groundT();
   if (G.placing) {
@@ -4224,8 +4313,7 @@ function draw() {
   }
   if (G.aim === 'arty') { ctx.fillStyle = 'rgba(255,80,50,0.9)'; ctx.font = '700 12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Touchez la zone à pilonner', W / 2, PY(H, -4)); }
   if (G.paused && G.mode === 'wave') {
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, cv.width, cv.height); screenT();
-    ctx.fillStyle = '#e6e2d6'; ctx.font = '700 22px system-ui'; ctx.textAlign = 'center'; ctx.fillText('PAUSE', W / 2, SH / 2);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(24,20,10,0.2)'; ctx.fillRect(0, 0, cv.width, cv.height);
   }
 }
 
@@ -4297,9 +4385,15 @@ panel.addEventListener('click', e => { const b = e.target.closest('[data-act]');
 $('weaponBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('placeBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('slotMenu').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); });
-['gates', 'gateTip', 'recap'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); }));
+['gates', 'gateTip', 'recap', 'pauseBar'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); }));
 $('bonusBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('overlay').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
+// curseurs des réglages
+$('overlay').addEventListener('input', e => {
+  const i = e.target.closest('input[data-set]'); if (!i) return;
+  SET[i.dataset.set] = +i.value; saveSet(); i.parentNode.querySelector('b').textContent = +i.value ? i.value + ' %' : 'coupé';
+  SND.init(); SND.level(); if (i.dataset.set === 'sfx') SND.play('click');
+});
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
   SND.init();
   if (b.dataset.tab === 'arbre') { openTree(null); return; }
@@ -4320,13 +4414,12 @@ $('btnWave').addEventListener('click', () => { SND.init(); startWave(); });
   };
   panel.addEventListener('touchend', end); panel.addEventListener('touchcancel', end);
 })();
-$('btnSpeed').addEventListener('click', () => { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; renderButtons(); });
-// pause : met le jeu en pause et ouvre le menu (reprendre, son) ; si déjà en pause sans menu, reprend
+$('btnSpeed').addEventListener('click', () => { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; SET.vitesse = G.speed; saveSet(); renderButtons(); });
+// pause : pendant l'assaut, le jeu se fige et la carte reste utilisable ; entre deux vagues, le bouton ouvre le menu
 $('btnPause').addEventListener('click', () => {
   SND.init();
-  if (G.mode === 'wave' && G.paused && $('overlay').classList.contains('hide')) { G.paused = false; renderButtons(); return; }
-  if (G.mode === 'wave') G.paused = true;
-  showOverlay('pause'); renderButtons();
+  if (G.mode !== 'wave') { showOverlay('pause'); return; }
+  G.paused = !G.paused; renderAll();
 });
 window.addEventListener('resize', fit);
 if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
@@ -4336,7 +4429,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && G &
    DEMARRAGE
    ========================================================= */
 loadMap('carrefour');
-treeInput();
+treeInput(); applySet();
 G = freshState();
 renderAll();
 showOverlay('title');
@@ -4345,7 +4438,7 @@ requestAnimationFrame(frame);
 
 // Accès pour les tests automatisés
 window.__DB = {
-  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, missionWon, setRules, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
+  get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,
 };
 })();
 </script>
