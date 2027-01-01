@@ -6,6 +6,7 @@ Une seule fonction, `api/scores.js`, hébergée sur Vercel, et une base Redis (U
 
 - `GET /api/scores?b=normal` : les dix meilleurs. Tableaux : `facile`, `normal`, `cauchemar`, et `j-AAAA-MM-JJ` pour un défi du jour. Avec `&n=PSEUDO&i=appareil`, la place de ce joueur.
 - `POST /api/scores` : `{ b, n, i, v, k }`, soit tableau, pseudo, numéro tiré au hasard sur l'appareil, vague atteinte, zombies abattus. Seul le meilleur score d'un pseudo sur un appareil est gardé.
+- `POST /api/scores` avec `{ act: "retrait", n, i, j }` : un joueur efface ses propres lignes.
 - `GET /api/scores?sante=1` : la base répond-elle ?
 
 **Ce qui est gardé** : pseudo, score, et un numéro tiré au hasard par le jeu. Ni adresse, ni courriel. Un défi du jour s'efface au bout de 60 jours.

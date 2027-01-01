@@ -2,7 +2,7 @@
    Base : Redis (Upstash) relié au projet Vercel. Un ensemble trié par tableau ; membre « PSEUDO|appareil », note = vague puis zombies abattus.
    Rien d'autre n'est gardé : ni adresse, ni courriel. */
 const { createHash, timingSafeEqual } = require('crypto');
-const { tableau, propre, interdit, possible } = require('./_regles.js');
+const { MODES, tableau, propre, interdit, possible } = require('./_regles.js');
 const E = process.env, cherche = re => { const k = Object.keys(E).find(x => re.test(x)); return k ? E[k] : ''; };
 const base = () => [cherche(/(^|_)(KV_REST_API_URL|REDIS_REST_URL)$/), cherche(/(^|_)(KV_REST_API_TOKEN|REDIS_REST_TOKEN)$/)];
 const PAS = 1e7, CLE = b => 'dernierbastion:' + b, note = (v, k) => v * PAS + Math.min(k, PAS - 1), lit = n => [Math.floor(n / PAS), n % PAS];
@@ -41,6 +41,11 @@ module.exports = async (req, res) => {
     if (req.method !== 'POST') return dire(405, { err: 'methode' });
     let d = req.body; if (typeof d === 'string' || Buffer.isBuffer(d)) { try { d = JSON.parse(String(d)); } catch (e) { d = null; } } if (!d || typeof d !== 'object') return dire(400, { err: 'illisible' });
     const b = tableau(d.b);
+    // un joueur se retire : son numéro d'appareil suffit, lui seul le connaît
+    if (d.act === 'retrait') {
+      const n = propre(d.n); if (trop('r' + qui, 10, 60)) return dire(429, { err: 'trop' }); if (!n || !/^[a-z0-9]{8,16}$/.test(d.i || '')) return dire(400, { err: 'appareil' });
+      const L = MODES.concat((Array.isArray(d.j) ? d.j : []).slice(0, 12).map(x => tableau(x)).filter(x => x && x[0] === 'j')); return dire(200, { retire: (await redis(L.map(x => ['ZREM', CLE(x), n + '|' + d.i]))).reduce((a, x) => a + x, 0) });
+    }
     // gérant : voir les lignes complètes, en effacer une ; clé choisie par Renan dans Vercel
     if (d.act) {
       if (trop('c' + qui, 8, 600)) return dire(429, { err: 'trop' }); if (!E.CLE_GERANT || !egal(d.cle || '', E.CLE_GERANT)) return dire(403, { err: 'cle' }); VUS.delete('c' + qui); if (!b) return dire(400, { err: 'tableau' });

@@ -19,6 +19,7 @@ require('./serveur_local.js')(0, async (port, fin) => {
   let c = 0; for (let i = 0; i < 16; i++) if ((await post({ b: 'facile', n: 'Vite', i: 'appareil04', v: 3, k: s(3) }, '9.9.9.9'))[0] === 429) c++; ok(c === 4, 'au-delà de douze envois par minute, le service refuse ' + c);
   r = await post({ act: 'liste', b: 'normal', cle: 'mauvaise' }); ok(r[0] === 403, 'mauvaise clé de gérant refusée'); r = await post({ act: 'liste', b: 'normal', cle: 'gerant-essai' }); const m = r[1].lignes[0][1]; ok(r[1].lignes.length === 31 && m.includes('|'), 'gérant : lignes complètes');
   r = await post({ act: 'efface', b: 'normal', membre: m, cle: 'gerant-essai' }); const q = await get('b=normal'); ok(r[1].efface === 1 && q[1].n === 30, 'gérant : une ligne effacée');
+  await post({ b: 'facile', n: 'Léa', i: 'appareil05', v: 4, k: s(4) }); await post({ b: jour, n: 'Léa', i: 'appareil05', v: 4, k: s(4) }); r = await post({ act: 'retrait', n: 'Léa', i: 'appareil06', j: [jour] }); ok(r[1].retire === 0, "un autre appareil ne peut pas retirer un joueur"); r = await post({ act: 'retrait', n: 'léa', i: 'appareil05', j: [jour, 'j-2020-01-01'] }); ok(r[1].retire === 2, 'un joueur se retire de tous les tableaux');
   await fetch(U + '?essai=panne'); r = await get('b=normal'); ok(r[0] === 503 && r[1].err === 'base', 'base en panne : réponse propre'); await fetch(U + '?essai=ok');
   console.log(`\n${bons}/${bons + rates} vérifications réussies`); fin(); process.exit(rates ? 1 : 0);
 });
