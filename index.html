@@ -5030,7 +5030,7 @@ function showOverlay(kind) {
       `<button class="big" data-act="sBack">Reprendre à l'aube de la vague ${G.wave}</button><button class="big alt" data-act="sBack" data-inv="1">Reprendre, bastion invincible</button><button class="big alt" data-act="quit">Quitter</button>`;
   } else if (kind === 'victory') {
     h += `<h1>VICTOIRE</h1><div class="sub">Vague ${VICTORY} tenue ${G.daily ? 'au défi du jour' : 'en ' + DIFF[G.diff].name + (G.menace ? ', Menace ' + G.menace : '')}${G.daily ? '' : ', ' + mapName(G.map)}. Le bastion tient toujours.</div>` +
-      `<p>La partie peut continuer en mode infini : les hordes ne s'arrêtent plus, seul compte votre record. S'ouvrent maintenant les <b>renforts</b> à appeler la nuit, les <b>doctrines</b> sans fin et les <b>cartes d'élite</b>, une nuit sur deux.</p>` +
+      `<p>La partie peut continuer en mode infini : les hordes ne s'arrêtent plus, seul compte votre record. S'ouvrent maintenant les <b>renforts</b> à appeler la nuit, les <b>doctrines</b> sans fin et les <b>cartes d'élite</b>, toutes les trois vagues.</p>` +
       insLine() + `<button class="big" data-act="endless">Continuer en mode infini</button><div class="row2"><button class="big alt" data-act="new">Nouvelle partie</button><button class="big alt" data-act="share">Partager</button></div>` +
       (!G.daily && G.diff !== 'facile' && META.menace > G.menace ? `<div class="rec">Nouveau niveau de menace disponible au lancement d'une partie : ${MENACE[META.menace - 1].name}.</div>` : '') + (rt ? `<div class="rec">Records · ${rt}</div>` : '');
   } else if (kind === 'camp') {
