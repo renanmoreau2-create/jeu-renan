@@ -8474,7 +8474,7 @@ treeInput(); applySet();
 G = freshState();
 document.body.classList.add('accueil'); fit(); startDemo();
 renderAll();
-showOverlay('title');
+showOverlay('title'); scEnvoyer();      // un score resté en attente part dès l'ouverture
 lienRecu(); window.addEventListener('hashchange', lienRecu);
 requestAnimationFrame(frame);
 
