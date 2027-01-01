@@ -819,6 +819,30 @@
   button.tube.fin{cursor:pointer;text-align:center}button.tube.fin ol{--p:min(1.800px,calc((100vw - 98px)/170));max-width:330px;margin:4px auto 0;text-align:left}button.tube.fin small{display:block;margin-top:4px;font-size:12.500px;color:#c9b890;text-decoration:underline;text-underline-offset:3px}button.tube.fin:active{filter:brightness(1.15)}
   .choix.q4{grid-template-columns:repeat(4,1fr)}.choix.q4 button{font-size:13px}.ov .sct{margin:8px 0 0}.lien{background:none;color:var(--gold1);font-weight:700;font-size:12.500px;text-decoration:underline;text-underline-offset:3px;padding:6px 4px}.lien.warn{color:#f0a08a}
   .scp{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}.scp b{color:var(--txt)}.ov .fil{height:1px;background:#2a2f32;margin:16px 0 4px}#scMsg{margin-top:9px}
+  /* succès (V6.3) : médailles en métal, vignettes tirées du jeu */
+  .su-m{--c:#b87a48;--h:#e3b183;--o:#6d4223;position:relative;flex:0 0 auto;display:block;width:54px;height:54px;padding:3px;border-radius:13px;background:linear-gradient(145deg,var(--h),var(--c) 42%,var(--o));box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+  .su-m.t2{--c:#a5b0b8;--h:#eef3f6;--o:#5c676f}.su-m.t3{--c:#dcab3c;--h:#ffe9a6;--o:#87601a}.su-m.t4{--c:#79c9dc;--h:#e9fbff;--o:#2f7088}
+  .su-m>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:10px;overflow:hidden;color:#fff3d0;background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.3),transparent 62%),var(--b);box-shadow:inset 0 0 0 1px rgba(0,0,0,.45),inset 0 -8px 14px rgba(0,0,0,.35)}
+  .su-m img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}.su-m svg{width:60%;height:60%}.su-m .q{font-size:26px;font-weight:800;color:#8b9398}
+  .su-m em{position:absolute;right:-3px;bottom:-3px;padding:1px 5px;border-radius:7px;background:#15181a;border:1px solid var(--c);color:var(--h);font:800 10px/1.35 Inter,system-ui,sans-serif;font-style:normal}
+  .su-m.non{background:#2f3538;box-shadow:inset 0 0 0 1px #434b50}.su-m.non>span{background:#23282b}.su-m.non img,.su-m.non svg{filter:grayscale(1) brightness(.62) contrast(.9)}.su-m.non em{border-color:#4a5257;color:#8f979b}
+  .su-t{display:flex;align-items:baseline;gap:5px;margin:2px 0 7px;font-size:14px;color:var(--mute)}.su-t b{font-size:24px;color:var(--gold1)}.su-t span{margin-left:auto;font-weight:700;color:var(--txt)}
+  .su-b{display:block;height:5px;margin-top:6px;border-radius:3px;background:#14181a;overflow:hidden}.su-b i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#b98f35,#f0cf74)}.su-b.gr{height:8px;margin:0;border-radius:4px}
+  .su-g{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 12px;font-size:12px;color:var(--mute)}.su-g span{--c:#b87a48;display:flex;align-items:center;gap:5px}.su-g .t2{--c:#a5b0b8}.su-g .t3{--c:#dcab3c}.su-g .t4{--c:#79c9dc}.su-g i{width:9px;height:9px;border-radius:3px;background:var(--c)}.su-g b{color:var(--txt)}
+  .su-c{display:flex;align-items:center;gap:9px;margin:18px 0 4px;text-align:left;font-size:13px;font-weight:700;color:var(--txt)}.su-c:before{content:"";width:4px;height:15px;border-radius:2px;background:var(--b)}
+  .su-l{display:flex;align-items:center;gap:12px;padding:9px 0;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)}.su-l>div{flex:1;min-width:0}.su-l b{display:block;font-size:14.500px;line-height:1.2;color:#b4b9b6}.su-d{display:block;margin-top:2px;font-size:12.500px;line-height:1.38;color:#a2a79f}.su-l small{display:block;margin-top:4px;font-size:11.500px;color:#8d9491}
+  .su-l.ok b{color:var(--gold1)}.su-l.ok .su-d{color:#c9c5b8}.su-r{flex:0 0 auto;align-self:flex-start;margin-top:3px;font-size:11.500px;font-weight:700;color:#7f8784}.su-l.ok .su-r{color:#b87a48}.su-l.ok.t2 .su-r{color:#c3ccd2}.su-l.ok.t3 .su-r{color:#e6b94d}.su-l.ok.t4 .su-r{color:#8fd9ea}
+  .su-p{margin:12px 0 4px}.su-p>span{display:block;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--gold1)}.su-p>div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px}.su-p>div>span{display:flex;flex-direction:column;align-items:center;width:74px}.su-p small{margin-top:6px;font-size:11px;line-height:1.2;color:#c9c5b8;text-align:center}
+  #suBulle{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 104px);z-index:80;display:flex;align-items:center;gap:13px;box-sizing:border-box;width:min(348px,calc(100vw - 24px));padding:11px 15px 11px 11px;border-radius:17px;pointer-events:none;background:linear-gradient(180deg,#2c3235,#1a1e20);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 14px 34px rgba(0,0,0,.65);opacity:0;visibility:hidden;transform:translate(-50%,-26px) scale(.96);transition:opacity .28s,transform .42s cubic-bezier(.2,1.25,.35,1),visibility 0s .3s}
+  #suBulle.haut{top:calc(env(safe-area-inset-top,0px) + 12px)}#suBulle.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}#suBulle>div{min-width:0}
+  #suBulle small{display:block;font-size:11.500px;font-weight:700;color:#d8b65e}#suBulle b{display:block;margin-top:1px;font-size:16px;line-height:1.2;color:#fbf5e2}#suBulle p{margin:3px 0 0;font-size:12.500px;line-height:1.3;color:#bdbbae}
+  #suBulle .su-m{overflow:visible}#suBulle.on .su-m>span:after{content:"";position:absolute;inset:3px;border-radius:10px;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.75) 50%,transparent 62%) no-repeat 170% 0/220% 100%;animation:suLuit 1.1s .35s ease-out both}
+  @keyframes suLuit{from{background-position:170% 0}to{background-position:-90% 0}}
+  @media (min-width:900px){#suBulle,#suBulle.haut{left:auto;right:20px;top:auto;bottom:104px;transform:translateY(26px)}#suBulle.on{transform:none}}
+  @media (prefers-reduced-motion:reduce){#suBulle{transition:opacity .2s}#suBulle.on .su-m>span:after{animation:none;opacity:0}}
+  @media (max-width:360px){.su-m{width:48px;height:48px}.su-l{gap:10px}}
+  /* longs écrans : le contenu s'efface sous les deux boutons du haut au lieu de passer derrière */
+  .coins:before{content:"";position:absolute;left:-11px;right:-11px;top:-10px;height:56px;background:linear-gradient(180deg,#1b1f22 66%,rgba(27,31,34,0));opacity:0;transition:opacity .15s;pointer-events:none}.ov.defile .coins:before{opacity:1}.coins .hp{position:relative;right:auto;top:auto}
 </style>
 </head>
 <body>
@@ -832,7 +856,8 @@
   </header>
   <div id="stage">
     <canvas id="cv"></canvas>
-    <div id="toast"></div>
+    <div id="suBulle" role="status" aria-live="polite"></div>
+<div id="toast"></div>
     <div id="bonusBar"></div>
     <button id="zoomReset" class="hide" aria-label="Revenir à la vue entière de la carte" title="Vue entière"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#e2cd8a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="compass" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" fill="rgba(16,18,20,.86)" stroke="#5a4f30" stroke-width="1.5"/><circle cx="24" cy="24" r="15" fill="none" stroke="#2f3437" stroke-width="1"/><path d="M24 3.5v4M24 40.5v4M3.5 24h4M40.5 24h4" stroke="#5a4f30" stroke-width="1.4"/><path d="M24 11.5 27.2 24 24 22 20.8 24z" fill="#e2cd8a"/><path d="M24 36.5 20.8 24 24 26 27.2 24z" fill="#6b716b"/><circle cx="24" cy="24" r="1.8" fill="#16181a" stroke="#e2cd8a" stroke-width="1"/><g font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle" fill="#a59f8b" font-size="7.5"><text x="24" y="10" fill="#e2cd8a">N</text><text x="24" y="44.2">S</text><text x="41" y="26.7">E</text><text x="7" y="26.7">O</text></g></svg></div>
@@ -935,21 +960,6 @@ function makeMz(menace, daily) {
   if (daily) dailyMod(daily).apply(m);
   return m;
 }
-/* Défis secondaires : objectifs précis, récompensés une fois en insignes */
-const GOALS = [
-  { id: 'win_n', name: 'Tenir 25 vagues en Normal ou plus', ins: 10 },
-  { id: 'win_c', name: 'Tenir 25 vagues en Cauchemar', ins: 20 },
-  { id: 'no_sniper', name: "Gagner (Normal ou plus) sans poser de tireur d'élite", ins: 12 },
-  { id: 'no_repair', name: 'Gagner (Normal ou plus) sans aucune réparation du bastion', ins: 12 },
-  { id: 'boss_flame', name: 'Achever une Abomination au lance-flammes', ins: 8 },
-  { id: 'early10', name: 'Appeler 10 vagues en avance dans une même partie', ins: 6 },
-  { id: 'perfect8', name: 'Tenir 8 vagues de suite sans perdre un seul PV', ins: 8 },
-  { id: 'glock8', name: "Atteindre la vague 8 sans acheter d'arme", ins: 6 },
-  { id: 'menace3', name: 'Gagner en Menace 3 ou plus', ins: 15 },
-  { id: 'daily', name: 'Terminer un défi du jour', ins: 5 },
-  { id: 'sv6', name: 'Réunir 6 rescapés dans une même partie', ins: 8 },
-  { id: 'sv25', name: 'Sauver 25 rescapés en tout', ins: 12 },
-];
 // bestiaire : éliminations cumulées, trois paliers par zombie
 const KMARK = { walker: [100, 1000, 5000], runner: [100, 1000, 5000], crawler: [60, 600, 3000], bloater: [40, 400, 2000], armored: [50, 500, 2500], spitter: [40, 400, 2000], screamer: [20, 200, 1000], brute: [5, 50, 250], boss: [1, 10, 40] }, KINS = [2, 4, 8];
 function flushKills() {
@@ -958,12 +968,6 @@ function flushKills() {
   Object.keys(G.kz).forEach(t => { const a = K[t] || 0, b = a + G.kz[t]; K[t] = b; any = true; (KMARK[t] || []).forEach((m, i) => { if (a < m && b >= m) { META.ins += KINS[i]; G.insRun += KINS[i]; msg.push(`${fmt(m)} ${ZT[t].name}${m > 1 ? 's' : ''}, +${KINS[i]} insignes`); } }); });
   G.kz = {}; if (any) saveMeta();
   if (msg.length) setTimeout(() => { toast('Bestiaire : ' + msg.slice(0, 2).join(' · ') + '.', 3600); SND.play('carte', null, { v: 0.94 }); }, 5200);
-}
-function completeGoal(id) {
-  if (META.done[id] || (G && G.sand)) return;
-  const g = GOALS.find(x => x.id === id); if (!g) return;
-  META.done[id] = true; META.ins += g.ins; if (G) G.insRun += g.ins; saveMeta();
-  setTimeout(() => { toast(`Objectif atteint : ${g.name}. +${g.ins} insignes`, 3800); SND.play('carte', null, { v: 1.12 }); }, 400);
 }
 const PERKS = {
   tresor:   { name: 'Trésor de guerre', desc: r => `+${100 * r} d'argent au départ`, cost: [4, 8, 14] },
@@ -1451,21 +1455,21 @@ const FREE_WAVES = 25;
    hide : nœuds de l'arbre absents de la mission (avec tout ce qui en dépend) ;
    arsenal : la seule tour permise dans le défi « Arsenal unique ». */
 const MISSIONS = [
-  { id: 'm1', n: 1, name: 'Le poste avancé', map: 'poste', waves: 12, eff0: 1, pace: 1.35, money: 400, hp: 0.98,
+  { id: 'm1', n: 1, name: 'Le poste avancé', map: 'poste', waves: 12, eff0: 1, pace: 1.35, money: 400, hp: 0.98, genie: 0.7, seul: 1.5,
     relief: { 7: 0.84, 8: 0.82, 9: 0.92, 10: 1.05, 11: 1.12, 12: 1.05 },
     opens: { N: 1, E: 6 }, types: { walker: 1, runner: 3, crawler: 6, bloater: 9 }, boss: { 12: 1 },
     nuits: { 4: { meteo: 'lune' }, 7: { meteo: 'pluie' }, 9: { horde: 'ruee' }, 11: { meteo: 'brume' } },
     hide: ['mortar', 'ditch', 'flamer', 'casemate', 'mMg', 'mFlame', 'mRock', 'benelli', 'scar', 'minimi'], arsenal: 'mgnest',
     brief: "Un poste isolé au nord de la ville. Une longue route qui serpente, puis une deuxième par l'est à la vague 6.",
     news: ["Nid de mitrailleuse, tireur d'élite, barbelés et mines", 'Coureurs, Rampants, puis Bouffis', 'Une Abomination à la dernière vague'] },
-  { id: 'm2', n: 2, name: 'La raffinerie', map: 'raffinerie', waves: 14, eff0: 3, pace: 1.7, money: 700, hp: 1.0,
+  { id: 'm2', n: 2, name: 'La raffinerie', map: 'raffinerie', waves: 14, eff0: 3, pace: 1.7, money: 700, hp: 1.0, seul: 1.6,
     relief: { 8: 0.68, 9: 0.85, 10: 0.9, 11: 1.1, 12: 1.15, 13: 1.2, 14: 1.1 },
     opens: { O: 1, E: 1, S: 7 }, types: { walker: 1, runner: 1, crawler: 2, bloater: 4, armored: 5, spitter: 8 }, boss: { 7: 1, 14: 2 },
     nuits: { 4: { meteo: 'brume' }, 6: { horde: 'rampe' }, 9: { meteo: 'pluie' }, 10: { horde: 'blindee' }, 12: { meteo: 'gel' }, 13: { horde: 'acide' }, 14: { meteo: 'orage' } },
     hide: ['flamer', 'blinde', 'mFlame', 'mRock', 'm2flame'], arsenal: 'mortar',
     brief: "La raffinerie tient la seule réserve de carburant. Deux routes dès le départ, une troisième par le sud à la vague 7.",
     news: ['Mortier, fossé et Bunker à étage', 'Blindés, puis Cracheurs', 'Deux Abominations à la dernière vague'] },
-  { id: 'm3', n: 3, name: 'Le carrefour', map: 'carrefour', waves: 15, eff0: 4, pace: 2.0, money: 1000, hp: 0.64,
+  { id: 'm3', n: 3, name: 'Le carrefour', map: 'carrefour', waves: 15, eff0: 4, pace: 2.0, money: 1000, hp: 0.64, seul: 1.25,
     relief: { 8: 0.92, 9: 1.05, 10: 1.2, 11: 1.25, 12: 1.2, 13: 1.35, 14: 1.4, 15: 1.3 },
     opens: { N: 1, S: 3, E: 7 }, types: { walker: 1, runner: 1, crawler: 1, bloater: 2, armored: 3, spitter: 5, screamer: 8, brute: 10 }, boss: { 8: 1, 12: 2, 15: 3 },
     nuits: { 4: { meteo: 'gel' }, 5: { horde: 'ruee' }, 7: { meteo: 'lune' }, 9: { horde: 'bouffis' }, 10: { meteo: 'brume' }, 11: { horde: 'blindee' }, 13: { meteo: 'pluie', horde: 'hurle' }, 14: { horde: 'acide' }, 15: { meteo: 'orage' } },
@@ -1528,8 +1532,8 @@ const MIS = id => MISSIONS.find(m => m.id === id);
 const curMission = () => G && G.mission ? MIS(G.mission.id) : null;
 const zFrom = k => { const M = curMission(); return M ? (M.types[k] != null ? M.types[k] : 999) : ZT[k].from; };
 const bossCount = w => { const M = curMission(); return M ? (M.boss[w] || 0) : w % 6 ? 0 : w <= 18 ? w / 6 : 3 + Math.floor((w - 24) / 12); };      // ensuite, une Abomination de plus toutes les douze nuits
-// défi Génie (aucune tour) : hordes 15 % moins résistantes pour rester faisable
-const hpMul = () => { const M = curMission(); return M ? M.hp * (G.mission.ch === 'genie' ? 0.85 : 1) : DIFF[G.diff].hp; };
+// défi Génie (aucune tour) : hordes 15 % moins résistantes pour rester faisable, et 150 d'argent de plus au départ ; une seule sorte de tour (offerte) : hordes plus dures
+const hpMul = () => { const M = curMission(); return M ? M.hp * (G.mission.ch === 'genie' ? M.genie || 0.85 : G.mission.ch === 'arsenal' ? M.seul || 1 : 1) : DIFF[G.diff].hp; };
 // en mission, l'Abomination pèse moins dans le budget de la vague : la pression vient des hordes, pas d'un seul monstre
 const bossK = () => { const M = curMission(); return M ? (M.bossK || 0.55) : 1; };
 let BRIEF = { id: 'm1', ch: null };
@@ -1840,6 +1844,7 @@ const SYN = (() => {
   const touche = () => { const x = silence(0.07); mix(x, osc(0.07, t => 620 + 420 * Math.exp(-t * 90), 0.0008, 0.04), 0, 0.7); mix(x, tick(2600, 0.008, 1.5), 0, 0.5); return norm(x, 1); };
   const piece = () => { const x = silence(0.42); [[1318.5, 0], [1975.5, 0.065]].forEach(([f, t]) => { mix(x, osc(0.34, f, 0.001, 0.3), t, 0.55); mix(x, osc(0.24, f * 2.76, 0.001, 0.09), t, 0.2); }); mix(x, tick(4200, 0.008, 3), 0, 0.5); return norm(x, 1); };
   const pose = () => { const x = silence(0.62); [[0, 1], [0.13, 0.85]].forEach(([t, g]) => { mix(x, osc(0.2, q => 165 + 170 * Math.exp(-q * 45), 0.001, 0.07), t, g * 0.8); mix(x, tick(1250, 0.03, 1.4), t, g * 2.2); }); mix(x, filt(noise(0.34, 0.004, 0.2), 'bp', 900, 0.6), 0.26, 2.2); mix(x, osc(0.2, 92, 0.002, 0.12), 0.26, 0.7); return sat(norm(x, 1), 1.5); };
+  const succes = () => { const x = silence(1.7); mix(x, tick(3400, 0.02, 3), 0, 0.5); mix(x, tick(5200, 0.014, 4), 0.022, 0.35); [[587.3, 0.05], [880, 0.17], [1174.7, 0.31]].forEach(([f, t]) => { mix(x, osc(1.1, f, 0.004, 0.95), t, 0.42); mix(x, osc(0.7, f * 2.01, 0.003, 0.42), t, 0.14); mix(x, osc(0.4, f * 3.02, 0.002, 0.2), t, 0.05); }); return norm(x, 1); };
   const progres = () => { const x = silence(0.7); for (let i = 0; i < 5; i++) mix(x, tick(2300 + i * 260, 0.012, 3), i * 0.042, 0.45); [[659.3, 0.2], [987.8, 0.3]].forEach(([f, t]) => { mix(x, osc(0.4, f, 0.003, 0.34), t, 0.5); mix(x, osc(0.4, f * 2, 0.003, 0.16), t, 0.16); }); return norm(x, 1); };
   const refus = () => { const x = silence(0.26); [0, 0.11].forEach(t => mix(x, filt(osc(0.1, 208, 0.004, 0.16, 'sq'), 'lp', 2400), t, 0.8)); return norm(x, 1); };
   const carte = () => { const x = silence(0.8); mix(x, filt(noise(0.24, 0.05, 0.2), 'bp', t => 1900 + 15000 * t, 1.1), 0, 1.1); [[783.99, 0.12], [1174.7, 0.2], [1568, 0.28]].forEach(([f, t]) => mix(x, osc(0.5, f, 0.004, 0.42), t, 0.3)); return norm(x, 1); };
@@ -1931,7 +1936,7 @@ const SYN = (() => {
   const litLaser = () => { const L = 1.6, x = silence(L); [[220, 0.5], [331.25, 0.34], [882.5, 0.2]].forEach(([f, g]) => { let p = 0; mix(x, gen(L, t => { p += f / sr; p -= Math.floor(p); return (p * 2 - 1) * (0.72 + 0.28 * Math.sin(TAU * 25 * t)); }), 0, g); }); filt(x, 'bp', 1150, 0.7); mix(x, loop(filt(gen(L + 0.3, nz), 'hp', 3800), 0.3), 0, 0.12); return norm(x, 0.8); };
   // liste : nom → [nombre de variantes, fabrique, fréquence d'échantillonnage]. L'ordre est celui de la fabrication.
   const LISTE = [
-    ['touche', 1, touche], ['piece', 1, piece], ['pose', 1, pose], ['refus', 1, refus], ['progres', 1, progres],
+    ['touche', 1, touche], ['piece', 1, piece], ['pose', 1, pose], ['refus', 1, refus], ['progres', 1, progres], ['succes', 1, succes],
     ['mPince', 5, i => pince(NOTES.mPince[i])], ['mNappe', 3, i => nappe(NOTES.mNappe[i]), SB], ['mCello', 3, i => violoncelle(NOTES.mCello[i]), SB], ['mPiano', 5, i => feutre(NOTES.mPiano[i])], ['mLame', 2, i => lame(NOTES.mLame[i]), SB],
     ['mPique', 3, i => piqueA(NOTES.mPique[i])], ['mBasse', 3, i => sourde(NOTES.mBasse[i])], ['mPeau', 2, peau], ['mBidon', 2, bidon], ['mTic', 1, aiguille], ['mFremir', 2, i => fremir(NOTES.mFremir[i])], ['mCorne', 1, i => corne(NOTES.mCorne[i]), SB],
     ['corbeau', 2, corbeau], ['moineau', 2, moineau],
@@ -1952,7 +1957,7 @@ const SYN = (() => {
 /* volume, écart minimal entre deux déclenchements (s), priorité, variation de hauteur */
 const MIX = {
   touche: [0.20, 0.03, 2, 0.04], piece: [0.20, 0.06, 2, 0.02], pose: [0.36, 0.1, 2, 0.05], refus: [0.23, 0.15, 2, 0],
-  progres: [0.25, 0.15, 2, 0.01], carte: [0.25, 0.2, 2, 0.01], pistolet: [0.324, 0.06, 1, 0.06], pm: [0.305, 0.05, 1, 0.06],
+  succes: [0.3, 0.5, 3, 0], progres: [0.25, 0.15, 2, 0.01], carte: [0.25, 0.2, 2, 0.01], pistolet: [0.324, 0.06, 1, 0.06], pm: [0.305, 0.05, 1, 0.06],
   mitr: [0.225, 0.045, 0, 0.09], fusil: [0.269, 0.055, 1, 0.06], lourd: [0.363, 0.08, 1, 0.06], pompe: [0.351, 0.1, 1, 0.05],
   precision: [0.380, 0.09, 1, 0.06], tube: [0.376, 0.08, 1, 0.06], roquette: [0.254, 0.09, 1, 0.08], mortier: [0.272, 0.09, 1, 0.08],
   boum: [0.646, 0.07, 2, 0.08], mine: [0.452, 0.06, 1, 0.1], chair: [0.16, 0.05, 0, 0.16], plainte: [0.27, 0.2, 1, 0.07], cri: [0.24, 1.4, 2, 0.06],
@@ -2427,6 +2432,7 @@ function endWave() {
   if (G.trk.streak >= 8) completeGoal('perfect8');
   if (G.wave >= 8 && !WEAPONS.some(x => x.cost && G.weapons[x.id].owned)) completeGoal('glock8');
   if (victory && G.mission) missionWon();
+  succesAube(victory);
   if (victory && !G.mission) {
     const hard = G.diff !== 'facile';
     if (hard) completeGoal('win_n');
@@ -2536,7 +2542,7 @@ function kill(z, reward) {
   z.dead = true;
   if (!z.counted) { z.counted = true; G.depthSum += Math.min(1, z.d / z.path.total); G.depthN++; }
   if (reward) { G.money += z.reward; G.gainW += z.reward; if (z.reward >= 100) gainText(z.x, z.y - 10, z.reward); }
-  if (!G.demo) { G.kz[z.type] = (G.kz[z.type] || 0) + 1; G.tues++; }
+  if (!G.demo) { G.kz[z.type] = (G.kz[z.type] || 0) + 1; G.tues++; if (!G.sand) succesMort(z); }
   if (z.rev && reward) toast(`${z.rev.n} repose enfin. +${fmt(z.reward)}`, 2600);
   G.killed++; SND.play('chair', z.x, { v: clamp(9 / z.r, 0.5, 1.4), g: Z0.boss ? 3 : 1 });
   if (!G.demo && z.type === 'boss' && reward && SRC && (SRC === G.st.flame || (SRC === G.st.hero && WBY[G.equipped].kind === 'flame') || G.defs.some(d => d.type === 'flamer' && d.st === SRC))) completeGoal('boss_flame');
@@ -2698,13 +2704,13 @@ function flameFx(x, y, ang, range, half, h0) {
   }
 }
 function explode(x, y, r, dmg, ap, burn, small) {
-  EXPL = { x, y };
+  if (!BOUM++) BOUMN = 0; EXPL = { x, y };
   for (const z of G.zombies) {
     if (z.dead) continue;
     const d = Math.hypot(z.x - x, z.y - y);
     if (d <= r + z.r) { hurt(z, dmg * (1 - 0.5 * Math.min(1, d / r)), ap); if (burn && !z.dead) setBurn(z, burn, 3); }
   }
-  EXPL = null;
+  EXPL = null; BOUM--;
   explodeFx(x, y, r, burn);
   if (!small) { G.shake = Math.min(9, G.shake + r / 25); SND.play(r < 46 ? 'mine' : 'boum', x, { v: clamp(Math.sqrt((r < 46 ? 42 : 62) / r), 0.72, 1.25), g: clamp(r / (r < 46 ? 42 : 62), 0.75, 1.3) }); }
   scorch(x, y, r * 0.55);
@@ -2996,7 +3002,7 @@ function gameOver() {
   G.bossLeft = boss ? boss.hp / boss.maxHp : 0;
   G.mode = 'over'; flushKills();
   if (G.daily) { recordDaily(); completeGoal('daily'); }
-  recordBest(); scNoter(); if (SC().n) scSuite();
+  recordBest(); succesFin(); scNoter(); if (SC().n) scSuite();
   if (!G.sand) dropSave(slotOf(G)); else if (G.snap) try { localStorage.setItem(SAVE_KEYS.sable, G.snap); } catch (e) { /* stockage plein */ }
   explodeFx(BX, BY, 70, true); G.shake = 10; SND.play('boum', BX, { v: 0.75, g: 1.3 }); SND.play('defaite');
   const g = G; setTimeout(() => { if (G === g && G.mode === 'over') showOverlay(G.sand ? 'sfin' : 'over'); }, 900);
@@ -3098,7 +3104,7 @@ function nodeReqs(n) {
 const franchi = id => owned(NODE[id]) || (G.ban.has(id) && (!NODE[id].parent || franchi(NODE[id].parent)));
 function nodeAvailable(n) {
   if (owned(n)) return false;
-  if (G.ban && G.ban.has(n.id)) return false;
+  if ((G.ban && G.ban.has(n.id)) || hiddenNode(n)) return false;
   if (n.kind === 'doct') return apres();
   if (n.id !== ROOT && !rootOwned()) return false;
   return nodeReqs(n).every(([id, lv]) => nodeLevel(NODE[id]) >= lv);
@@ -3121,7 +3127,7 @@ function buyNode(id) {
   else if (n.kind === 'bonus') { G.bonus[n.ref] = 1; }
   else if (n.kind === 'bunker') { const old = bunkerMax(); G.bunkerLv = n.ref; G.hp += bunkerMax() - old; }
   else { G.mods[n.ref] = 1; if (EN_IDS.includes(n.ref)) enLivre(n.ref, c0, s0); }
-  SND.play('progres');
+  succesAchat(); SND.play('progres');
   const opened = TREE.filter(x => nodeAvailable(x) && nodeReqs(x).some(([p]) => p === id));
   toast(`Débloqué : ${nodeName(n)}.` + (opened.length ? ` Ouvre : ${opened.map(shortName).join(', ')}.` : ''), 3200);
   if (!avant && apres()) { toast('Arbre complet. Renforts de nuit et doctrines sans fin sont ouverts.', 4600); SND.play('victoire', null, { g: 0.5 }); }
@@ -3380,11 +3386,12 @@ function zLibre(z, v, dt) {
 function svArrive(aube) {
   const s = G.sv; if (!s || s.s === 'entre') return; const f = JOBS[s.j].g === 'f', r = { j: s.j, n: s.n, w: G.wave, p: null }, r2 = s.x2 ? { j: s.j2, n: s.n2, w: G.wave, p: null } : null;
   G.resc.push(r); if (r2) G.resc.push(r2); equipages(); if (s.j === 'pompier') G.secN = 0; G.svBilan = { n: s.x2 ? s.n + ' et ' + s.n2 : s.n, d: s.x2, ok: 1, f };
-  if (!G.sand) { META.sv = (META.sv || 0) + 1; saveMeta(); if (META.sv >= 25) completeGoal('sv25'); if (G.resc.filter(q => !JOBS[q.j].vol).length >= 6) completeGoal('sv6'); }
+  succesTraversee(s, 1); if (!G.sand) { META.sv = (META.sv || 0) + (r2 ? 2 : 1); saveMeta(); succesVoir(); if (G.resc.filter(q => !JOBS[q.j].vol).length >= 6) completeGoal('sv6'); }
   if (!META.svh) { META.svh = 1; saveMeta(); }
   const msg = r2 ? `${s.n} et ${s.n2} sont à l'abri. ${s.n} : ${posteTxt(r)}. ${s.n2} : ${posteTxt(r2)}.` : `${s.n}, ${JOBS[s.j].n}, est à l'abri. Son poste : ${posteTxt(r)}.`; if (aube) { G.sv = null; later2(2200, () => toast(msg, 4200)); } else { s.s = 'entre'; s.t = 1.3; toast(msg, 4200); floatText(BX, BY + 12, '+1'); SND.play('porte', BX); SND.play('progres'); }
 }
 function svMort(s) {
+  succesTraversee(s, 0);
   const f = JOBS[s.j].g === 'f'; G.sv = null; G.svMorts.push({ n: s.n, j: s.j, w: G.wave }); if (s.x2) G.svMorts.push({ n: s.n2, j: s.j2, w: G.wave }); G.svBilan = { n: s.x2 ? s.n + ' et ' + s.n2 : s.n, d: s.x2, ok: 0, f }; blood(s.x, s.y, 9, false); corpse(s.x, s.y, 7, s.q.h); if (s.x2) corpse(s.x - 9, s.y + 3, 7, s.q2.h); if (!META.svh) { META.svh = 1; saveMeta(); }
   SND.play('appel', s.x, { v: f ? 1.05 : 0.72 }); toast(`${s.x2 ? `${s.n} et ${s.n2} n'atteindront` : `${s.n} n'atteindra`} pas la porte. ${s.x2 ? f && JOBS[s.j2].g === 'f' ? 'Tombées' : 'Tombés' : f ? 'Tombée' : 'Tombé'} à ${Math.max(1, Math.round((s.tot - s.d) / 10))} mètres.`, 3800);
 }
@@ -3935,7 +3942,7 @@ function newGame(fromSave, diff, opts) {
     G.cards = d.cards || {}; G.draft = d.draft || null; G.draftsDue = d.draftsDue || (G.draft ? 1 : 0); G.rerolls = d.rerolls || 0; G.insRun = d.insRun || 0;
     G.nextDraft = d.nextDraft || (Math.floor(G.wave / DRAFT_EVERY) + 1) * DRAFT_EVERY;
   } else {
-    if (MS) G.money = MS.money;
+    if (MS) G.money = MS.money + (G.mission.ch === 'genie' ? 150 : 0);
     if (G.sand) { G.won = true; if (G.sand.or) G.money = SOR; }      // pas de victoire ni de « vague 7/25 » : seul le numéro de la vague compte
     G.money += 100 * perk('tresor'); G.rerolls = perk('relance'); G.prevBest = G.daily || G.mission ? 0 : recOf(G.map, G.diff).w;
     if (perk('briefing')) { G.draftsDue = 1; makeDraft(false); }
@@ -3962,7 +3969,7 @@ function versRoute(c, r) { let b = null, m = 1e9; for (const k of PATH_CELLS) { 
 function addDef(type, c, r, lv, spent) {
   const L = lv || 0;
   G.defNo[type] = (G.defNo[type] || 0) + 1;
-  if (type === 'sniper') G.trk.sniper = true;
+  if (type === 'sniper') G.trk.sniper = true; if (DEF[type].place === 'side') (G.trk.tours || (G.trk.tours = {}))[type] = 1;
   const d = { type, c, r, x: c * T + T / 2, y: r * T + T / 2, lv: L, spent: spent || placeCost(type), now: G.mode === 'build' ? (spent || 0) : 0, cd: 0, ang: versRoute(c, r), flash: 0, on: 0,
     st: newSt(), no: G.defNo[type], tgt: type === 'sniper' || type === 'laser' ? 'strong' : type === 'plasma' ? 'ligne' : 'first', acc: 0, heat: 0, oh: 0, idle: 0, kit: 0, stress: 0, fat: 0, shotT: -9 };
   if (DEF[type].en) d.acc = enPlein(d);
@@ -3971,7 +3978,7 @@ function addDef(type, c, r, lv, spent) {
 }
 function buySpec(d, k) {
   const S = d && SPEC[d.type]; if (!S || !S.v[k] || d.spec || d.lv < 2 || !spend(S.cost)) return false;
-  d.spec = k; d.spent += S.cost; if (G.mode === 'build') { d.now = (d.now || 0) + S.cost; d.rem = (d.rem || 0) + REM; } SND.play('progres', d.x, { v: 1.12 });
+  if (!G.sand) { ensPlus('voie', d.type + k); saveMeta(); succesVoir(); } d.spec = k; d.spent += S.cost; if (G.mode === 'build') { d.now = (d.now || 0) + S.cost; d.rem = (d.rem || 0) + REM; } SND.play('progres', d.x, { v: 1.12 });
   toast(`${defLabel(d)}, voie ${S.v[k].n} : ${S.v[k].d}.`, 3200); if (G.mode === 'build') saveGame();
   return true;
 }
@@ -4142,6 +4149,7 @@ function act(a, ds) {
     case 'progColler': progColler(); return;
     case 'installer': if (PROMPT) { const q = PROMPT; PROMPT = null; q.prompt(); if (q.userChoice) q.userChoice.then(() => { if (OVK === 'inst') showOverlay('title'); }); } return;
     case 'aide': showOverlay('aide'); return;
+    case 'suFiltre': SUF = ds.k; showOverlay('goals'); $('overlay').firstChild.scrollTop = 0; return;
     case 'proto': showOverlay('proto'); return;
     case 'sableInfo': showOverlay('sableInfo'); return;
     case 'top': TABL = { b: ds.b || 'j-' + todayKey(), de: ['over', 'victory', 'daily'].includes(OVK) ? OVK : 'title' }; GERANT = null; showOverlay('top'); scSuite(TABL.b); return;
@@ -4646,8 +4654,8 @@ function sheetBastion() {
   const max = bunkerMax(), miss = Math.ceil(max - G.hp), cost = Math.ceil(miss / repairRate());
   h += `<div class="card"><div class="row"><div style="flex:1"><b>${fmt(G.hp)} / ${fmt(max)} PV</b><div class="note">Armure ${bunkerArmor()}.</div></div>` +
     (miss > 0 ? lockT ? `<button class="btn buy" data-act="repair" data-cost="${prixRenf('repare')}">+30 % · ${fmt(prixRenf('repare'))}</button>` : `<button class="btn buy" data-act="repair" data-cost="1">Réparer ${fmt(cost)}</button>` : '<span class="tag">Intact</span>') + '</div>';
-  const nb = ['muret', 'hesco', 'casemate', 'blinde'].map(id => NODE[id]).find(n => !owned(n));
-  if (!nb) h += '<div class="note" style="margin-top:6px">Bastion au dernier étage.</div>';
+  const nb = ['muret', 'hesco', 'casemate', 'blinde'].map(id => NODE[id]).find(n => !owned(n) && !hiddenNode(n));
+  if (!nb) h += `<div class="note" style="margin-top:6px">Bastion au dernier étage${G.mission && G.bunkerLv < BUNKER_LV.length - 1 ? ' de cette mission' : ''}.</div>`;
   else if (nodeAvailable(nb)) { const B = BUNKER_LV[nb.ref], c = nodeCost(nb); h += `<div class="br"><span style="flex:1;font-size:12px">Étage suivant : <b>${B.name}</b> · ${fmt(B.hp)} PV, armure ${B.armor}</span>${nodeBtn(nb.id, fmt(c))}</div>`; }
   else h += `<div class="br"><span class="note" style="flex:1">Étage suivant : ${nodeName(nb)}, après ${reqText(nb)}.</span>${lockT ? '' : `<button class="btn" data-act="openNode" data-id="${nb.id}">Arbre</button>`}</div>`;
   h += '</div>' + sheetResc();
@@ -5008,6 +5016,7 @@ const AICO = {
   defis: sv24('<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.100"/><circle cx="12" cy="12" r="3.600" fill="none" stroke="currentColor" stroke-width="2.100"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/>'),
   best: sv24('<path d="M12 3c-4.700 0-7.800 3.100-7.800 7.200 0 2.500 1.100 4.300 2.700 5.300V19h2.300v-1.800h1.700V19h2.200v-1.800h1.700V19h2.300v-3.500c1.600-1 2.700-2.800 2.700-5.300C19.800 6.100 16.700 3 12 3z" fill="currentColor"/><circle cx="8.900" cy="11" r="1.900" fill="#14171a"/><circle cx="15.100" cy="11" r="1.900" fill="#14171a"/>'),
   coupe: sv24('<path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800v1.700A3.300 3.300 0 0 0 7.100 10.500M17 5.500h3.200v1.700a3.300 3.300 0 0 1-3.300 3.300M12 14.500V18M8 20h8M9.500 18h5" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/>'),
+  succes: sv24('<path d="M12 2.800l2.700 5.700 6.200.800-4.500 4.300 1.100 6.200L12 16.800l-5.500 3 1.100-6.200L3.100 9.300l6.200-.800z" fill="currentColor"/>'),
   play: sv24('<path d="M7 4.500v15L19.500 12z" fill="currentColor"/>'),
   maison: sv24('<path d="M3.500 11.800 12 4.300l8.500 7.500M6 10.200v9.300h12v-9.300M10 19.500V14h4v5.500" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"/>'),
   son: sv24('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M15 9a4.300 4.300 0 0 1 0 6M17.500 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
@@ -5057,7 +5066,7 @@ function scEnvoyer() {
   return SCE = (async () => {
     for (const c of Object.keys(S.q)) {
       const i = c.indexOf('|'), b = c.slice(0, i), n = c.slice(i + 1), [v, k] = S.q[c]; let r; try { r = await scAppel('', { b, n, i: S.i, v, k }); } catch (e) { (SCR[b] || (SCR[b] = {})).non = 1; break; }
-      if (r[0] === 200) { SCR[b] = { d: r[1], t: Date.now() }; S.b[c] = [v, k]; if (S.q[c] && !scMieux(S.q[c][0], S.q[c][1], [v, k])) delete S.q[c]; }
+      if (r[0] === 200) { SCR[b] = { d: r[1], t: Date.now() }; S.b[c] = [v, k]; completeGoal('classe'); if (S.q[c] && !scMieux(S.q[c][0], S.q[c][1], [v, k])) delete S.q[c]; }
       else if (r[0] === 400) { delete S.q[c]; if (r[1].err === 'pseudo') { if (S.n === n) S.n = ''; SCREF = n; } }
       else { (SCR[b] || (SCR[b] = {})).non = 1; break; }
     }
@@ -5160,7 +5169,7 @@ function accueil(saves, best) {
     B('libre', 'new', 'Partie libre', `Votre carte, ${FREE_WAVES} nuits à tenir,<br>puis l'infini`, top ? `Record, vague ${best[top].w}` : '') +
     B('jour', 'dailyInfo', 'Défi du jour', 'La même partie pour tous,<br>une par jour', D ? `Vague ${D.best} aujourd'hui` : '') +
     B('sable', 'sableInfo', 'Bac à sable', 'Tout régler, tout essayer,<br>sans enjeu', '') +
-    `</div><div class="quai">` + quai('top', 'coupe', 'Classement', scAccueil(), 0, 'scQuai') + quai('hq', 'qg', 'Quartier général', META.ins > 9999 ? Math.floor(META.ins / 1000) + ' k' : fmt(META.ins), achat) + quai('goals', 'defis', 'Objectifs', `${ok}/${GOALS.length}`) + quai('best', 'best', 'Bestiaire', `${nk}/${Object.keys(ZT).length}`) + '</div>' +
+    `</div><div class="quai">` + quai('top', 'coupe', 'Classement', scAccueil(), 0, 'scQuai') + quai('hq', 'qg', 'Quartier général', META.ins > 9999 ? Math.floor(META.ins / 1000) + ' k' : fmt(META.ins), achat) + quai('goals', 'succes', 'Succès', `${ok}/${GOALS.length}`) + quai('best', 'best', 'Bestiaire', `${nk}/${Object.keys(ZT).length}`) + '</div>' +
     `<div class="bas"><button data-act="aide">Aide</button><button data-act="reglages">Réglages</button><button data-act="proto">Prototypes</button>${APPLI() ? (neuf ? `<button data-act="prog">Récupérer</button>` : '') : IOS || PROMPT ? `<button data-act="inst">Installer</button>` : ''}</div></div>`;
 }
 // choix de la carte : partie libre et bac à sable
@@ -5193,9 +5202,143 @@ const ecranProto = () => `<h2>Prototypes</h2><div class="sub">Deux essais à par
   `<a class="proto" href="vr.html"><b>Version VR</b><span>Vous êtes l'homme sur le toit du bastion. Pour casque Meta Quest, jouable aussi à l'ordinateur.</span></a>` +
   `<button class="big alt" data-act="back" data-to="title">Retour</button>`;
 const ecranGerant = () => `<h2>Gérant</h2><div class="sub">La clé choisie à l'installation du classement permet d'effacer une ligne.</div><div class="code"><input id="gerCle" type="password" autocomplete="off" enterkeyhint="done" aria-label="Clé du gérant"></div><button class="big" data-act="gerOk">Ouvrir</button><button class="big alt" data-act="gerNon">Retour</button>`;
+/* =========================================================
+   SUCCÈS (V6.3) : chacun a un titre, une vignette tirée du jeu et une condition. Certains se comptent d'une partie à l'autre, d'autres
+   restent cachés jusqu'au jour où on les obtient. Rien à entretenir chaque jour, rien qui expire. Jamais dans le bac à sable.
+   t : 1 bronze, 2 argent, 3 or, 4 platine. max et val : progression. im : vignette (icône, z: zombie, j: rescapé, a: pictogramme) ; k : pastille.
+   META.done : date d'obtention (1 : avant la V6.3) ; META.stt : compteurs ; META.ens : ensembles (météos, hordes, décors, voies, métiers, styles, jours).
+   ========================================================= */
+const SU_CAT = { camp: ['Campagne', '#6f8a3e'], nuit: ['Survie', '#4f74a8'], feu: ['Combat', '#a8552f'], def: ['Défenses', '#94803c'], vie: ['Rescapés', '#3f8a77'], jour: ['Défi du jour et classement', '#7c60a6'], cache: ['Cachés', '#5d666b'] };
+const SU_T = ['', 'Bronze', 'Argent', 'Or', 'Platine'];
+const stt = k => ((META.stt || (META.stt = {}))[k] || 0), sttPlus = (k, n) => { if (n > 0) META.stt[k] = stt(k) + n; }, sttMax = (k, v) => { if (v > stt(k)) META.stt[k] = v; };
+const ens = k => Object.keys(((META.ens || (META.ens = {}))[k]) || {}).length, ensPlus = (k, v) => { ens(k); (META.ens[k] || (META.ens[k] = {}))[v] = 1; };
+const suMis = () => MISSIONS.map(M => META.camp[M.id] || {}), suTues = () => Object.values(META.kz || {}).reduce((a, n) => a + n, 0);
+const suRec = (q, L) => Math.max(0, ...Object.values(recCartes()).flatMap(m => (L || ['normal', 'cauchemar']).map(d => (m[d] || {})[q] || 0)));
+const SU = { domino: 25, bombe: 50, heros: 400, arba: 40, foudre: 100, pieges: 5000, energie: 2000, niv3: 8 };      // seuils réglés sur des parties simulées
+const GOALS = [
+  { id: 'camp1', c: 'camp', t: 1, ins: 1, n: 'Baptême du feu', name: 'Gagnez une mission de la campagne', im: 'mgnest', val: () => Math.min(1, suMis().filter(P => P.stars).length) },
+  { id: 'camp3', c: 'camp', t: 2, ins: 3, n: 'Apocalypse tenue', name: 'Gagnez les trois missions de la campagne', im: 'hesco', max: () => MISSIONS.length, val: () => suMis().filter(P => P.stars).length },
+  { id: 'etoiles', c: 'camp', t: 3, ins: 6, n: 'Ciel dégagé', name: 'Obtenez les neuf étoiles de la campagne', im: 'dAppui', k: '9', max: () => MISSIONS.length * 3, val: () => suMis().reduce((a, P) => a + (P.stars || 0), 0) },
+  { id: 'genie1', c: 'camp', t: 2, ins: 3, n: 'Sans une seule tour', name: 'Réussissez un défi Génie', im: 'mine:2', val: () => Math.min(1, suMis().filter(P => P.genie).length) },
+  { id: 'arsenal1', c: 'camp', t: 2, ins: 3, n: 'Un seul outil', name: 'Réussissez un défi à une seule sorte de tour', im: 'mgnest:2', val: () => Math.min(1, suMis().filter(P => P.arsenal).length) },
+  { id: 'defis6', c: 'camp', t: 3, ins: 6, n: 'Carton plein', name: 'Réussissez les six défis de la campagne', im: 'superTir', max: () => MISSIONS.length * 2, val: () => suMis().reduce((a, P) => a + !!P.genie + !!P.arsenal, 0) },
+  { id: 'nuit10', c: 'nuit', t: 1, ins: 1, n: 'Dix nuits', name: 'Tenez 10 vagues dans une même partie', im: 'muret', k: '10', max: 10, val: () => Math.max(stt('nuit'), suRec('w', DIFF_ORDER)) },
+  { id: 'win_n', c: 'nuit', t: 2, ins: 10, n: 'Le jour se lève', name: 'Tenez 25 vagues en Normal ou plus', im: 'casemate', k: '25' },
+  { id: 'win_c', c: 'nuit', t: 3, ins: 20, n: 'Les yeux ouverts', name: 'Tenez 25 vagues en Cauchemar', im: 'z:screamer', k: '25' },
+  { id: 'nuit40', c: 'nuit', t: 3, ins: 6, n: 'Insomnie', name: 'Tenez 40 vagues en Normal ou plus', im: 'r_fusees', k: '40', max: 40, val: () => Math.max(stt('nuitN'), suRec('w')) },
+  { id: 'nuit60', c: 'nuit', t: 4, ins: 12, n: 'Le dernier debout', name: 'Tenez 60 vagues en Normal ou plus', im: 'blinde', k: '60', max: 60, val: () => Math.max(stt('nuitN'), suRec('w')) },
+  { id: 'menace3', c: 'nuit', t: 3, ins: 15, n: 'Sous pression', name: 'Gagnez en Menace 3 ou plus', im: 'z:brute', k: 'M3' },
+  { id: 'menace5', c: 'nuit', t: 4, ins: 12, n: 'Tout contre vous', name: 'Gagnez en Menace 5', im: 'z:boss', k: 'M5', val: () => suRec('m') >= 5 ? 1 : 0 },
+  { id: 'alerte15', c: 'nuit', t: 2, ins: 3, n: 'Ennemi public', name: "Atteignez le niveau d'alerte 15", im: 'mClay', k: '15', max: 15, val: () => Math.max(stt('alerte'), suRec('al', DIFF_ORDER)) },
+  { id: 'cartes3', c: 'nuit', t: 3, ins: 6, n: 'Trois bastions', name: 'Gagnez sur trois cartes différentes, en Normal ou plus', im: 'hesco', k: '3', max: 3, val: () => Object.values(recCartes()).filter(m => ['normal', 'cauchemar'].some(d => (m[d] || {}).won)).length },
+  { id: 'decors', c: 'nuit', t: 2, ins: 3, n: 'Cinq horizons', name: 'Tenez 10 vagues dans chacun des cinq décors : ville, neige, désert, forêt, friche', im: 'j:geometre', max: () => DECOR_IDS.length, val: () => ens('decor') },
+  { id: 'meteos', c: 'nuit', t: 1, ins: 1, n: 'Bulletin météo', name: "Tenez une nuit de pluie, d'orage, de brouillard, de pleine lune et de gel", im: 'j:meteo', max: () => Object.keys(METEO).length, val: () => ens('meteo') },
+  { id: 'hordes', c: 'nuit', t: 2, ins: 3, n: 'Six façons de mourir', name: 'Repoussez les six hordes à thème', im: 'z:runner', k: '6', max: () => Object.keys(HORDES).length, val: () => ens('horde') },
+  { id: 'morts1', c: 'feu', t: 1, ins: 1, n: 'Fossoyeur', name: 'Abattez 1 000 zombies en tout', im: 'z:walker', k: '1k', max: 1000, val: suTues },
+  { id: 'morts2', c: 'feu', t: 2, ins: 3, n: 'Croque-mort', name: 'Abattez 10 000 zombies en tout', im: 'z:walker', k: '10k', max: 10000, val: suTues },
+  { id: 'morts3', c: 'feu', t: 3, ins: 6, n: 'Plus personne dehors', name: 'Abattez 50 000 zombies en tout', im: 'z:walker', k: '50k', max: 50000, val: suTues },
+  { id: 'especes', c: 'feu', t: 1, ins: 1, n: 'Encyclopédie des morts', name: 'Abattez les neuf sortes de zombies', im: 'z:armored', k: '9', max: () => Object.keys(ZT).length, val: () => Object.keys(META.kz || {}).filter(k => META.kz[k] > 0).length },
+  { id: 'boss10', c: 'feu', t: 2, ins: 3, n: "Chasseur d'Abominations", name: 'Abattez dix Abominations en tout', im: 'z:boss', k: '10', max: 10, val: () => (META.kz || {}).boss || 0 },
+  { id: 'boss_flame', c: 'feu', t: 2, ins: 8, n: 'Barbecue', name: 'Achevez une Abomination au lance-flammes', im: 'flamer:2' },
+  { id: 'domino', c: 'feu', t: 2, ins: 3, n: 'Effet domino', name: `Tuez ${SU.domino} zombies d'une seule explosion, réactions en chaîne comprises`, im: 'z:bloater' },
+  { id: 'bombe', c: 'feu', t: 2, ins: 3, n: 'Solution radicale', name: `Tuez ${SU.bombe} zombies avec une seule bombe tactique`, im: 'r_bombe' },
+  { id: 'heros', c: 'feu', t: 2, ins: 3, n: "L'homme du toit", name: `L'homme du bastion abat ${SU.heros} zombies dans une même partie`, im: 'hk416' },
+  { id: 'arba', c: 'feu', t: 1, ins: 1, n: 'Au carreau près', name: `Abattez ${SU.arba} zombies à l'arbalète dans une même partie`, im: 'arba' },
+  { id: 'glock8', c: 'feu', t: 1, ins: 6, n: 'Vieille école', name: "Tenez 8 vagues sans acheter d'arme", im: 'arba', k: '8' },
+  { id: 'foudre', c: 'feu', t: 1, ins: 1, n: 'Coup de pouce du ciel', name: `Laissez la foudre tuer ${SU.foudre} zombies en tout`, im: 'r_fouet', max: SU.foudre, val: () => stt('foudre') },
+  { id: 'perfect8', c: 'def', t: 2, ins: 8, n: 'Pas une égratignure', name: 'Tenez 8 vagues de suite sans perdre un seul PV', im: 'blinde', k: '8' },
+  { id: 'no_sniper', c: 'def', t: 2, ins: 12, n: 'À courte vue', name: "Gagnez, en Normal ou plus, sans poser de tireur d'élite", im: 'sniper' },
+  { id: 'no_repair', c: 'def', t: 3, ins: 12, n: 'Dans son jus', name: 'Gagnez, en Normal ou plus, sans aucune réparation du bastion', im: 'repair' },
+  { id: 'mono', c: 'def', t: 3, ins: 6, n: 'Monomanie', name: 'Gagnez une partie libre, en Normal ou plus, avec une seule sorte de tour', im: 'mortar:2' },
+  { id: 'niv3', c: 'def', t: 2, ins: 3, n: 'Gros calibre', name: 'Ayez huit tours de niveau 3 en même temps', im: 'sniper:2', k: '8' },
+  { id: 'voies', c: 'def', t: 2, ins: 3, n: 'À la croisée des voies', name: 'Essayez toutes les voies des tours de niveau 3', im: 'flamer', max: () => Object.values(SPEC).reduce((a, S) => a + Object.keys(S.v).length, 0), val: () => ens('voie') },
+  { id: 'pieges', c: 'def', t: 2, ins: 3, n: 'Regardez où vous marchez', name: `Vos pièges tuent ${fmt(SU.pieges)} zombies en tout`, im: 'mine', max: SU.pieges, val: () => stt('pieges') },
+  { id: 'energie', c: 'def', t: 2, ins: 3, n: 'Le courant passe', name: `Vos armes à énergie tuent ${fmt(SU.energie)} zombies en tout`, im: 'tesla:2', max: SU.energie, val: () => stt('energie') },
+  { id: 'reac', c: 'def', t: 2, ins: 3, n: 'Fission à domicile', name: 'Installez le mini-réacteur sur le bastion', im: 'reac' },
+  { id: 'armes12', c: 'def', t: 2, ins: 3, n: 'Collectionneur', name: 'Possédez les douze armes dans une même partie', im: 'shmel', k: '12' },
+  { id: 'arbre', c: 'def', t: 3, ins: 6, n: "L'arbre en fleur", name: "Débloquez tout l'arbre d'évolution en partie libre", im: 'dGenie' },
+  { id: 'early10', c: 'def', t: 1, ins: 6, n: "Pressé d'en finir", name: 'Appelez 10 vagues en avance dans une même partie', im: 'r_obus', k: '10' },
+  { id: 'sv1', c: 'vie', t: 1, ins: 1, n: 'Première main tendue', name: 'Ramenez un rescapé au bastion', im: 'j:infirmiere', val: () => Math.min(1, META.sv || 0) },
+  { id: 'sv6', c: 'vie', t: 1, ins: 8, n: 'Équipe au complet', name: 'Réunissez 6 rescapés dans une même partie', im: 'j:mecano', k: '6' },
+  { id: 'sv25', c: 'vie', t: 2, ins: 12, n: 'Personne ne reste dehors', name: 'Sauvez 25 rescapés en tout', im: 'j:gendarme', k: '25', max: 25, val: () => META.sv || 0 },
+  { id: 'deux', c: 'vie', t: 2, ins: 3, n: "Deux d'un coup", name: 'Ramenez deux personnes par le trajet dangereux', im: 'j:cordiste', k: '2' },
+  { id: 'ange', c: 'vie', t: 3, ins: 6, n: 'Ange gardien', name: 'Réussissez 25 traversées de suite, sans perdre personne', im: 'j:radio', k: '25', max: 25, val: () => stt('serieMax') },
+  { id: 'metiers', c: 'vie', t: 4, ins: 12, n: 'Tous les métiers', name: 'Sauvez au moins une fois chaque métier', im: 'j:chasseur', max: () => JOB_IDS.length, val: () => ens('metier') },
+  { id: 'daily', c: 'jour', t: 1, ins: 5, n: 'Rendez-vous du jour', name: 'Terminez un défi du jour', im: 'a:jour' },
+  { id: 'daily10', c: 'jour', t: 2, ins: 3, n: 'Habitué des lieux', name: 'Terminez dix défis du jour, quand vous voulez', im: 'a:jour', k: '10', max: 10, val: () => ens('jour') },
+  { id: 'classe', c: 'jour', t: 1, ins: 1, n: 'Votre nom au tableau', name: 'Inscrivez un score au classement', im: 'a:coupe', val: () => Object.keys((META.sc || {}).b || {}).length ? 1 : 0 },
+  { id: 'courte', c: 'cache', t: 1, ins: 1, n: 'Courte nuit', name: 'Perdez dès la première vague', im: 'z:crawler', cache: 1 },
+  { id: 'aube25', c: 'cache', t: 1, ins: 1, n: "Si près de l'aube", name: 'Tombez pendant la 25e vague', im: 'r_repare', k: '24', cache: 1 },
+  { id: 'fil', c: 'cache', t: 1, ins: 1, n: 'Il tient encore', name: 'Finissez une nuit avec moins de 5 % des PV du bastion', im: 'repair', cache: 1 },
+  { id: 'chance', c: 'cache', t: 2, ins: 3, n: 'Deuxième souffle', name: 'Gagnez une partie après avoir repris à la seconde chance', im: 'r_courant', cache: 1 },
+  { id: 'styles', c: 'cache', t: 1, ins: 1, n: 'Un autre regard', name: 'Tenez une nuit dans chacun des trois styles visuels', im: 'j:pilote', max: () => Object.keys(STYLES).length, val: () => ens('style'), cache: 1 },
+  { id: 'revenant', c: 'cache', t: 2, ins: 3, n: 'Repose en paix', name: "Abattez quelqu'un que vous n'aviez pas pu sauver", im: 'z:spitter', cache: 1 },
+  { id: 'tout', c: 'cache', t: 4, ins: 12, n: 'Dernier Bastion', name: 'Obtenez tous les autres succès', im: 'donjon', max: () => GOALS.length - 1, val: () => GOALS.filter(g => g.id !== 'tout' && META.done[g.id]).length },
+];
+const SUID = Object.fromEntries(GOALS.map(g => [g.id, g])), suMax = g => typeof g.max === 'function' ? g.max() : g.max || 1, suVal = g => g.val ? Math.min(suMax(g), g.val()) : 0;
+function completeGoal(id, muet) {
+  const g = SUID[id]; if (!g || META.done[id] || (!muet && G && G.sand)) return false;
+  META.done[id] = muet ? 1 : Date.now(); META.ins += g.ins; if (G && !muet) { G.insRun += g.ins; (G.trk.suc || (G.trk.suc = [])).push(id); } saveMeta(); if (!muet) bulle(g);
+  if (id !== 'tout' && GOALS.every(q => q.id === 'tout' || META.done[q.id])) completeGoal('tout', muet); return true;
+}
+// succès qui se comptent : vérifiés à chaque aube, à chaque fin de partie et à l'ouverture du jeu
+function succesVoir(muet) { let n = 0; for (const g of GOALS) if (g.val && !META.done[g.id] && suVal(g) >= suMax(g)) n += completeGoal(g.id, muet) ? 1 : 0; return n; }
+let BOUM = 0, BOUMN = 0;      // explosions imbriquées : un Bouffi qui saute dans la foulée compte dans la même
+function succesMort(z) {
+  const T = G.trk; if (BOUM) { if (++BOUMN === SU.domino) completeGoal('domino'); T.boum = Math.max(T.boum || 0, BOUMN); }
+  if (SRC === G.st.hero && G.equipped === 'arba') { T.arba = (T.arba || 0) + 1; if (T.arba === SU.arba) completeGoal('arba'); }
+  if (SRC === G.st.bombe && G.bombe) { G.bombe.n = (G.bombe.n || 0) + 1; T.bmax = Math.max(T.bmax || 0, G.bombe.n); if (G.bombe.n === SU.bombe) completeGoal('bombe'); }
+  if (z.rev) completeGoal('revenant');
+}
+function succesAube(victoire) {
+  if (G.sand) return; const dur = G.diff !== 'facile', D = DECOR_IDS.find(d => DECORS[d] === THM); let p = 0, e = 0;
+  sttMax('nuit', G.wave); if (dur) sttMax('nuitN', G.wave); sttMax('alerte', G.alMax); ensPlus('style', SET.style); if (G.wave >= 10 && D) ensPlus('decor', D);
+  for (let w = G.waveFrom; w <= G.wave; w++) { const n = nightOf(w); if (n.meteo) ensPlus('meteo', n.meteo); if (n.horde) ensPlus('horde', n.horde); }
+  G.defs.forEach(d => { if (DEF[d.type].place === 'path') p += d.st.wk; else if (DEF[d.type].en) e += d.st.wk; }); sttPlus('pieges', p); sttPlus('energie', e); sttPlus('foudre', G.st.foudre.wk);
+  if (G.st.hero.kills >= SU.heros) completeGoal('heros'); if (G.hp < bunkerMax() * 0.05) completeGoal('fil'); if (G.defs.filter(d => estTour(d) && d.lv === 2).length >= SU.niv3) completeGoal('niv3');
+  if (victoire && G.daily) ensPlus('jour', G.daily); if (victoire && G.chance) completeGoal('chance'); if (victoire && dur && !G.mission && !G.daily && Object.keys(G.trk.tours || {}).length === 1) completeGoal('mono');
+  saveMeta(); succesVoir();
+}
+function succesFin() {
+  if (G.sand) return; if (G.daily) ensPlus('jour', G.daily); if (G.st.hero.kills >= SU.heros) completeGoal('heros');
+  if (G.wave < 1) completeGoal('courte'); else if (G.wave === FREE_WAVES - 1 && !G.mission && !G.won) completeGoal('aube25'); saveMeta(); succesVoir();
+}
+function succesAchat() { if (G.mods.reac) completeGoal('reac'); if (WEAPONS.every(w => G.weapons[w.id].owned)) completeGoal('armes12'); if (!G.mission && arbrePct() >= 100) completeGoal('arbre'); }
+function succesTraversee(s, ok) { if (G.sand) return; if (!ok) { stt('serie'); META.stt.serie = 0; saveMeta(); return; } sttPlus('serie', 1); sttMax('serieMax', stt('serie')); ensPlus('metier', s.j); if (s.x2) { ensPlus('metier', s.j2); completeGoal('deux'); } saveMeta(); succesVoir(); }
+/* ---------- Vignettes ---------- */
+const suIm = im => im[1] === ':' ? im[0] === 'z' ? zPort(im.slice(2)) : svPort({ j: im.slice(2), n: 'A' }) : icon(im === 'donjon' ? 'blinde' : im);
+const suMed = (g, ok) => `<span class="su-m t${g.t} ${ok ? '' : 'non'}" style="--b:${SU_CAT[g.c][1]}"><span>${g.im[0] === 'a' && g.im[1] === ':' ? AICO[g.im.slice(2)] : `<img data-s="${g.im}" alt="">`}</span>${g.k ? `<em>${g.k}</em>` : ''}</span>`;
+// les vignettes se dessinent quelques-unes par image, pour que l'écran s'ouvre sans attendre
+function suRemplir() { let n = 4; for (const e of document.querySelectorAll('img[data-s]:not([src])')) { if (!n--) { requestAnimationFrame(suRemplir); return; } try { e.src = suIm(e.dataset.s); } catch (x) { e.removeAttribute('data-s'); } } }
+/* ---------- Bulle : en haut sur téléphone, en bas à droite sur grand écran. Elle ne bloque aucun appui. ---------- */
+const BULLES = []; let BULLE = null;
+function bulle(g) { BULLES.push(g); if (!BULLE) BULLE = setTimeout(bulleSuite, 350); }
+function bulleSuite() {
+  const g = BULLES.shift(), e = $('suBulle'); if (!g || !e) { BULLE = null; return; } const R = BULLES.length > 2 ? BULLES.splice(0) : [], t = g.texte;
+  e.innerHTML = (t ? `<span class="su-m t3" style="--b:#94803c"><span>${AICO.succes}</span></span>` : suMed(g, 1)) + `<div><small>${t ? 'Succès' : 'Succès obtenu'}</small><b>${t || g.n}</b><p>${t ? g.sous : g.name + '.'}${R.length ? ` Et ${R.length} autres succès.` : ''}</p></div>`;
+  e.className = `on ${OVK ? 'haut' : ''} ${t ? '' : 't' + g.t}`; suRemplir(); SND.play('succes', null, { v: t ? 1 : [1, 1, 1, 1.06, 1.12][g.t] }); BULLE = setTimeout(() => { e.classList.remove('on'); BULLE = setTimeout(bulleSuite, 450); }, 4800);
+}
+/* ---------- Écran ---------- */
+let SUF = 'tous';
+const suDate = d => d > 1e6 ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+function suLigne(g) {
+  const d = META.done[g.id], m = suMax(g), v = suVal(g); return `<div class="su-l ${d ? 'ok' : ''} t${g.t}">${suMed(g, d)}<div><b>${g.n}</b><span class="su-d">${g.name}.</span>${!d && m > 1 ? `<span class="su-b"><i style="width:${Math.max(v ? 3 : 0, v / m * 100)}%"></i></span><small>${fmt(v)} sur ${fmt(m)}</small>` : d && suDate(d) ? `<small>${suDate(d)}</small>` : ''}</div><span class="su-r">${d ? SU_T[g.t] : '+' + g.ins}</span></div>`;
+}
+function ecranSucces() {
+  const n = GOALS.filter(g => META.done[g.id]).length, N = GOALS.length, L = GOALS.filter(g => (!g.cache || META.done[g.id] || g.id === 'tout') && (SUF === 'tous' || (SUF === 'ok') === !!META.done[g.id])), caches = GOALS.filter(g => g.cache && !META.done[g.id] && g.id !== 'tout').length;
+  const proche = SUF === 'ok' ? L.slice().sort((a, b) => (META.done[b.id] > 1 ? META.done[b.id] : 0) - (META.done[a.id] > 1 ? META.done[a.id] : 0)) : SUF === 'non' ? L.slice().sort((a, b) => suVal(b) / suMax(b) - suVal(a) / suMax(a)) : null;
+  return `<h2>Succès</h2><div class="su-t"><b>${n}</b> sur ${N}<span>${Math.floor(n / N * 100)} %</span></div><span class="su-b gr"><i style="width:${n / N * 100}%"></i></span>` +
+    `<div class="su-g">${[1, 2, 3, 4].map(t => `<span class="t${t}"><i></i>${SU_T[t]} <b>${GOALS.filter(g => g.t === t && META.done[g.id]).length}/${GOALS.filter(g => g.t === t).length}</b></span>`).join('')}</div>` +
+    `<div class="choix" role="group" aria-label="Afficher">${[['tous', 'Tous'], ['non', 'À obtenir'], ['ok', 'Obtenus']].map(([k, t]) => `<button class="${SUF === k ? 'eq' : ''}" data-act="suFiltre" data-k="${k}" aria-pressed="${SUF === k}">${t}</button>`).join('')}</div>` +
+    (proche ? proche.map(suLigne).join('') : Object.keys(SU_CAT).map(c => { const Q = L.filter(g => g.c === c); return Q.length ? `<div class="su-c" style="--b:${SU_CAT[c][1]}">${SU_CAT[c][0]}</div>` + Q.map(suLigne).join('') : ''; }).join('')) +
+    (SUF === 'ok' && !n ? '<div class="rec">Aucun pour l\'instant. Le premier vous attend dans la campagne.</div>' : '') + (SUF !== 'ok' && caches ? `<div class="su-l"><span class="su-m non t1" style="--b:#3a4044"><span class="q">?</span></span><div><b>${caches} succès caché${caches > 1 ? 's' : ''}</b><span class="su-d">${caches > 1 ? 'Ils se dévoilent quand vous les obtenez.' : 'Il se dévoile quand vous l\'obtenez.'}</span></div></div>` : '') +
+    `<div class="rec">Chaque succès rapporte des insignes, une seule fois. Le bac à sable ne compte pas.</div><button class="big alt" data-act="back" data-to="title">Retour</button>`;
+}
+// fin de partie : ce qui a été obtenu en chemin
+const suPartie = () => { const L = (G.trk.suc || []).filter(id => SUID[id]); return L.length ? `<div class="su-p"><span>${L.length > 1 ? L.length + ' succès obtenus' : 'Succès obtenu'}</span><div>${L.slice(0, 7).map(id => `<span>${suMed(SUID[id], 1)}<small>${SUID[id].n}</small></span>`).join('')}</div></div>` : ''; };
 function showOverlay(kind) {
   const o = $('overlay'), haut = OVK === kind && o.firstChild ? o.firstChild.scrollTop : 0;
-  OVK = kind; document.body.classList.toggle('accueil', G.mode === 'title');
+  OVK = kind; requestAnimationFrame(suRemplir); document.body.classList.toggle('accueil', G.mode === 'title');
   const saves = allSaves(), sv = k => (saves.find(x => x.k === k) || {}).s, best = G ? G.best : loadBest(), rt = recText(best);
   let h = '<div class="ov">';
   const insLine = () => `<div class="rec">Insignes gagnés : <span class="ins">+${fmt(G.insRun)}</span> · en réserve : ${fmt(META.ins)}. À dépenser au Quartier général.</div>` + (G.alMax ? `<div class="rec">Alerte la plus haute : <b>${G.alMax}</b>${best[G.diff] && best[G.diff].al > G.alMax ? ` · votre record : ${best[G.diff].al}` : ' · votre record'}</div>` : '');
@@ -5230,7 +5373,7 @@ function showOverlay(kind) {
   } else if (kind === 'over') {
     const MS = curMission();
     const lab = MS ? `Mission ${MS.n} · ${MS.name}${G.mission.ch ? ' · ' + chName(MS, G.mission.ch) : ''}` : G.daily ? `Défi du ${frDate(G.daily)}` : `${DIFF[G.diff].name}${G.menace ? ' · Menace ' + G.menace : ''} · ${mapName(G.map)}`;
-    h += `<h2>Le bastion est tombé</h2><div class="sub">${lab} : vague ${G.wave}${G.won ? ', après la victoire' : ` sur ${VICTORY}`}.</div>` + scBloc() + defeatHtml() + insLine() +
+    h += `<h2>Le bastion est tombé</h2><div class="sub">${lab} : vague ${G.wave}${G.won ? ', après la victoire' : ` sur ${VICTORY}`}.</div>` + scBloc() + suPartie() + defeatHtml() + insLine() +
       (canChance() ? `<button class="big" data-act="chance">Seconde chance<small>Reprendre à l'aube de la vague ${JSON.parse(G.snap).wave + 1}, avec les ${fmt(G.gainW)} gagnés cette nuit. Une seule fois par partie.</small></button>` : '') +
       `<button class="big ${canChance() ? 'alt' : ''}" data-act="replay">Rejouer · ${MS ? 'la mission' : G.daily ? 'défi du jour' : DIFF[G.diff].name}</button>` +
       `<div class="row2"><button class="big alt" data-act="${MS ? 'campaign' : 'new'}">${MS ? 'Campagne' : 'Autre carte'}</button><button class="big alt" data-act="hq">Quartier général</button></div>` +
@@ -5239,7 +5382,7 @@ function showOverlay(kind) {
     h += `<h2>Le bastion est tombé</h2><div class="sub">Bac à sable · vague ${G.wave}. Rien n'est perdu.</div>` + defeatHtml() +
       `<button class="big" data-act="sBack">Reprendre à l'aube de la vague ${G.wave}</button><button class="big alt" data-act="sBack" data-inv="1">Reprendre, bastion invincible</button><button class="big alt" data-act="quit">Quitter</button>`;
   } else if (kind === 'victory') {
-    h += `<h1>VICTOIRE</h1><div class="sub">Vague ${VICTORY} tenue ${G.daily ? 'au défi du jour' : 'en ' + DIFF[G.diff].name + (G.menace ? ', Menace ' + G.menace : '')}${G.daily ? '' : ', ' + mapName(G.map)}. Le bastion tient toujours.</div>` + scBloc() +
+    h += `<h1>VICTOIRE</h1><div class="sub">Vague ${VICTORY} tenue ${G.daily ? 'au défi du jour' : 'en ' + DIFF[G.diff].name + (G.menace ? ', Menace ' + G.menace : '')}${G.daily ? '' : ', ' + mapName(G.map)}. Le bastion tient toujours.</div>` + scBloc() + suPartie() +
       `<p>La partie peut continuer en mode infini : les hordes ne s'arrêtent plus, seul compte votre record. S'ouvrent maintenant les <b>renforts</b> à appeler la nuit, les <b>doctrines</b> sans fin et les <b>cartes d'élite</b>, toutes les trois vagues.</p>` +
       insLine() + `<button class="big" data-act="endless">Continuer en mode infini</button><div class="row2"><button class="big alt" data-act="new">Nouvelle partie</button><button class="big alt" data-act="share">Partager</button></div>` +
       (!G.daily && G.diff !== 'facile' && META.menace > G.menace ? `<div class="rec">Nouveau niveau de menace disponible au lancement d'une partie : ${MENACE[META.menace - 1].name}.</div>` : '') + (rt ? `<div class="rec">Records · ${rt}</div>` : '');
@@ -5266,7 +5409,7 @@ function showOverlay(kind) {
     const M = curMission(), ch = G.mission.ch, next = MISSIONS[M.n];
     h += `<div class="kick">Mission ${M.n}</div><h1 class="mw">Mission accomplie</h1><div class="sub">${M.name}${ch ? ' · ' + chName(M, ch) + ' réussi' : ''}</div>` +
       (ch ? '' : starsHtml(G.stars, true) + `<div class="rec" style="margin-top:6px">Bastion : ${Math.round(G.lostFrac * 100)} % de ses PV perdus sur la mission.${G.stars < 3 && G.chance ? ' Seconde chance utilisée : deux étoiles au plus.' : G.stars < 3 ? ` Pour ${G.stars + 1} étoiles : moins de ${G.stars === 1 ? 60 : 20} %.` : ''}</div>`) +
-      insLine() + (G.missionBonus ? `<div class="rec">Dont ${G.missionBonus} insignes de récompense.</div>` : '') +
+      suPartie() + insLine() + (G.missionBonus ? `<div class="rec">Dont ${G.missionBonus} insignes de récompense.</div>` : '') +
       (next && !ch ? `<button class="big" data-act="mBrief" data-id="${next.id}">Mission suivante · ${next.name}</button>` : '') +
       `<button class="big ${next && !ch ? 'alt' : ''}" data-act="campaign">Campagne</button>` +
       `<div class="row2"><button class="big alt" data-act="replay">Rejouer</button><button class="big alt" data-act="share">Partager</button></div>`;
@@ -5281,10 +5424,7 @@ function showOverlay(kind) {
       (sv('defi') ? `<button class="big" data-act="continue" data-slot="defi">Reprendre · vague ${sv('defi').wave + 1}</button>` : '') +
       `<button class="big ${sv('defi') ? 'alt' : ''}" data-act="daily">${sv('defi') ? 'Recommencer le défi' : 'Lancer le défi du jour'}</button><div class="row2"><button class="big alt" data-act="top" data-b="j-${key}">Classement</button><button class="big alt" data-act="back" data-to="title">Retour</button></div>`;
   } else if (kind === 'goals') {
-    const n = GOALS.filter(g => META.done[g.id]).length;
-    h += `<h2 style="color:var(--khaki)">Objectifs</h2><div class="sub">${n} sur ${GOALS.length} réussis. Chacun rapporte des insignes, une seule fois.</div>` +
-      GOALS.map(g => `<div class="goal ${META.done[g.id] ? 'ok' : ''}"><span class="gi">${META.done[g.id] ? 'Réussi · ' : ''}${g.name}</span><span class="gr">+${g.ins}</span></div>`).join('') +
-      `<button class="big alt" data-act="back" data-to="title">Retour</button>`;
+    h += ecranSucces();
   } else if (kind === 'inst') {
     PLU = null; const et = (n, t) => `<div class="aide"><span class="ti2 num">${n}</span><div><span style="margin-top:7px">${t}</span></div></div>`;
     h += `<h2>Installer le jeu</h2><div class="sub">Plein écran, jouable sans réseau, et progression à l'abri.</div>` +
@@ -5297,7 +5437,7 @@ function showOverlay(kind) {
       `<button class="big ${PROMPT && !IOS ? 'alt' : ''}" data-act="back" data-to="title">Retour</button>`;
   } else if (kind === 'prog') {
     PLU = null;
-    h += `<h2>Ma progression</h2><div class="sub">Insignes, étoiles, objectifs, bestiaire, pseudo et parties en cours, dans un code à copier d'un appareil à l'autre.</div>` +
+    h += `<h2>Ma progression</h2><div class="sub">Insignes, étoiles, succès, bestiaire, pseudo et parties en cours, dans un code à copier d'un appareil à l'autre.</div>` +
       `<textarea id="progTxt" rows="3" placeholder="Collez ici un code qui commence par DB1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Code de progression"></textarea><div id="progMsg" class="rec"></div>` +
       `<div class="row2"><button class="big" data-act="progCopier">Copier</button><button class="big alt" data-act="progColler">Coller</button></div>` +
       `<button class="big alt" data-act="reglages">Retour</button>`;
@@ -8506,6 +8646,7 @@ $('slotMenu').addEventListener('click', e => { const b = e.target.closest('[data
 $('svBtn').addEventListener('pointerdown', e => { e.preventDefault(); act('svGo', {}); }); $('svBtn').addEventListener('click', e => { if (!e.detail) act('svGo', {}); });
 $('bonusBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('overlay').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
+$('overlay').addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('ov')) e.target.classList.toggle('defile', e.target.scrollTop > 12); }, { capture: true, passive: true });
 // curseurs des réglages
 // code de carte : retenu à chaque frappe ; l'écran n'est redessiné qu'après coup, pour ne pas avaler un appui direct sur « Jouer »
 $('overlay').addEventListener('input', e => { if (e.target.id !== 'codeTxt') return; const c = codeNet(e.target.value); if (c) { pick().code = c; RECUE = null; } });
@@ -8566,13 +8707,15 @@ treeInput(); applySet();
 G = freshState();
 document.body.classList.add('accueil'); fit(); startDemo();
 renderAll();
+{ const n = succesVoir(true); if (n) setTimeout(() => bulle({ texte: `${n} succès déjà obtenu${n > 1 ? 's' : ''}`, sous: 'Vos parties passées comptent. Ils sont rangés dans « Succès », à l\'accueil.' }), 1500); }
 showOverlay('title'); scEnvoyer();      // un score resté en attente part dès l'ouverture
 lienRecu(); window.addEventListener('hashchange', lienRecu);
 requestAnimationFrame(frame);
 
 // Accès pour les tests automatisés
 window.__DB = {
-  MEM, menage, repeindre, surveiller, TEM, panne, PANNES, FLU, fluidite, applySet, BOITE, ZSPR, PSPR, DSPR, BOOMI, poidsDe, zCalques, utile, VUZ, dansVue, FAUX, frame, objet, poste, imgBoom,
+  SU, SUID, suVal, suMax, succesVoir, succesAube, succesFin, bulle, stt, ens, ensPlus, BULLES, svArrive, svMort, explode,
+  svPort, AICO, MEM, menage, repeindre, surveiller, TEM, panne, PANNES, FLU, fluidite, applySet, BOITE, ZSPR, PSPR, DSPR, BOOMI, poidsDe, zCalques, utile, VUZ, dansVue, FAUX, frame, objet, poste, imgBoom,
   SC, SCR, scTab, scNoter, scFile, scEnvoyer, scCharger, scPropre, scUrl, pix, attendus, esc, get TABL() { return TABL; }, get GERANT() { return GERANT; },
   ops: v => { OPS = v; }, gunDown, calmeOp, estTour, cleD, doctJour, SPE, effD, servie, sansOps, affecter, equipages, posterA, auBastion, aidant, opsOn, volontaire, premiers, posteTxt, metierTxt, besoinOps, spe,
   onTapT: (x, y) => onTap(x, y, x, PY(y)), sellSelected, hiddenNode, BC, DEF_ORDER, openSlotMenu, openDefMenu, treeZoom, treeViewApply, treeFit, treeVue, GP, updateFx, CLAYS, clayL, clayTir, EN_IDS, EN_TOURS, enOn, enCap, enProd, enSources, enSoleil, enBesoin, enDebit, enPlein, enAube, enTick, enTemps, pousse, dalleOk, dallesLibres, dalleCost, poserDalle, DAL, UNLOCK_COST, MODULES, habiller, icoTour, lightning, sheetBastion, hurt, drawEnergie,

@@ -1,4 +1,4 @@
-# DERNIER BASTION — document de conception (V6.2)
+# DERNIER BASTION — document de conception (V6.3)
 
 Tower defense post-apocalyptique. Un homme seul tient un bastion central contre des hordes de zombies qui arrivent par plusieurs chemins. Toute la progression passe par **un arbre d'évolution unique** : armes de l'homme, tours, pièges et bunker.
 
@@ -75,6 +75,53 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Fin de partie** : entre les vagues 30 et 70 selon le profil et la composition des hordes, avec une médiane d'environ 50.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
+
+## 2 novovicies. Changement V6.3 : images qui disparaissaient, défis de campagne, succès (jeu 2D)
+
+**Demandes de Renan** : « Il y a des bugs graphiques, disparition de zombies, plus aucun bâtiment sur la carte, impossible de cliquer sur les menus. » « Il y a des demandes de mission où il faut n'utiliser qu'un type de tour. Or on ne peut pas car il faut débloquer celle d'avant. Il faut ajouter de nouveaux succès comme dans Steam. »
+
+### Mémoire des images
+Le jeu peint ses images lui-même et les garde. Chaque silhouette en fabriquait deux à quatre de travail, abandonnées sans être rendues, et toutes gardaient de larges bords vides. Un téléphone n'accorde qu'une quantité limitée de mémoire à ces images ; au-delà, les nouvelles sortent vides, et un menu qui en fabrique une échoue. En refusant toute nouvelle image à l'ancienne version, on retrouve exactement la panne décrite.
+
+| Mesure (téléphone, somme des images jamais rendues) | Avant | Après |
+|---|---|---|
+| Accueil, dix secondes | 236 Mo | 93 Mo |
+| Deux cartes, zooms | 272 Mo | 85 Mo |
+| Vague 18 après des zooms, images en service | 207 Mo | 109 Mo |
+
+- Images de travail réutilisées (`brouillon`), images abandonnées rendues aussitôt (`rendre`).
+- Images découpées au plus juste : table `BOITE` pour les zombies, mesure à la fabrication pour les tours et le décor.
+- Ménage deux fois par seconde : les images agrandies du zoom partent après vingt secondes sans servir ; au-delà du budget, les plus anciennes d'abord.
+- Deux images témoins sont relues toutes les quatre secondes et au retour au premier plan : si elles reviennent vides, tout est repeint.
+- L'image suivante est demandée avant de dessiner, et chaque objet est dessiné à part : une erreur est signalée une fois et n'arrête plus rien.
+- Ce qui est hors de l'écran n'est plus dessiné. Si l'appareil peine (moins de 24 images par seconde), les effets lourds s'effacent un cran à la fois, puis reviennent.
+- Un appui sur la carte ne déclenche plus un bouton apparu sous le doigt, et un geste interrompu ne bloque plus les suivants.
+
+Le rendu est resté le même : écart moyen inférieur à 1,5 sur 255, scène par scène, dans les trois styles.
+
+### Campagne
+- Un commentaire ajouté au milieu d'une ligne (V6.0) avait désactivé la remise à zéro de l'arbre : celui de la première mission jouée restait collé aux suivantes. Réparé.
+- Un élément interdit par un défi ne barre plus la route : on demande à sa place ce qu'il demandait lui-même. Avant, « Mortiers seuls » était impossible (le mortier demandait le tireur d'élite, interdit), et jusqu'à sept armes, modules ou pouvoirs permis restaient bloqués dans les autres défis.
+- Ce qu'une mission cache dans l'arbre ne s'achète plus par le panneau « Bastion », qui proposait par exemple le bunker dans la mission 1.
+- La tour imposée est débloquée dès le départ ; en échange, les hordes de ces défis sont plus dures (x1,5, x1,6 et x1,25).
+- Génie, mission 1 : 150 d'argent de plus et hordes moins dures, parce que l'arbalète du départ tire moins que l'ancien pistolet.
+
+| Défi, joueur simulé qui vise les plus dangereux | Victoires |
+|---|---|
+| Génie, missions 1, 2, 3 | 6 sur 6, 3 sur 3, 3 sur 3 |
+| Une seule tour, missions 1, 2, 3 | 6 sur 6, 3 sur 3, 3 sur 3 |
+
+Ces victoires valent une à trois étoiles selon les parties. Missions 1 et 2 sans défi : 6 sur 6 chacune.
+
+### Succès
+Les douze objectifs deviennent 58 succès, récompenses d'origine gardées. Bronze, argent, or, platine ; sept familles ; sept cachés ou de clôture. Vignettes tirées des images du jeu.
+
+- Une bulle annonce le succès : en haut sur téléphone, en bas à droite sur grand écran. Elle laisse passer les appuis ; plusieurs succès simultanés sont regroupés.
+- Écran « Succès » : progression, filtres « À obtenir » (les plus proches d'abord) et « Obtenus » (les plus récents d'abord), date d'obtention.
+- Ceux d'une partie sont rappelés à la fin de celle-ci.
+- Les parties passées comptent, en un seul message à l'ouverture.
+- Seuils réglés sur des parties simulées. En Normal, sur trois parties de 25 vagues : 25 à 30 zombies pour la plus grosse explosion, 268 à 368 pour l'homme du bastion, 714 à 978 pour les pièges, et 9 à 12 succès obtenus en une première partie.
+- Rien à faire chaque jour : les dix défis du jour s'accumulent sans date limite. Le bac à sable ne compte pas.
 
 ## 2 octovicies. Changement V6.2 : accueil par modes, classement d'arcade (jeu 2D)
 

@@ -34,7 +34,7 @@ Tower defense post-apocalyptique pour téléphone, en vue 3/4 de nuit : un homme
 - Réalisme des armes : chargeurs et rechargement pour l'homme et les tireurs d'élite, surchauffe des mitrailleuses, réservoirs des lance-flammes, mêmes règles pour les armes du bastion, avec jauges sur la carte.
 - L'arbre s'ouvre entre deux vagues ; pendant l'assaut, on achète sur la carte ce qui est déjà débloqué.
 - Toutes les 3 vagues, une carte de ravitaillement parmi 3. Entre les parties, des insignes à dépenser au Quartier général.
-- Douze objectifs récompensés en insignes, et un défi du jour sur une carte neuve, identique pour tous, à partager.
+- Cinquante-huit succès, du bronze au platine, avec progression, vignettes et quelques-uns cachés ; et un défi du jour sur une carte neuve, identique pour tous, à partager.
 - Un classement façon borne d'arcade : pseudo de dix caractères, dix premiers et votre place, pour le défi du jour et la partie libre. Sans pseudo, rien n'est publié.
 - Écran de défaite utile : ce qui a percé, ce qu'il manquait, et « Rejouer » en un appui.
 - L'arbre débloque, la carte améliore : défenses et bastion se gèrent en les touchant. Les entrées des routes annoncent la prochaine vague.
