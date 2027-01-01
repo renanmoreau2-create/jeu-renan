@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["cdg1"],
+  "redirects": [{ "source": "/", "destination": "https://renanmoreau2-create.github.io/jeu-renan/", "permanent": false }]
+}
