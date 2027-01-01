@@ -1536,19 +1536,17 @@ let BRIEF = { id: 'm1', ch: null };
 // règles d'une mission et de ses défis : nœuds absents (hide), nœuds interdits (ban), tours interdites (noPlace)
 let HIDE_MEMO = {};
 function setRules(M, ch) {
-  G.hide = new Set(M ? M.hide.concat('gene') : []);      // missions : ni énergie, ni dalles, leur difficulté est fixe G.ban = new Set(); G.noPlace = new Set(); HIDE_MEMO = {};
-  if (ch === 'genie') {
-    ['mgnest', 'sniper', 'mortar', 'flamer'].forEach(t => G.noPlace.add(t));
-    ['sniper', 'mortar', 'flamer', 'mgnest2', 'mgnest3', 'mMg', 'mFlame', 'mRock'].forEach(x => G.ban.add(x));
-  } else if (ch === 'arsenal') {
-    ['mgnest', 'sniper', 'mortar', 'flamer'].filter(t => t !== M.arsenal).forEach(t => { G.noPlace.add(t); if (t !== 'mgnest') G.ban.add(t); G.ban.add(t + '2'); G.ban.add(t + '3'); });
-  }
+  // missions : ni énergie, ni dalles, leur difficulté est fixe
+  G.hide = new Set(M ? M.hide.concat('gene') : []); G.ban = new Set(); G.noPlace = new Set(); HIDE_MEMO = {};
+  const T = ['mgnest', 'sniper', 'mortar', 'flamer'], non = t => { G.noPlace.add(t); if (t !== ROOT) G.ban.add(t); G.ban.add(t + '2'); G.ban.add(t + '3'); };
+  if (ch === 'genie') { T.forEach(non); ['mMg', 'mFlame', 'mRock'].forEach(x => G.ban.add(x)); }
+  else if (ch === 'arsenal') T.filter(t => t !== M.arsenal).forEach(non);
 }
 const hiddenNode = n => {
   if (!n || !G || !G.hide || !G.hide.size) return false;
   if (n.id in HIDE_MEMO) return HIDE_MEMO[n.id];
   HIDE_MEMO[n.id] = false;
-  return HIDE_MEMO[n.id] = G.hide.has(n.id) || nodeReqs(n).some(([p]) => hiddenNode(NODE[p]));
+  return HIDE_MEMO[n.id] = G.hide.has(n.id) || reqsBruts(n).some(([p]) => hiddenNode(NODE[p]));
 };
 const dmgMult = w => (1 + 0.05 * (eff(w) - 1)) * (G ? DIFF[G.diff].dmg : 1);
 /* Économie (V2.2) : revenus réduits de 8 % au début à 28 % dès la vague 19. Le bastion complet
@@ -2906,11 +2904,11 @@ const PUFFS = {};
 function puff(c) {
   if (styleOn('thermique')) { const q = lireC(c); c = feuC(q[0], q[1], q[2]) || q[0] > 225 ? '#ffffff' : '#6c7470'; }
   if (PUFFS[c]) return PUFFS[c];
-  const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 48; const g = cv2.getContext('2d'), n = parseInt(c.slice(1), 16), rgb = `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`;
+  const cv2 = toile(48, 48), g = crayon(cv2), n = parseInt(c.slice(1), 16), rgb = `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`;
   const gr = g.createRadialGradient(24, 24, 0, 24, 24, 24); gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(0.45, `rgba(${rgb},0.55)`); gr.addColorStop(1, `rgba(${rgb},0)`);
   g.fillStyle = gr; g.fillRect(0, 0, 48, 48); return PUFFS[c] = cv2;
 }
-function part(x, y, vx, vy, life, c, s, kind, h0, t0) { if (G.parts.length < 500) G.parts.push({ x, y, vx, vy, t: t0 || 0, life, c, s, kind, h0: h0 || 0 }); }
+function part(x, y, vx, vy, life, c, s, kind, h0, t0) { if (G.parts.length < GFX.part) G.parts.push({ x, y, vx, vy, t: t0 || 0, life, c, s, kind, h0: h0 || 0 }); }
 function explodeFx(x, y, r, fire) {
   G.booms.push({ x, y, r, t: 0, life: 0.78 });
   const n = Math.min(40, 10 + r / 3);
@@ -3092,7 +3090,12 @@ function nodeLevel(n) {
 }
 const owned = n => nodeLevel(n) > 0;
 const rootOwned = () => !!G.unlocked[ROOT];
-function nodeReqs(n) { const r = n.parent ? [[n.parent, 1]] : []; return r.concat(n.req || []); }
+const reqsBruts = n => (n.parent ? [[n.parent, 1]] : []).concat(n.req || []);
+// dans un défi, un élément interdit ne barre pas la route : on demande à sa place ce qu'il demandait lui-même
+function nodeReqs(n) {
+  const o = []; reqsBruts(n).forEach(q => (G && G.ban && G.ban.has(q[0]) ? nodeReqs(NODE[q[0]]) : [q]).forEach(x => { if (!o.some(y => y[0] === x[0])) o.push(x); })); return o;
+}
+const franchi = id => owned(NODE[id]) || (G.ban.has(id) && (!NODE[id].parent || franchi(NODE[id].parent)));
 function nodeAvailable(n) {
   if (owned(n)) return false;
   if (G.ban && G.ban.has(n.id)) return false;
@@ -3938,14 +3941,15 @@ function newGame(fromSave, diff, opts) {
     if (perk('briefing')) { G.draftsDue = 1; makeDraft(false); }
   }
   EQK = ''; majResc(); equipages();
-  if (G.noPlace.has('mgnest')) G.unlocked.mgnest = true;   // défi : la racine de l'arbre est offerte, la tour reste interdite
+  if (G.noPlace.has(ROOT)) G.unlocked[ROOT] = true;      // défi : la racine de l'arbre est offerte, la tour reste interdite
+  if (MS && G.mission.ch === 'arsenal') G.unlocked[MS.arsenal] = true;      // et la tour imposée est là dès la première nuit
   if (!fromSave) G.hp = bunkerMax();
   G.power = firepower(); G.next = buildWave(G.wave + 1);
   G.mode = 'build'; G.panelOpen = false; G.gateTip = null; if (fromSave) svPrevoir();
   hideOverlay();
   renderAll();
   if (G.draft) showOverlay('draft');
-  if (G.mission) toast(fromSave ? `Mission ${MS.n} reprise : prochaine vague ${G.wave + 1}` : `Mission ${MS.n} · ${MS.name}${G.mission.ch ? ' · défi ' + (G.mission.ch === 'genie' ? 'Génie' : 'Arsenal unique') : ''}. Tenez ${MS.waves} vagues.`, 3800);
+  if (G.mission) toast(fromSave ? `Mission ${MS.n} reprise : prochaine vague ${G.wave + 1}` : `Mission ${MS.n} · ${MS.name}${G.mission.ch ? ' · ' + chName(MS, G.mission.ch) : ''}. Tenez ${MS.waves} vagues.`, 3800);
   else if (G.sand) toast(fromSave ? `Bac à sable repris : prochaine vague ${G.wave + 1}` : 'Bac à sable : le bouton aux curseurs, en bas à droite, règle tout. Rien ne compte ici.', 4200);
   else toast(fromSave ? `Partie reprise (${G.daily ? 'défi du jour' : DIFF[G.diff].name}) : prochaine vague ${G.wave + 1}` : G.daily ? `Défi du ${frDate(G.daily)} : ${dailyMod(G.daily).name} (${dailyMod(G.daily).desc}). Sans avantages du Quartier général.` : `${DIFF[G.diff].name}${G.menace ? ' · Menace ' + G.menace : ''}. Ouvrez l'arbre : premier choix, le nid de mitrailleuse.`, 3800);
 }
@@ -4228,7 +4232,7 @@ function toTitle() {
   G = freshState(); VICTORY = FREE_WAVES; PACE = 1.6; EFF0 = 1; majResc(); setRules(null);
   document.body.classList.add('accueil'); loadMap('carrefour'); clearDecals(); startDemo(); renderAll(); showOverlay('title'); scEnvoyer();
 }
-function applySet() { GFX.fog = GFX.fx = SET.effets ? 1 : 0; }
+function applySet() { GFX.fx = SET.effets && FLU.q < 3 ? 1 : 0; GFX.fog = GFX.fx && FLU.q < 2 ? 1 : 0; GFX.omb = FLU.q < 1 ? 1 : 0; GFX.part = FLU.q < 2 ? 500 : 200; }
 
 function onTap(wx, wy, sx, sy) {
   SND.init();
@@ -4714,7 +4718,7 @@ function sheetDef() {
 /* ---------- Rescapés : portrait, appel radio, bouton de la traversée ---------- */
 const SVPORT = {};
 function svPort(r) {
-  const k = r.j + '|' + r.n; if (SVPORT[k]) return SVPORT[k]; const c = document.createElement('canvas'), S = 132; c.width = c.height = S; const g = c.getContext('2d'), z = S / 10.6; g.lineJoin = g.lineCap = 'round';
+  const k = r.j + '|' + r.n; if (SVPORT[k]) return SVPORT[k]; const S = 132, c = brouillon(2, S, S), g = crayon(c), z = S / 10.6; g.lineJoin = g.lineCap = 'round';
   const gr = g.createLinearGradient(0, 0, 0, S); gr.addColorStop(0, '#4d5a5e'); gr.addColorStop(1, '#23292b'); g.fillStyle = gr; g.fillRect(0, 0, S, S); g.setTransform(z, 0, 0, z, S / 2, S * 0.46 - PY(0, 16) * z);
   // carrure, puis le personnage sans les bras, de face
   const q = tenue(r), V = vol(q.h), y = PY(0, 9.2); disque(g, 0, y, 5.9, 5.1, V.k); disque(g, 0, y, 5.4, 4.6, V.m); disque(g, -1.6, y - 1.8, 2.6, 1.9, V.t); [-3.5, 3.5].forEach(d => trait(g, d, y - 1.6, d * 1.06, y + 5, 'rgba(0,0,0,0.28)', 0.55));
@@ -4857,7 +4861,7 @@ function drawBombe() {
   if (r < 1000) { g.save(); g.globalCompositeOperation = 'lighter'; for (const [w, a, c] of [[34, 0.16, '255,200,130'], [14, 0.34, '255,236,200'], [4, 0.8, '255,255,255']]) { g.strokeStyle = `rgba(${c},${a * clamp(1.5 - r / 620, 0.1, 1)})`; g.lineWidth = w; ell(X, Y, r, r * K); g.stroke(); } g.restore(); }
   // à la fin, le nuage est figé en une image, qui s'efface d'un bloc en montant
   if (v >= 1) drawChampi(g, X, Y, u);
-  else if (v > 0) { if (!B.im) { const c = B.im = document.createElement('canvas'), S = Math.min(3, VK); c.width = 250 * S; c.height = 290 * S; const q = c.getContext('2d'); q.setTransform(S, 0, 0, S, 125 * S, 225 * S); drawChampi(q, 0, 0, u); traiter(c, true, true); } const k = 1 + (1 - v) * 0.09; g.globalAlpha = v; g.drawImage(B.im, X - 125 * k, Y - 225 * k - (1 - v) * 9, 250 * k, 290 * k); g.globalAlpha = 1; }
+  else if (v > 0) { if (!B.im) { const c = B.im = CHIMG, S = Math.min(3, VK); c.width = 250 * S; c.height = 290 * S; const q = crayon(c); q.setTransform(S, 0, 0, S, 125 * S, 225 * S); drawChampi(q, 0, 0, u); traiter(c, true, true); } const k = 1 + (1 - v) * 0.09; g.globalAlpha = v; g.drawImage(B.im, X - 125 * k, Y - 225 * k - (1 - v) * 9, 250 * k, 290 * k); g.globalAlpha = 1; }
   const fl = Math.exp(-u * 3.1); if (fl > 0.02) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(255,250,236,${Math.min(1, fl * 1.1)})`; g.fillRect(0, 0, cv.width, cv.height); g.restore(); }
 }
 /* ---------- Renforts : plateau d'achat ---------- */
@@ -5255,7 +5259,7 @@ function showOverlay(kind) {
     const M = MIS(BRIEF.id), ch = BRIEF.ch;
     h += `<div class="kick">Mission ${M.n}${ch ? ' · défi' : ''}</div><h2>${ch === 'genie' ? 'Défi Génie' : ch === 'arsenal' ? 'Arsenal unique' : M.name}</h2><div class="sub">${M.name} · ${M.waves} vagues</div>` +
       `<div class="why">${M.brief}</div>` +
-      (ch ? `<div class="why"><b>Règle du défi</b> : ${ch === 'genie' ? "aucune tour. Pièges, bastion (couronne, Claymore) et l'homme." : `une seule sorte de tour, ${DEF[M.arsenal].name.toLowerCase()}. Pièges et bastion permis.`}<br><b>Récompense</b> : 15 insignes la première fois.</div>`
+      (ch ? `<div class="why"><b>Règle du défi</b> : ${ch === 'genie' ? "aucune tour. Pièges, bastion (couronne, Claymore) et l'homme." : `une seule sorte de tour, ${DEF[M.arsenal].name.toLowerCase()}, débloquée dès le départ. Pièges, bastion et armes de l'homme permis.`}<br><b>Récompense</b> : 15 insignes la première fois.</div>`
         : `<div class="why"><b>Au programme</b><ul class="nl">${M.news.map(x => `<li>${x}</li>`).join('')}<li>Nuits : ${Object.keys(M.nuits).map(w => `${nShort(M.nuits[w], mapOf(M.map).dec).toLowerCase().replace(' · ', ' et ')} (${w})`).join(', ')}</li></ul><b>Étoiles</b> : 3 si le bastion perd moins de 20 % de ses PV sur toute la mission, 2 sous 60 %, 1 sinon. Chaque nouvelle étoile : 5 insignes.</div>`) +
       `<button class="big" data-act="mStart">Lancer la mission</button><button class="big alt" data-act="campaign">Retour</button>`;
   } else if (kind === 'mwin') {
@@ -5405,10 +5409,9 @@ Object.assign(ICON_DRAW, { dCour: g => etoileD(g, q => { icoPoly(q, [[58, 4], [2
 function icon(id) {
   if (ICONS[id]) return ICONS[id];
   const [b, l] = id.split(':');
-  if ((ARMES[b] && WBY[b]) || DEF[b]) { const S = 168, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); g.lineJoin = 'round'; if (WBY[b]) icoArme(g, b, S, S); else if (DEF[b].place === 'path') icoPiege(g, b, +l || 0, S); else icoTour(g, b, +l || 0, S); return ICONS[id] = c.toDataURL(); }
-  { const c = document.createElement('canvas'); c.width = c.height = 168; const g = c.getContext('2d'); if (icoDivers(g, id, 168)) return ICONS[id] = c.toDataURL(); }
-  const c = document.createElement('canvas'); c.width = c.height = 96;
-  const g = c.getContext('2d'); g.lineJoin = 'round'; g.lineCap = 'round';
+  if ((ARMES[b] && WBY[b]) || DEF[b]) { const S = 168, c = brouillon(2, S, S), g = crayon(c); g.lineJoin = 'round'; if (WBY[b]) icoArme(g, b, S, S); else if (DEF[b].place === 'path') icoPiege(g, b, +l || 0, S); else icoTour(g, b, +l || 0, S); return ICONS[id] = c.toDataURL(); }
+  { const c = brouillon(2, 168, 168), g = crayon(c); if (icoDivers(g, id, 168)) return ICONS[id] = c.toDataURL(); }
+  const c = brouillon(2, 96, 96), g = crayon(c); g.lineJoin = 'round'; g.lineCap = 'round';
   const f = ICON_DRAW[id]; if (f) f(g);
   return ICONS[id] = c.toDataURL();
 }
@@ -5439,9 +5442,9 @@ const gBr = n => n.kind === 'tech' ? gBr(NODE[n.ref]) : n.lane, gCol = n => (BRA
 const gProf = n => n.parent ? 1 + gProf(NODE[n.parent]) : 0;
 const ICON_OF = n => n.kind === 'tech' ? n.ref + (DEF[n.ref] ? ':' + n.lv : '') : n.id;
 // arme de profil, pour le bouton de l'homme et la liste des armes
-const ICOL = {}, iconL = id => { if (ICOL[id]) return ICOL[id]; const c = document.createElement('canvas'); c.width = 174; c.height = 84; const g = c.getContext('2d'); g.lineJoin = 'round'; icoArme(g, id, 174, 84); return ICOL[id] = c.toDataURL(); };
+const ICOL = {}, iconL = id => { if (ICOL[id]) return ICOL[id]; const c = brouillon(2, 174, 84), g = crayon(c); g.lineJoin = 'round'; icoArme(g, id, 174, 84); return ICOL[id] = c.toDataURL(); };
 // une tour débloquée montre aussitôt ses deux niveaux ; le reste se découvre d'un cran à chaque achat
-const nodeVisible = n => n.kind === 'doct' ? !G.mission && rootOwned() && (apres() || owned(NODE[n.parent])) : !hiddenNode(n) && (n.id === ROOT || (rootOwned() && owned(NODE[n.kind === 'tech' ? n.ref : n.parent])));
+const nodeVisible = n => n.kind === 'doct' ? !G.mission && rootOwned() && (apres() || owned(NODE[n.parent])) : !hiddenNode(n) && !(n.kind === 'tech' && G.ban.has(n.id)) && (n.id === ROOT || (rootOwned() && (n.kind === 'tech' ? owned(NODE[n.ref]) : franchi(n.parent))));
 
 let tvAnim = 0;
 function treeViewApply(anim) {
@@ -5491,7 +5494,7 @@ function renderTree() {
   if (!G.treeOpen) { TREEK = ''; return; }
   $('treeMoney').textContent = fmt(G.money); $('treePct').textContent = G.mission || arbrePct() >= 100 ? '' : `arbre à ${arbrePct()} %`;
   if (!$('tmIco').firstChild) { $('tmIco').innerHTML = ICO.coin; $('treeX').innerHTML = ICO.close; $('treeMai').innerHTML = AICO.maison; $('tcIco').innerHTML = ICO.center; }
-  const tous = TREE.filter(n => !hiddenNode(n) && !(n.kind === 'doct' && G.mission)), br = {}; Object.keys(BRANCHES).forEach(b => { br[b] = [0, 0, 0]; }); tous.forEach(n => { const b = br[gBr(n)]; if (!b) return; if (n.kind !== 'doct') { b[1]++; if (owned(n)) b[0]++; } if (nodeVisible(n) && !owned(n) && nodeAvailable(n) && nodeCost(n) <= G.money) b[2]++; });
+  const tous = TREE.filter(n => !hiddenNode(n) && !(n.kind === 'doct' && G.mission)), br = {}; Object.keys(BRANCHES).forEach(b => { br[b] = [0, 0, 0]; }); tous.forEach(n => { const b = br[gBr(n)]; if (!b || G.ban.has(n.id)) return; if (n.kind !== 'doct') { b[1]++; if (owned(n)) b[0]++; } if (nodeVisible(n) && !owned(n) && nodeAvailable(n) && nodeCost(n) <= G.money) b[2]++; });
   $('treeBr').innerHTML = Object.keys(BRANCHES).filter(b => br[b][1]).map(b => `<button data-act="tBr" data-b="${b}" style="--c:${BRANCHES[b][1]}" aria-label="${BRANCHES[b][0]}, ${br[b][0]} sur ${br[b][1]}${br[b][2] ? ', ' + br[b][2] + ' à acheter' : ''}">${br[b][2] ? `<em>${br[b][2]}</em>` : ''}<b>${BRANCHES[b][0]}</b><i><u style="width:${br[b][0] / br[b][1] * 100}%"></u></i></button>`).join('');
   // pétales : une lueur à la couleur de la branche, plus vive à mesure qu'elle se remplit
   const PET = { tir: [0, -400, 250, 390], appui: [330, -30, 260, 150], genie: [-330, -20, 280, 170], fort: [-175, 420, 210, 370], ener: [185, 380, 230, 330] };
@@ -5630,6 +5633,84 @@ const screenT = () => ctx.setTransform(VK, 0, 0, VK, OX, OY);
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 const MX = 80, MY = 220;
+/* =========================================================
+   MÉMOIRE DES IMAGES (V6.3)
+   Un téléphone n'accorde qu'une quantité limitée de mémoire aux images qu'une page fabrique. Au-delà, les nouvelles sortent vides :
+   zombies et bâtiments invisibles, menus qui ne s'ouvrent plus. Quatre règles :
+   1. les images de travail sont toujours les mêmes (brouillon), et celles qu'on abandonne sont rendues aussitôt (rendre) ;
+   2. une image gardée est découpée au plus juste, et rendue quand elle n'a pas servi depuis un moment (menage) ;
+   3. si le téléphone efface les images malgré tout, le jeu s'en aperçoit et les repeint (surveiller, repeindre) ;
+   4. une erreur de dessin n'arrête jamais la partie (panne).
+   ========================================================= */
+let TIC = 0;      // numéro de l'image à l'écran
+const FAUX = document.createElement('canvas').getContext('2d');      // dessine dans le vide, si le navigateur refuse une image
+const toile = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+const rendre = c => { if (c && c.width) c.width = c.height = 0; };
+// image refusée : on rend d'abord ce qui sert le moins, puis on réessaie ; à défaut, le dessin part dans le vide et l'image sera refaite plus tard
+const crayon = c => c.getContext('2d') || (soulager(), c.getContext('2d')) || (MEM.rate = TIC, FAUX);
+function soulager() { if (TIC - MEM.refus < 90) return; MEM.refus = TIC; [ZSPR, PSPR, DSPR, BOOMI].forEach(M => M.forEach((s, k) => { if (s.z || M === BOOMI || TIC - (s.vu || 0) > 60) { libere(s); M.delete(k); } })); if (G.mode !== 'title') { BGH.width = BGH.height = 1; BGH_NO = -1; } }
+const gardee = (M, k, s) => { s.vu = TIC; if (MEM.rate === TIC) s.fin = TIC + 90; M.set(k, s); return s; };
+const BROU = [];
+function brouillon(i, w, h) { const c = BROU[i] || (BROU[i] = document.createElement('canvas')); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
+const toilesDe = s => s instanceof HTMLCanvasElement ? [s] : [s.c, s.x, s.dead, s.a, s.b, s.d].concat(s.F || []).filter(Boolean);
+const poidsDe = s => toilesDe(s).reduce((a, c) => a + c.width * c.height * 4, 0);
+const libere = s => toilesDe(s).forEach(rendre);
+const videe = m => { m.forEach(libere); m.clear(); };
+// partie utile d'une image : colonnes x0 à x0 + w ; rend gauche, haut, droite, bas
+function utile(c, x0, w) {
+  const h = c.height, A = new Uint32Array(crayon(c).getImageData(x0, 0, w, h).data.buffer); let l = w, t = -1, r = -1, b = -1;
+  for (let y = 0; y < h; y++) for (let x = 0, i = y * w; x < w; x++, i++) if (A[i] >>> 24 > 5) { if (t < 0) t = y; b = y; if (x < l) l = x; if (x > r) r = x; }
+  return t < 0 ? null : [l, t, r + 1, b + 1];
+}
+const bord = (B, w, h) => [Math.max(0, Math.min(...B.map(q => q[0])) - 2), Math.max(0, Math.min(...B.map(q => q[1])) - 2), Math.min(w, Math.max(...B.map(q => q[2])) + 2), Math.min(h, Math.max(...B.map(q => q[3])) + 2)];
+function taillerPoste(s) {
+  const B = [utile(s.a, 0, s.w), utile(s.b, 0, s.w), utile(s.b, s.w, s.w)].filter(Boolean); if (!B.length) return s;
+  const [x0, y0, x1, y1] = bord(B, s.w, s.h), w = x1 - x0, h = y1 - y0, a = toile(w, h), b = toile(w * 2, h), g = crayon(b);
+  crayon(a).drawImage(s.a, -x0, -y0); g.drawImage(s.b, x0, y0, w, h, 0, 0, w, h); g.drawImage(s.b, s.w + x0, y0, w, h, w, 0, w, h); rendre(s.a); rendre(s.b);
+  return { a, b, w, h, S: s.S, l: s.l - x0 / s.S, up: s.up - y0 / s.S };
+}
+function taillerObjet(s, S) {
+  const B = utile(s.c, 0, s.c.width); if (!B) return s; const [x0, y0, x1, y1] = bord([B], s.c.width, s.c.height), c = toile(x1 - x0, y1 - y0);
+  crayon(c).drawImage(s.c, -x0, -y0); rendre(s.c); return { c, l: s.l - x0 / S, u: s.u - y0 / S, w: c.width / S, h: c.height / S };
+}
+/* Ménage : deux fois par seconde. Les images agrandies du zoom partent après vingt secondes sans servir ; au-delà du budget, les plus anciennes partent d'abord. */
+const MEM = { o: 0, n: 0, max: 0, rep: 0, refus: -1e9, rate: -1 };
+function menage(tout) {
+  const L = [], fini = []; let o = 0, n = 0;
+  for (const M of [ZSPR, PSPR, DSPR, BOOMI]) M.forEach((s, k) => { const p = poidsDe(s), age = TIC - (s.vu || 0); o += p; n++; if (tout || (s.fin && TIC > s.fin) || age > (s.z ? 1200 : M === BOOMI ? 2400 : 1e9)) fini.push([M, k, s, p]); else if (age > 90) L.push([age * (s.z ? 4 : 1), M, k, s, p]); });
+  for (const O of [COUR, BKC]) for (const k in O) { const s = O[k], p = poidsDe(s); o += p; if (tout || TIC - (s.vu || 0) > 1200) { libere(s); delete O[k]; o -= p; } }
+  const part = ([M, k, s, p]) => { libere(s); M.delete(k); o -= p; n--; }; fini.forEach(part);
+  const q = clamp(VK0 / 2.2, 0.7, 1.8); MEM.max = 64 * 1048576 * q * q; if (o > MEM.max) { L.sort((a, b) => b[0] - a[0]); for (const x of L) { if (o <= MEM.max) break; part(x.slice(1)); } }
+  if (!G.bombe && CHIMG.width > 1) CHIMG.width = CHIMG.height = 1; MEM.o = o; MEM.n = n; return o;
+}
+const CHIMG = toile(1, 1);      // dernier nuage de la bombe tactique, figé en une image
+/* Témoins : deux images opaques, une grande et une petite. Si l'une revient vide, le téléphone a effacé les images : tout est repeint. */
+const TEM = { a: null, b: null, l: null, t: 0 }, REP = { t: -1e9, q: 0 };
+function temoins() { rendre(TEM.a); rendre(TEM.b); TEM.a = toile(300, 260); TEM.b = toile(64, 64); [TEM.a, TEM.b].forEach(c => { const g = crayon(c); g.fillStyle = '#6a5a3a'; g.fillRect(0, 0, c.width, c.height); }); if (!TEM.l) TEM.l = toile(2, 1).getContext('2d', { willReadFrequently: true }) || FAUX; }
+function surveiller(t) {
+  if (t < TEM.t) return; TEM.t = t + 4000; if (!TEM.a) temoins(); const g = TEM.l; if (g === FAUX) return;
+  g.clearRect(0, 0, 2, 1); g.drawImage(TEM.a, 0, 0, 1, 1); g.drawImage(TEM.b, 1, 0, 1, 1); const d = g.getImageData(0, 0, 2, 1).data; if (d[3] < 200 || d[7] < 200) repeindre();
+}
+function repeindre() {
+  const t = performance.now(); if (t - REP.t < 1500) { clearTimeout(REP.q); REP.q = setTimeout(repeindre, 1600); return; } REP.t = t; MEM.rep++;
+  menage(true); SACI = null; for (const k in PUFFS) { rendre(PUFFS[k]); delete PUFFS[k]; } ZWARM = null; fabTrame(); fabGrain(); fabFog(); FOGK = null; TRP = null;
+  genBG(BG_SEED); BGH_NO = -1; OMB.k = ''; WXC.no = -1; lightDirty = true; temoins();
+}
+/* Panne : signalée une fois dans la console, et la partie continue. Si elle se répète, toutes les images sont refaites. */
+const PANNES = { n: 0, t: 0, vu: new Set() };
+function panne(e, ou) {
+  const m = ou + ' : ' + (e && e.message), t = performance.now(); if (!PANNES.vu.has(m)) { PANNES.vu.add(m); console.error('Dernier Bastion, ' + m, e && e.stack); }
+  if (t - PANNES.t > 5000) PANNES.n = 0; PANNES.t = t; PANNES.n++; if (PANNES.n === 4 || PANNES.n % 200 === 0) { try { repeindre(); } catch (x) { /* au prochain tour */ } }
+  for (let i = 0; i < 12; i++) ctx.restore();      // ce qui était dessiné reste à l'écran
+}
+/* Fluidité : quand les images arrivent trop lentement, les effets les plus lourds s'effacent un cran à la fois. Ils reviennent le jour, si tout va bien. */
+const FLU = { m: 17, n: 0, q: 0 };
+function fluidite(brut) {
+  if (window.__QUALITE === 0 || G.demo || G.paused || OVK || document.hidden || brut > 0.6) return; FLU.m += (brut * 1000 - FLU.m) * 0.04; if (++FLU.n < 100) return;
+  if (FLU.m > 41 && FLU.q < 3) { FLU.q++; FLU.n = 0; FLU.m = 26; applySet(); } else if (FLU.m < 21 && FLU.q && FLU.n > 1500 && G.mode === 'build') { FLU.q--; FLU.n = 0; applySet(); }
+}
+// ce qui est hors de l'écran n'est pas dessiné : x, y au sol, demi-largeur, hauteur
+const VUZ = [-1e9, 1e9, -1e9, 1e9], dansVue = (x, y, m, h) => x > VUZ[0] - m && x < VUZ[1] + m && PY(y) > VUZ[2] - 14 && PY(y) - h < VUZ[3];
 const BG = document.createElement('canvas'); BG.width = (W + 2 * MX) * 2; BG.height = (H + 2 * MY) * 2;
 const DEC = document.createElement('canvas'); DEC.width = W * 2; DEC.height = H * 2;
 const dctx = DEC.getContext('2d'); dctx.scale(2, 2);
@@ -5934,7 +6015,7 @@ function genBG(seed, cvs, s, mx, my) {
   b.globalCompositeOperation = 'source-over';
   // grand écran ou téléphone couché : hors de la carte, la teinte moyenne des bords, avec un fondu
   if (!cvs) {
-    const w = b.canvas.width, h = b.canvas.height, f = 62 * s, c = document.createElement('canvas'); c.width = 8; c.height = 64; const q = c.getContext('2d'); q.drawImage(b.canvas, 0, 0, 16, h, 0, 0, 4, 64); q.drawImage(b.canvas, w - 16, 0, 16, h, 4, 0, 4, 64);
+    const w = b.canvas.width, h = b.canvas.height, f = 62 * s, c = brouillon(4, 8, 64), q = crayon(c); q.drawImage(b.canvas, 0, 0, 16, h, 0, 0, 4, 64); q.drawImage(b.canvas, w - 16, 0, 16, h, 4, 0, 4, 64);
     const D = q.getImageData(0, 0, 8, 64).data, m = [0, 0, 0]; for (let i = 0; i < D.length; i += 4) for (let k = 0; k < 3; k++) m[k] += D[i + k]; BG_BORD = m.map(v => Math.round(v / 512)).join(',');
     [[0, 0, f, 0, 0, 0, f, h], [w, 0, w - f, 0, w - f, 0, f, h], [0, 0, 0, f, 0, 0, w, f], [0, h, 0, h - f, 0, h - f, w, f]].forEach(([x0, y0, x1, y1, x, y, lw, lh]) => { const g = b.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(${BG_BORD},1)`); g.addColorStop(1, `rgba(${BG_BORD},0)`); b.fillStyle = g; b.fillRect(x, y, lw, lh); });
   }
@@ -6003,8 +6084,8 @@ const BMN = 14, BMQ = 1.6, BMW = 184, BMH = 208, BMX = 92, BMY = 146, BMR = 54; 
 const degre = T => { const L = [[1, 255, 250, 226], [0.8, 255, 222, 96], [0.58, 255, 152, 40], [0.38, 226, 82, 24], [0.2, 128, 42, 22], [0.08, 62, 50, 44], [0, 44, 40, 38]]; for (let i = 1; i < L.length; i++) if (T >= L[i][0]) { const a = L[i], b = L[i - 1], k = (T - a[0]) / (b[0] - a[0]); return `rgb(${[1, 2, 3].map(j => Math.round(lerp(a[j], b[j], k))).join()})`; } return 'rgb(44,40,38)'; };
 function chou(g, R, x, y, r) { const n = 8, a0 = R() * 6.28, P = []; for (let k = 0; k < n; k++) { const a = a0 + k / n * 6.28, q = r * (0.84 + R() * 0.26); P.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); } g.beginPath(); for (let k = 0; k < n; k++) { const p = P[k], q = P[(k + 1) % n], a = a0 + (k + 0.5) / n * 6.28; if (!k) g.moveTo(p[0], p[1]); g.quadraticCurveTo(x + Math.cos(a) * r * 1.26, y + Math.sin(a) * r * 1.26, q[0], q[1]); } g.closePath(); }
 function imgBoom(v, f) {
-  const kk = SET.style; if (BOOMK !== kk) { BOOMI = new Map(); BOOMK = kk; } const key = v * 100 + f; let c = BOOMI.get(key); if (c) return c;
-  c = document.createElement('canvas'); c.width = BMW * BMQ; c.height = BMH * BMQ; const g = c.getContext('2d'), R = mulberry(911 + v * 37), u0 = f / (BMN - 1); g.setTransform(BMQ, 0, 0, BMQ, BMX * BMQ, BMY * BMQ); g.lineJoin = 'round';
+  const kk = SET.style; if (BOOMK !== kk) { videe(BOOMI); BOOMK = kk; } const key = v * 100 + f; let c = BOOMI.get(key); if (c) { c.vu = TIC; return c; }
+  c = toile(BMW * BMQ, BMH * BMQ); c.vu = TIC; const g = crayon(c), R = mulberry(911 + v * 37), u0 = f / (BMN - 1); g.setTransform(BMQ, 0, 0, BMQ, BMX * BMQ, BMY * BMQ); g.lineJoin = 'round';
   // gerbe de terre : pointes qui jaillissent puis retombent
   const e = clamp(u0 / 0.32, 0, 1), ez = 1 - Math.pow(1 - e, 3), ch = clamp((u0 - 0.3) / 0.45, 0, 1); for (let i = 0; i < 15; i++) { const a = Math.PI + (i + 0.5 + (R() - 0.5) * 0.9) / 15 * Math.PI, L = BMR * (0.8 + R() * 0.72) * ez, w = 2.6 + R() * 4.6, ca = Math.cos(a), sa = Math.sin(a), tb = ch * ch * L * 0.9, pt = (d, l) => [ca * d - sa * l, sa * d + ca * l + tb * (d / (L + 1)) + 2]; if (ch >= 1) { R(); R(); R(); R(); R(); R(); continue; } g.globalAlpha = 1 - ch * ch; [['#241c14', 1, 0], ['#6b563c', 0.5, -0.3]].forEach(([q, z, o]) => { g.fillStyle = q; g.beginPath(); [[6, -w * 0.35], [L * 0.55, -w], [L * 0.8, -w * 0.62], [L * 1.06, 0], [L * 0.78, w * 0.7], [L * 0.5, w], [6, w * 0.35]].forEach(([d, l]) => { const p = pt(d, (l + o * w) * z); g.lineTo(p[0], p[1]); }); g.fill(); }); for (let k = 0; k < 3; k++) { const p = pt(L * (1 + R() * 0.45), (R() - 0.5) * w * 3), s = 1 + R() * 2; g.fillStyle = k ? '#3a2e21' : '#7a6448'; g.fillRect(p[0] - s / 2, p[1] - s / 2, s, s * 0.85); } } g.globalAlpha = 1;
   // boules : elles sortent blanches, rougissent, noircissent et montent
@@ -6031,7 +6112,7 @@ function icoDivers(g, id, S) {
   const st = SET.style, th = THM, c0 = CT; SET.style = 'realiste'; THM = DECORS.ville; try {
     const pose = (k, cy) => g.setTransform(k, 0, 0, k, S / 2, cy - TOP * k); g.lineCap = 'round'; g.lineJoin = 'round';
     if (FORT_ID[id] != null) {
-      const lv = FORT_ID[id]; if (lv < 2) { const k = S * 0.95 / 52, s = fabPoste('fort', lv, null, k); pose(k, S * 0.58); CT = g; [0, 1, 2].forEach(q => poser(s, q, 0, 0)); return true; }
+      const lv = FORT_ID[id]; if (lv < 2) { const k = S * 0.95 / 52, s = fabPoste('fort', lv, null, k); pose(k, S * 0.58); CT = g; [0, 1, 2].forEach(q => poser(s, q, 0, 0)); libere(s); return true; }
       const H = HERO_H[lv], h = H + 44 + (lv === 4 ? 6 : 6), k = S * 0.96 / Math.max(52, h), f = fabBastion(lv, k, { dm: 0, nt: 0, rk: false, fl: false }), y = S * 0.975 - 24 * k; [f.c, f.d].forEach(c => { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, S / 2 - BL * k, y - f.up * k); }); return true;
     }
     if (EN_IDS.includes(id)) return icoEner(g, id, S);
@@ -6438,21 +6519,21 @@ const armeEn = d => d.spec === 'prisme' ? 'lasP' : d.spec === 'chaud' ? 'lasC' :
 function couvreG(g, x0, x1, y) { g.fillStyle = THM.couvre; g.beginPath(); g.moveTo(x0, y + 0.8); g.lineTo(x0 + 1, y - 1.2); g.lineTo(x1 - 1, y - 1.2); g.lineTo(x1, y + 0.8); const n = Math.max(3, Math.round((x1 - x0) / 3)); for (let i = 0; i < n; i++) g.quadraticCurveTo(x1 - (x1 - x0) * (i + 0.5) / n, y + (i % 2 ? 0.8 : 2.4), x1 - (x1 - x0) * (i + 1) / n, y + 0.8); g.closePath(); g.fill(); }
 const PLR = 31, PBAS = 18; let PSPR = new Map(), PSPR_K = '', PBUD = 0;
 function poste(type, lv, spec, nz) {
-  const kk = VK0 + '|' + SET.style + '|' + THM.n; if (PSPR_K !== kk) { PSPR = new Map(); PSPR_K = kk; }
-  const LV = nz || zLevel(), key = type + lv + (spec || '') + (LV > 1 ? 'h' : ''); let s = PSPR.get(key); if (s) return s;
+  const kk = VK0 + '|' + SET.style + '|' + THM.n; if (PSPR_K !== kk) { videe(PSPR); PSPR_K = kk; }
+  const LV = nz || zLevel(), key = type + lv + (spec || '') + (LV > 1 ? 'h' : ''); let s = PSPR.get(key); if (s) { s.vu = TIC; return s; }
   if (LV > 1) { if (PBUD <= 0) return poste(type, lv, spec, 1); PBUD--; }
-  s = fabPoste(type, lv, spec, VK0 * LV); PSPR.set(key, s); return s;
+  s = taillerPoste(fabPoste(type, lv, spec, VK0 * LV)); s.z = LV > 1; return gardee(PSPR, key, s);
 }
 function fabPoste(type, lv, spec, S) {
-  const up = PETIT[type], w = Math.ceil(PLR * 2 * S), h = Math.ceil((up + PBAS) * S), sp = spec && SPEC[type] ? SPEC[type].v[spec].c : null, C = [document.createElement('canvas'), document.createElement('canvas')]; C[0].width = w; C[1].width = w * 2; C[0].height = C[1].height = h;
-  [0, 1, 2].forEach(k => { const g = C[k ? 1 : 0].getContext('2d'); g.save(); g.beginPath(); g.rect(k === 2 ? w : 0, 0, w, h); g.clip(); g.setTransform(S, 0, 0, S, (k === 2 ? w : 0) + PLR * S, (up - TOP) * S); g.lineCap = 'round'; g.lineJoin = 'round'; POSTES[type](g, mulberry(type.length * 131 + lv * 17 + 5), lv, sp, k, spec); g.restore(); });
-  traiter(C[0], true, true); traiter(C[1], true, true); if (type !== 'wire') spriteOutline(C[1], Math.max(1, S * 0.42)); return { a: C[0], b: C[1], w, h, up };
+  const up = PETIT[type], w = Math.ceil(PLR * 2 * S), h = Math.ceil((up + PBAS) * S), sp = spec && SPEC[type] ? SPEC[type].v[spec].c : null, C = [toile(w, h), toile(w * 2, h)];
+  [0, 1, 2].forEach(k => { const g = crayon(C[k ? 1 : 0]); g.save(); g.beginPath(); g.rect(k === 2 ? w : 0, 0, w, h); g.clip(); g.setTransform(S, 0, 0, S, (k === 2 ? w : 0) + PLR * S, (up - TOP) * S); g.lineCap = 'round'; g.lineJoin = 'round'; POSTES[type](g, mulberry(type.length * 131 + lv * 17 + 5), lv, sp, k, spec); g.restore(); });
+  traiter(C[0], true, true); traiter(C[1], true, true); if (type !== 'wire') spriteOutline(C[1], Math.max(1, S * 0.42)); return { a: C[0], b: C[1], w, h, up, l: PLR, S };
 }
-const poser = (s, k, x, y) => CT.drawImage(k ? s.b : s.a, k === 2 ? s.w : 0, 0, s.w, s.h, x - PLR, PY(y) - s.up, PLR * 2, s.up + PBAS);
+const poser = (s, k, x, y) => CT.drawImage(k ? s.b : s.a, k === 2 ? s.w : 0, 0, s.w, s.h, x - s.l, PY(y) - s.up, s.w / s.S, s.h / s.S);
 // sacs isolés des parapets : six modèles gardés en image
 let SACI = null;
 function bag(x, sy) {
-  const k = VK0 + SET.style; if (!SACI || SACI.k !== k) { const S = VK0 * 1.8, c = document.createElement('canvas'), w = Math.ceil(12 * S), h = Math.ceil(8 * S); c.width = w * 6; c.height = h; const g = c.getContext('2d'), R = mulberry(23); for (let i = 0; i < 6; i++) { g.setTransform(S, 0, 0, S, i * w + 6 * S, 4 * S); sac3(g, 0, 0, 0, R, 4.7, 2.7); } traiter(c, true, true); SACI = { k, c, w, h }; }
+  const k = VK0 + SET.style; if (!SACI || SACI.k !== k) { const S = VK0 * 1.8, w = Math.ceil(12 * S), h = Math.ceil(8 * S), c = toile(w * 6, h), g = crayon(c), R = mulberry(23); if (SACI) rendre(SACI.c); for (let i = 0; i < 6; i++) { g.setTransform(S, 0, 0, S, i * w + 6 * S, 4 * S); sac3(g, 0, 0, 0, R, 4.7, 2.7); } traiter(c, true, true); SACI = { k, c, w, h }; }
   const i = Math.abs(Math.round(x * 3.1 + sy * 1.7)) % 6; ctx.drawImage(SACI.c, i * SACI.w, 0, SACI.w, SACI.h, x - 6, sy - 4, 12, 8);
 }
 /* ---------- Assemblage : poste, servant, arme ---------- */
@@ -6744,7 +6825,7 @@ const hautDe = (kind, o) => { const D = DIMS[kind]; return kind === 'immeuble' |
 const HAUTEUR = { chene: 63, sapin: 72, palmier: 62, cactus: 50, tree: 56, feux: 47, panneau: 38, citerne: 84, eolienne: 90, chalet: 60, grange: 50, cabane: 48, station: 48, bus: 36, ambulance: 34, caravane: 32, tente: 32, rondins: 36, rocher: 38 };
 const VARIANTES = { immeuble: 9, ruin: 6 };
 function fabObjet(kind, o, S) {
-  const D = DIMS[kind], hw = o.n === 2 ? D[1] : D[0], up = hautDe(kind, o), w = hw * 2, h = up + D[3], c = document.createElement('canvas'); c.width = Math.ceil(w * S); c.height = Math.ceil(h * S); const g = c.getContext('2d');
+  const D = DIMS[kind], hw = o.n === 2 ? D[1] : D[0], up = hautDe(kind, o), w = hw * 2, h = up + D[3], c = toile(w * S, h * S), g = crayon(c);
   // un objet trop haut pour la place libre derrière lui est réduit : il ne cache jamais une route
   const HN = HAUTEUR[kind], q = HN ? Math.min(1, [28, 52, 84, 999][o.k] / HN) : 1; g.setTransform(S * q, 0, 0, S * q, hw * S, up * S - TOP * S * q); g.lineJoin = 'round'; g.lineCap = 'round'; g.save(); if (o.m && !SENS.has(kind)) g.scale(-1, 1); PEINTRES[kind](g, mulberry(kind.length * 977 + kind.charCodeAt(0) * 31 + o.v * 101 + (o.m ? 7 : 0) + o.n * 13 + o.k * 3), o); g.restore();
   traiter(c, true, true); return { c, l: hw, u: up, w, h };
@@ -6752,10 +6833,10 @@ function fabObjet(kind, o, S) {
 // objets qui gèrent eux-mêmes leur sens (textes, lumière) : pas de retournement
 const SENS = new Set(['immeuble', 'ruin', 'car', 'wreck', 'brasier', 'carcasse', 'bus', 'ambulance', 'caravane', 'feux', 'panneau', 'barriere', 'benne', 'station', 'citerne', 'barrels', 'chalet', 'cabane', 'grange', 'eolienne', 'buisson', 'congere', 'cactus', 'palmier', 'os', 'rocher', 'lampe', 'portail']);
 function objet(kind, o, nz) {
-  const kk = VK0 + '|' + SET.style + '|' + THM.n; if (DSPR_K !== kk) { DSPR = new Map(); DSPR_K = kk; }
-  const LV = nz || zLevel(), key = kind + o.v + (o.m ? 'm' : '') + o.n + o.k + (LV > 1 ? 'h' : ''); let s = DSPR.get(key); if (s) return s;
+  const kk = VK0 + '|' + SET.style + '|' + THM.n; if (DSPR_K !== kk) { videe(DSPR); DSPR_K = kk; }
+  const LV = nz || zLevel(), key = kind + o.v + (o.m ? 'm' : '') + o.n + o.k + (LV > 1 ? 'h' : ''); let s = DSPR.get(key); if (s) { s.vu = TIC; return s; }
   if (LV > 1) { if (PBUD <= 0) return objet(kind, o, 1); PBUD--; }
-  s = fabObjet(kind, o, VK0 * LV); DSPR.set(key, s); return s;
+  s = taillerObjet(fabObjet(kind, o, VK0 * LV), VK0 * LV); s.z = LV > 1; return gardee(DSPR, key, s);
 }
 const ombreSol = (x, y, rx, h) => { if (G.night < 0.5) sunShadow(x, y, rx, h); else if (G.wx.k === 'lune') sunShadow(x, y, rx, h, 0.3 * G.wx.a); };
 const OMBRE = { immeuble: [18, 44], ruin: [18, 26], bus: [20, 24], car: [15, 12], wreck: [15, 12], brasier: [15, 12], carcasse: [15, 12], ambulance: [15, 20], caravane: [15, 19], benne: [11, 12], barriere: [12, 7], feux: [3, 40], panneau: [3, 26], crates: [10, 14], barrels: [8, 9], tires: [8, 7], firebarrel: [4, 9], tree: [5, 42], chene: [12, 44], sapin: [11, 46], buisson: [9, 9], souche: [7, 6], rondins: [12, 14], cactus: [5, 36], palmier: [6, 44], rocher: [14, 14], bonhomme: [6, 20], os: [6, 5], tente: [15, 15], camp: [6, 3], cabane: [18, 24], chalet: [18, 28], grange: [18, 28], station: [20, 26], citerne: [11, 60], eolienne: [7, 64] };
@@ -6868,9 +6949,9 @@ function drawTrap(d, av) {
 /* ---------- Couronne de barbelés : un carré de rouleaux au bord du fort (60 unités, là où l'effet commence) ---------- */
 let COUR = {};      // une image par niveau de zoom
 function couronne(lv) {
-  const LV = zLevel(), k = [lv, BX, BY, VK0, LV, SET.style].join(); if (COUR[LV] && COUR[LV].k === k) return COUR[LV]; const S = VK0 * LV, M = 74, hb = 22, w = Math.ceil(M * 2 * S), h = Math.ceil((M * 2 * K + hb) * S), F = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }), R = mulberry(77), n = lv, H = T * 1.5;
-  F.forEach((c, i) => { const g = c.getContext('2d'); g.setTransform(S, 0, 0, S, M * S, (M * K + hb - 6 - TOP) * S); g.lineCap = 'round'; const D = lv > 2 ? 2 : lv > 1 ? 1 : 0, r = lv > 1 ? 3.3 : 3.7, rl = (a, b, c2, d, z) => { rouleau(g, R, a, b, c2, d, 0, r, D ? D + 0 : 0); if (lv > 1) rouleau(g, R, a, b, c2, d, 4.3, r * 0.92, D); }; if (i === 0) { rl(-H, -H, H, -H); rl(-H, -H + 4, -H, H - 4); rl(H, -H + 4, H, H - 4); [[-H, -H], [H, -H], [-H, 0], [H, 0]].forEach(([x, y]) => { if (!onPathCell(BX + x + Math.sign(x) * 2, BY + y) && !onPathCell(BX + x - Math.sign(x) * 2, BY + y)) piquet(g, x, y, lv > 1 ? 13 : 9); }); } else { rl(-H, H, H, H); [[-H, H], [H, H]].forEach(([x, y]) => piquet(g, x, y + 0.6, lv > 1 ? 13 : 9)); } traiter(c, true, true); });
-  return COUR[LV] = { k, F, w, h, M, hb };
+  const LV = zLevel(), k = [lv, BX, BY, VK0, LV, SET.style].join(); if (COUR[LV]) { if (COUR[LV].k === k) { COUR[LV].vu = TIC; return COUR[LV]; } libere(COUR[LV]); } const S = VK0 * LV, M = 74, hb = 22, w = Math.ceil(M * 2 * S), h = Math.ceil((M * 2 * K + hb) * S), F = [0, 1].map(() => toile(w, h)), R = mulberry(77), n = lv, H = T * 1.5;
+  F.forEach((c, i) => { const g = crayon(c); g.setTransform(S, 0, 0, S, M * S, (M * K + hb - 6 - TOP) * S); g.lineCap = 'round'; const D = lv > 2 ? 2 : lv > 1 ? 1 : 0, r = lv > 1 ? 3.3 : 3.7, rl = (a, b, c2, d, z) => { rouleau(g, R, a, b, c2, d, 0, r, D ? D + 0 : 0); if (lv > 1) rouleau(g, R, a, b, c2, d, 4.3, r * 0.92, D); }; if (i === 0) { rl(-H, -H, H, -H); rl(-H, -H + 4, -H, H - 4); rl(H, -H + 4, H, H - 4); [[-H, -H], [H, -H], [-H, 0], [H, 0]].forEach(([x, y]) => { if (!onPathCell(BX + x + Math.sign(x) * 2, BY + y) && !onPathCell(BX + x - Math.sign(x) * 2, BY + y)) piquet(g, x, y, lv > 1 ? 13 : 9); }); } else { rl(-H, H, H, H); [[-H, H], [H, H]].forEach(([x, y]) => piquet(g, x, y + 0.6, lv > 1 ? 13 : 9)); } traiter(c, true, true); });
+  return COUR[LV] = { k, F, w, h, M, hb, vu: TIC };
 }
 function drawCrown(av) { const q = couronne(G.mods.wire); ctx.drawImage(q.F[av ? 1 : 0], BX - q.M, PY(BY) - q.M * K - q.hb + 6, q.M * 2, q.M * 2 * K + q.hb); }
 /* =========================================================
@@ -7161,7 +7242,7 @@ function degats(g, R, lv, dm, H) {
 }
 MATS.casemate = ['#7e807a', '#64665f', '#94968e', '#4b4d48']; MATS.donjon = ['#565d64', '#40464c', '#69717a', '#2b2f34'];
 function fabBastion(lv, S, o) {      // o : dm, nt, rk (caisson de roquettes), fl (trappe du lance-flammes)
-  const H = HERO_H[lv], y = 23, up = 18.4 + H + BHT, w = Math.ceil(BL * 2 * S), h = Math.ceil((up + 18.4 + BBS) * S), C = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }), g = C[0].getContext('2d'), a = C[1].getContext('2d'), R = mulberry(lv * 97 + 13), B = MATS.beton;
+  const H = HERO_H[lv], y = 23, up = 18.4 + H + BHT, w = Math.ceil(BL * 2 * S), h = Math.ceil((up + 18.4 + BBS) * S), C = [0, 1].map(() => toile(w, h)), g = crayon(C[0]), a = crayon(C[1]), R = mulberry(lv * 97 + 13), B = MATS.beton;
   [g, a].forEach(q => { q.setTransform(S, 0, 0, S, BL * S, (up - TOP) * S); q.lineCap = 'round'; q.lineJoin = 'round'; }); const b = PY(y), t = PY(y, H), ty = PY(-y, H), rect = (x, yy, ww, hh, c) => { g.fillStyle = c; g.fillRect(x, yy, ww, hh); }, bet = (mat, x0, x1, h0, h1) => { MATS.beton = MATS[mat]; g.save(); g.beginPath(); g.rect(x0, PY(y, h1), x1 - x0, h1 - h0); g.clip(); texture(g, R, x0, x1, PY(y, h1), PY(y, h0), 'beton'); g.restore(); MATS.beton = B; };
   let gr = g.createRadialGradient(0, 0, 12, 0, 0, 34); gr.addColorStop(0, 'rgba(0,0,0,0.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.save(); g.translate(3, b); g.scale(1, 0.3); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 34, 0, 7); g.fill(); g.restore();
   // trappe du lance-flammes, dans le mur
@@ -7230,8 +7311,8 @@ function fabBastion(lv, S, o) {      // o : dm, nt, rk (caisson de roquettes), f
 }
 let BKC = {};
 function bunkerBody(lv) {
-  const LV = zLevel(), S = VK0 * LV, o = { dm: etatBastion(), nt: G.mode === 'wave' ? Math.max(0, G.wave - 1) : G.wave, rk: !!G.mods.rockets, fl: !!G.mods.flame, en: EN_IDS.some(id => G.mods[id]) ? ['gene', 'batt', 'solar', 'eol', 'reac'].map(id => G.mods[id]).join('') : '' }, key = [lv, S, SET.style, THM.n, o.dm, o.nt, o.rk, o.fl, o.en].join(); if (BKC[LV] && BKC[LV].key === key) return BKC[LV];
-  return BKC[LV] = Object.assign(fabBastion(lv, S, o), { key });
+  const LV = zLevel(), S = VK0 * LV, o = { dm: etatBastion(), nt: G.mode === 'wave' ? Math.max(0, G.wave - 1) : G.wave, rk: !!G.mods.rockets, fl: !!G.mods.flame, en: EN_IDS.some(id => G.mods[id]) ? ['gene', 'batt', 'solar', 'eol', 'reac'].map(id => G.mods[id]).join('') : '' }, key = [lv, S, SET.style, THM.n, o.dm, o.nt, o.rk, o.fl, o.en].join(); if (BKC[LV]) { if (BKC[LV].key === key) { BKC[LV].vu = TIC; return BKC[LV]; } libere(BKC[LV]); }
+  return BKC[LV] = Object.assign(fabBastion(lv, S, o), { key, vu: TIC });
 }
 const poserB = (q, k) => ctx.drawImage(k ? q.d : q.c, BX - BL, PY(BY) - q.up, BL * 2, q.h / q.w * BL * 2);
 function drawBunker() {
@@ -7282,33 +7363,33 @@ const ZLOOK = {
 };
 const ZLN = Object.fromEntries(Object.keys(ZLOOK).map(k => [k, ZLOOK[k].length]));      // les tenues des revenants s'ajoutent après
 let ZSPR = new Map(), ZSPR_K = 0, ZBUD = 0;
-const zLevel = () => VK > VK0 * 1.35 ? 1.8 : 1;
+const zLevel = () => VK > VK0 * 1.35 && TIC - MEM.refus > 900 ? 1.8 : 1;
+// gauche, droite, haut, bas, autour des pieds
+const BOITE = { walker: [6.4, 14.2, 25.8, 2.6], runner: [7.6, 12.6, 20.6, 2.4], crawler: [15.4, 14, 9.6, 3.8], bloater: [13.8, 18.8, 36, 2.5], armored: [7.2, 14.9, 29.3, 2.4], spitter: [6.4, 14.7, 25.8, 2.6], screamer: [10.6, 11.1, 28.2, 2.6], brute: [16.7, 25.4, 42.3, 3.1], boss: [38, 39, 72.3, 3.8] };
 function zSprite(type, v, face, fr, lvl) {
-  if (ZSPR_K !== VK0) { ZSPR = new Map(); ZSPR_K = VK0; }
+  if (ZSPR_K !== VK0) { videe(ZSPR); ZSPR_K = VK0; }
   const LV = lvl || zLevel(), key = type + v + '.' + fr + (LV > 1 ? 'h' : '');
-  let s = ZSPR.get(key); if (s) return s;
+  let s = ZSPR.get(key); if (s) { s.vu = TIC; return s; }
   if (LV > 1) { if (ZBUD <= 0) return zSprite(type, v, face, fr, 1); ZBUD--; }
-  const r = ZT[type].r, hw = r * 2.5 + 4, up = r * (type === 'boss' ? 4.1 : 3.9) + 4, dn = r * 0.5 + 3, S = VK0 * LV;
-  const c = document.createElement('canvas'); c.width = Math.ceil(hw * 2 * S); c.height = Math.ceil((up + dn) * S);
-  const g = c.getContext('2d'); g.setTransform(S, 0, 0, S, hw * S, up * S); g.lineCap = 'round'; g.lineJoin = 'round';
+  const r = ZT[type].r, [ga, dr, up, dn] = BOITE[type], S = VK0 * LV, c = toile((ga + dr) * S, (up + dn) * S);
+  const g = crayon(c); g.setTransform(S, 0, 0, S, ga * S, up * S); g.lineCap = 'round'; g.lineJoin = 'round';
   const info = paintZombie(g, type, ZLOOK[type][v] || ZLOOK[type][0], 1, fr / ZFR * Math.PI * 2, r);
   traiter(c, true); spriteOutline(c, Math.max(1, S * (styleOn('encre') ? 0.75 : 0.5)));
-  s = { c, x: null, ox: hw, oy: up, w: hw * 2, h: up + dn, ex: info.ex, ey: info.ey };
-  ZSPR.set(key, s); return s;
+  s = { c, x: null, ox: ga, oy: up, w: c.width / S, h: c.height / S, e: (r * 4.4 + 7) * S, ex: info.ex, ey: info.ey, z: LV > 1 };
+  return gardee(ZSPR, key, s);
 }
 // trois calques tirés d'une image : silhouette noire (ombres portées, nuit), liseré de lumière à gauche, puis à droite
 function zCalques(s) {
-  if (s.x) return s.x; const q = 0.8, w = Math.ceil(s.c.width * q), h = Math.ceil(s.c.height * q), x = document.createElement('canvas'); x.width = w * 3; x.height = h; const g = x.getContext('2d'), d = Math.max(1.2, h * 0.026);
-  const t = document.createElement('canvas'); t.width = w; t.height = h; const tg = t.getContext('2d'); tg.drawImage(s.c, 0, 0, w, h); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = '#05060a'; tg.fillRect(0, 0, w, h); g.drawImage(t, 0, 0);
-  tg.fillStyle = styleOn('encre') ? '#f2ead6' : '#ffd9a0'; tg.fillRect(0, 0, w, h); const u = document.createElement('canvas'); u.width = w; u.height = h; const ug = u.getContext('2d');
+  if (s.x) return s.x; const q = 0.8, w = Math.ceil(s.c.width * q), h = Math.ceil(s.c.height * q), x = toile(w * 3, h), g = crayon(x), d = Math.max(1.2, s.e * q * 0.026);
+  const t = brouillon(0, w, h), tg = crayon(t); tg.drawImage(s.c, 0, 0, w, h); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = '#05060a'; tg.fillRect(0, 0, w, h); g.drawImage(t, 0, 0);
+  tg.fillStyle = styleOn('encre') ? '#f2ead6' : '#ffd9a0'; tg.fillRect(0, 0, w, h); const u = brouillon(1, w, h), ug = crayon(u);
   [-1, 1].forEach((c, i) => { ug.globalCompositeOperation = 'source-over'; ug.clearRect(0, 0, w, h); ug.drawImage(t, -c * 1.3, 0); ug.globalCompositeOperation = 'destination-out'; ug.drawImage(t, -c * (d + 1.3), d * 0.55); g.save(); g.beginPath(); g.rect(w * (i + 1), 0, w, h); g.clip(); g.drawImage(u, w * (i + 1), 0); g.restore(); });
   x.w = w; x.h = h; return s.x = x;
 }
 // contour sombre : la silhouette, teintée, posée dessous en 8 directions
 function spriteOutline(c, d) {
-  const t = document.createElement('canvas'); t.width = c.width; t.height = c.height;
-  const tg = t.getContext('2d'); tg.drawImage(c, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = styleOn('encre') ? '#0c0a08' : 'rgba(10,10,9,0.88)'; tg.fillRect(0, 0, t.width, t.height);
-  const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over';
+  const t = brouillon(0, c.width, c.height), tg = crayon(t); tg.drawImage(c, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = styleOn('encre') ? '#0c0a08' : 'rgba(10,10,9,0.88)'; tg.fillRect(0, 0, t.width, t.height);
+  const g = crayon(c); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over';
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.drawImage(t, Math.cos(a) * d, Math.sin(a) * d); }
   g.globalCompositeOperation = 'source-over';
 }
@@ -7472,7 +7553,7 @@ function paintZombie(g, type, L, face, ph, r) {
 // corps au sol : la silhouette couchée, assombrie, peinte dans le calque des taches (elle s'efface avec lui)
 function layCorpse(f) {
   const sp = zSprite(f.type, f.sv, f.face, 0);
-  if (!sp.dead) { const c = document.createElement('canvas'); c.width = sp.c.width; c.height = sp.c.height; const g = c.getContext('2d'); g.drawImage(sp.c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(26,22,18,0.42)'; g.fillRect(0, 0, c.width, c.height); sp.dead = c; }
+  if (!sp.dead) { const c = toile(sp.c.width, sp.c.height), g = crayon(c); g.drawImage(sp.c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(26,22,18,0.42)'; g.fillRect(0, 0, c.width, c.height); sp.dead = c; }
   dctx.save(); dctx.translate(f.x, f.y); dctx.scale(1, 1 / K); dctx.scale(f.face, 1); dctx.rotate(-Math.PI / 2); dctx.scale(1, 0.75);
   dctx.globalAlpha = 0.85; dctx.drawImage(sp.dead, -sp.ox * f.k, -sp.oy * f.k, sp.w * f.k, sp.h * f.k); dctx.restore();
 }
@@ -7494,9 +7575,9 @@ function lumZ(z) {
 }
 // ombres portées par les lampes et les feux, couchées à l'opposé de la source
 function ombresZ() {
-  if (G.night < 0.3 || !GFX.fx || styleOn('thermique')) return; let n = 0;
+  if (G.night < 0.3 || !GFX.fx || !GFX.omb || styleOn('thermique')) return; let n = 0;
   for (const z of G.zombies) {
-    if (z.dead || z.sv == null) continue; const L = lumZ(z); if (L.l < 0.34 || L.d < 6 || ++n > 56) continue;
+    if (z.dead || z.sv == null || !dansVue(z.x, z.y, 70, 60)) continue; const L = lumZ(z); if (L.l < 0.34 || L.d < 6 || ++n > 56) continue;
     const Z = ZT[z.type], face = Math.cos(z.ang) >= 0 ? 1 : -1, fr = ((Math.floor((z.walk || 0) * 2.2 / (Math.PI * 2) * ZFR) % ZFR) + ZFR) % ZFR, sp = zSprite(z.type, z.sv, 1, fr), X = zCalques(sp), k = z.r / Z.r * (z.r < 12 ? ZTAILLE : 1), len = clamp(0.55 + L.d / 60, 0.6, 1.5);
     let d = -L.uy * K * len; if (Math.abs(d) < 0.2) d = d < 0 ? -0.2 : 0.2;
     ctx.save(); ctx.globalAlpha = Math.min(0.55, L.l * 0.6) * G.night; ctx.transform(face, 0, -L.ux * len, d, z.x, PY(z.y)); ctx.drawImage(X, 0, 0, X.w, X.h, -sp.ox * k, -sp.oy * k, sp.w * k, sp.h * k); ctx.restore();
@@ -7544,9 +7625,9 @@ function shade(hex, amt) {
 const ZPORT = {};
 function zPort(type) {
   if (ZPORT[type]) return ZPORT[type];
-  const S = 96, c = document.createElement('canvas'), Z = ZT[type], r = Z.r; c.width = c.height = S; const g = c.getContext('2d');
-  const low = type === 'crawler', k = S / (r * (low ? 3.9 : type === 'boss' ? 4.6 : 4.1)), t = document.createElement('canvas'); t.width = t.height = S;
-  const q = t.getContext('2d'); q.setTransform(k, 0, 0, k, S / 2, S * (low ? 0.8 : 0.95)); q.lineCap = 'round'; q.lineJoin = 'round';
+  const S = 96, c = brouillon(2, S, S), Z = ZT[type], r = Z.r, g = crayon(c);
+  const low = type === 'crawler', k = S / (r * (low ? 3.9 : type === 'boss' ? 4.6 : 4.1)), t = brouillon(3, S, S);
+  const q = crayon(t); q.setTransform(k, 0, 0, k, S / 2, S * (low ? 0.8 : 0.95)); q.lineCap = 'round'; q.lineJoin = 'round';
   paintZombie(q, type, ZLOOK[type][0], 1, 0.6, r); spriteOutline(t, 2.4); g.drawImage(t, 0, 0);
   return ZPORT[type] = c.toDataURL();
 }
@@ -7602,12 +7683,12 @@ function traiter(c, zombie, froid) {
   g.putImageData(I, 0, 0); return c;
 }
 // trame de hachures découpée dans la nuit : l'ombre devient du trait
-const TRAME = document.createElement('canvas'); TRAME.width = TRAME.height = 24;
-(() => { const g = TRAME.getContext('2d'); g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,0.42)'; for (let i = -24; i < 48; i += 6) { g.beginPath(); g.moveTo(i, 24); g.lineTo(i + 24, 0); g.stroke(); } g.strokeStyle = 'rgba(0,0,0,0.16)'; for (let i = -24; i < 48; i += 12) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 24, 24); g.stroke(); } })();
+const TRAME = toile(24, 24);
+function fabTrame() { TRAME.width = 24; const g = crayon(TRAME); g.lineWidth = 1.5; g.strokeStyle = 'rgba(0,0,0,0.42)'; for (let i = -24; i < 48; i += 6) { g.beginPath(); g.moveTo(i, 24); g.lineTo(i + 24, 0); g.stroke(); } g.strokeStyle = 'rgba(0,0,0,0.16)'; for (let i = -24; i < 48; i += 12) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 24, 24); g.stroke(); } } fabTrame();
 let TRP = null; const trameP = () => TRP || (TRP = lctx.createPattern(TRAME, 'repeat'));
 // voile final, par-dessus l'image et sous l'interface
-const GRAIN = document.createElement('canvas'); GRAIN.width = GRAIN.height = 128;
-(() => { const g = GRAIN.getContext('2d'), I = g.createImageData(128, 128), R = mulberry(5); for (let i = 0; i < I.data.length; i += 4) { const v = R() * 255; I.data[i] = I.data[i + 1] = I.data[i + 2] = v; I.data[i + 3] = 26; } g.putImageData(I, 0, 0); })();
+const GRAIN = toile(128, 128);
+function fabGrain() { GRAIN.width = 128; const g = crayon(GRAIN), I = g.createImageData(128, 128), R = mulberry(5); for (let i = 0; i < I.data.length; i += 4) { const v = R() * 255; I.data[i] = I.data[i + 1] = I.data[i + 2] = v; I.data[i + 3] = 26; } g.putImageData(I, 0, 0); } fabGrain();
 function voileStyle() {
   if (styleOn('realiste')) return; const d = VIEW.dpr, w = cv.width / d, h = cv.height / d, t = performance.now() / 1000; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   const vg = ctx.createRadialGradient(w / 2, h * 0.48, Math.min(w, h) * 0.42, w / 2, h * 0.48, Math.hypot(w, h) * 0.6); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, styleOn('encre') ? 'rgba(10,8,6,0.62)' : 'rgba(0,0,0,0.6)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
@@ -7623,16 +7704,16 @@ function voileStyle() {
   TEINTE = T0;
 }
 function choisirStyle(k) {
-  SET.style = STYLES[k] ? k : 'realiste'; saveSet(); TEINTE = TEINTES[SET.style] || null; TMEM.forEach(m => m.clear()); ZSPR = new Map(); ZWARM = null; WXC.no = -1; TRP = null; BKC = {}; PSPR_K = '';
+  SET.style = STYLES[k] ? k : 'realiste'; saveSet(); TEINTE = TEINTES[SET.style] || null; TMEM.forEach(m => m.clear()); menage(true); ZWARM = null; WXC.no = -1; TRP = null; PSPR_K = ''; for (const k in PUFFS) { rendre(PUFFS[k]); delete PUFFS[k]; }
   habiller(DECOR_IDS.find(d => DECORS[d] === THM)); document.body.dataset.style = SET.style;
 }
 
 /* ---------- Atmosphère : brume de nuit (motif répété) ---------- */
-const FOG = document.createElement('canvas'); FOG.width = FOG.height = 256; let FOGP = null;
-(() => { const g = FOG.getContext('2d'), R = mulberry(77); for (let i = 0; i < 38; i++) { const x = R() * 256, y = R() * 256, r = 24 + R() * 50; for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); gr.addColorStop(0, 'rgba(140,150,175,0.5)'); gr.addColorStop(1, 'rgba(140,150,175,0)'); g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2); } } })();
-const fogPat = () => { const k = THM === DECORS.desert ? 'sable' : 'brume'; if (FOGK !== k) { FOGK = k; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.drawImage(FOG, 0, 0); if (k === 'sable') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(206,158,86,0.82)'; g.fillRect(0, 0, 256, 256); } FOGP = lctx.createPattern(c, 'repeat'); } return FOGP; };
+const FOG = toile(256, 256); let FOGP = null;
+function fabFog() { FOG.width = 256; const g = crayon(FOG), R = mulberry(77); for (let i = 0; i < 38; i++) { const x = R() * 256, y = R() * 256, r = 24 + R() * 50; for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); gr.addColorStop(0, 'rgba(140,150,175,0.5)'); gr.addColorStop(1, 'rgba(140,150,175,0)'); g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2); } } } fabFog();
+const fogPat = () => { const k = THM === DECORS.desert ? 'sable' : 'brume'; if (FOGK !== k) { FOGK = k; const c = brouillon(5, 256, 256), g = crayon(c); g.drawImage(FOG, 0, 0); if (k === 'sable') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(206,158,86,0.82)'; g.fillRect(0, 0, 256, 256); } FOGP = lctx.createPattern(c, 'repeat'); } return FOGP; };
 let FOGK = null;
-const GFX = { fog: 1, fx: 1 };
+const GFX = { fog: 1, fx: 1, omb: 1, part: 500 };      // omb : ombres portées des zombies ; part : fumées et étincelles au plus
 
 /* ---------- Météo visible (V4.0) ----------
    Les effets de jeu sont dans METEO ; ici, seulement ce qui se voit. G.wx : météo affichée et son fondu ;
@@ -7849,7 +7930,7 @@ let OMB = { k: '' };
 function ombreRoutes(next) {
   const L = PATHS.filter(p => p.opens > next); if (!L.length) return; const k = BG_NO + '|' + L.map(p => PATHS.indexOf(p)).join(), A = MX, B = MY, w = W + 2 * A, h = H + 2 * B;
   if (OMB.k !== k) {
-    const c = OMB.c || document.createElement('canvas'), s = 1.7; c.width = w * s; c.height = h * s; const g = c.getContext('2d'); g.setTransform(s, 0, 0, s, A * s, B * s); g.lineJoin = 'round'; const trace = (p, lw) => { const a = p.pts[0], n = p.pts[1], l = Math.hypot(a.x - n.x, a.y - n.y) || 1; g.lineWidth = lw; g.beginPath(); g.moveTo(a.x + (a.x - n.x) / l * 300, a.y + (a.y - n.y) / l * 300); p.pts.forEach(q => g.lineTo(q.x, q.y)); g.stroke(); };
+    const c = OMB.c || toile(1, 1), s = 1.15; c.width = w * s; c.height = h * s; const g = crayon(c); g.setTransform(s, 0, 0, s, A * s, B * s); g.lineJoin = 'round'; const trace = (p, lw) => { const a = p.pts[0], n = p.pts[1], l = Math.hypot(a.x - n.x, a.y - n.y) || 1; g.lineWidth = lw; g.beginPath(); g.moveTo(a.x + (a.x - n.x) / l * 300, a.y + (a.y - n.y) / l * 300); p.pts.forEach(q => g.lineTo(q.x, q.y)); g.stroke(); };
     g.strokeStyle = '#050608'; L.forEach(p => trace(p, T * 0.9)); g.globalCompositeOperation = 'destination-out'; PATHS.forEach(p => { if (!L.includes(p)) trace(p, T * 0.94); }); const gr = g.createRadialGradient(BX, BY, 58, BX, BY, 150); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(-A, -B, w, h); OMB = { k, c };
   }
   ctx.globalAlpha = 0.55; ctx.drawImage(OMB.c, -A, -B, w, h); ctx.globalAlpha = 1;
@@ -7996,9 +8077,9 @@ function icoEner(g, id, S) {
 
 /* ---------- Image complète ---------- */
 function draw() {
-  const { sc, dpr } = VIEW;
+  const { sc, dpr } = VIEW; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   VK = sc * dpr; VK0 = VIEW0.sc * dpr; ZBUD = 6; PBUD = 2;
-  warmSprites(G.mode === 'wave' ? 1 : 8);
+  warmSprites(G.mode === 'wave' ? 1 : 3);
   OX = VIEW.bx * dpr + (G.shake > 0 ? (rand() - 0.5) * G.shake * VK : 0); OY = VIEW.by * dpr + (G.shake > 0 ? (rand() - 0.5) * G.shake * VK : 0);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = `rgb(${BG_BORD})`; ctx.fillRect(0, 0, cv.width, cv.height);
@@ -8009,6 +8090,7 @@ function draw() {
   // en zoom : sol en haute définition ; le sol de base n'est dessiné que si la vue dépasse la zone fine
   const hi = VK > VK0 * 1.35 && hiBG(), cwv = cv.width / dpr, chv = cv.height / dpr;
   const vx0 = -VIEW.bx / VIEW.sc, vx1 = (cwv - VIEW.bx) / VIEW.sc, vy0 = (-VIEW.by / VIEW.sc - TOP) / K, vy1 = ((chv - VIEW.by) / VIEW.sc - TOP) / K;
+  VUZ[0] = vx0; VUZ[1] = vx1; VUZ[2] = -VIEW.by / VIEW.sc; VUZ[3] = (chv - VIEW.by) / VIEW.sc;
   if (!hi || vx0 < -BHM || vx1 > W + BHM || vy0 < -BHM || vy1 > H + BHM) ctx.drawImage(BG, -MX, -MY, W + 2 * MX, H + 2 * MY);
   if (hi) ctx.drawImage(BGH, -BHM, -BHM, W + 2 * BHM, H + 2 * BHM);
   drawGroundWx();
@@ -8022,22 +8104,22 @@ function draw() {
   // 2. Objets debout, triés en profondeur
   screenT();
   const list = [];
-  LAMPS.forEach(l => list.push([l.y, () => drawLamp(l)]));
-  DECOR.forEach(d => { if (d.kind !== 'rubble' && d.kind !== 'slab') list.push([d.y, () => drawDecor(d)]); });
+  LAMPS.forEach(l => { if (dansVue(l.x, l.y, 30, 70)) list.push([l.y, () => drawLamp(l)]); });
+  DECOR.forEach(d => { if (d.kind !== 'rubble' && d.kind !== 'slab' && dansVue(d.x, d.y, 95, 150)) list.push([d.y, () => drawDecor(d)]); });
   GATES.forEach(g => list.push([g.y + (g.vertical ? 0 : 19), () => drawGate(g)]));
-  G.defs.forEach(d => { if (DEF[d.type].place === 'side') list.push([d.y, () => drawTower(d)]); });
+  G.defs.forEach(d => { if (DEF[d.type].place === 'side' && dansVue(d.x, d.y, 60, 120)) list.push([d.y, () => drawTower(d)]); });
   TR.forEach(d => { if (d.type === 'ditch' && d.lv === 2) list.push([d.y + 9, () => drawDitchFire(d)]); list.push([d.y + (d.type === 'wire' ? 6 : 16), () => drawTrap(d, true)]); });
   if (G.mods.wire) list.push([BY + 60, () => drawCrown(true)]);
   G.feux.forEach((f, i) => list.push([f.y + 3, () => drawFeu(f, i)]));
   if (G.mods.claymore && G.bunkerLv >= 2) clayL().forEach(m => list.push([m.y, () => drawClay(m)]));
   list.push([BY + 23, drawBunker]); for (const b of G.booms) list.push([b.y + 7, () => drawBoom(b)]);
   ombresZ();
-  for (const z of G.zombies) if (!z.dead) list.push([z.y, () => drawZombie(z)]);
+  for (const z of G.zombies) { if (z.dead) continue; if (dansVue(z.x, z.y, z.r * 2.4 + 12, z.r * 4.4 + 16)) list.push([z.y, () => drawZombie(z)]); else z.ex = null; }
   for (const f of FALLS) list.push([f.y, () => drawFall(f)]);
   for (const m of G.mercs) if (m.s !== 'mort' && m.t >= 0) list.push([m.y + 1, () => drawMerc(m)]);
   if (G.sv && G.mode === 'wave') list.push([G.sv.s === 'entre' ? BY + 23.5 : G.sv.y + 1, drawSv]);
   list.sort((a, b) => a[0] - b[0]);
-  for (const it of list) it[1]();
+  for (const it of list) { try { it[1](); } catch (e) { panne(e, 'objet'); screenT(); } }      // un objet en défaut n'emporte pas les autres
   // silhouettes des zombies cachés derrière le bastion
   if (G.bunkerLv >= 2) {
     ctx.globalAlpha = 0.4;
@@ -8344,8 +8426,15 @@ function demoTick(dt) {
    ========================================================= */
 let last = performance.now(), FRN = 0;
 function frame(now) {
-  if (G.demo && (FRN++ & 1)) { requestAnimationFrame(frame); return; }     // accueil : 30 images par seconde suffisent
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  requestAnimationFrame(frame);      // demandée d'abord : une erreur ne peut plus arrêter le jeu
+  if (G.demo && (FRN++ & 1)) return;     // accueil : 30 images par seconde suffisent
+  const brut = (now - last) / 1000, dt = Math.min(0.1, brut); last = now; TIC++;
+  try { avancer(dt); } catch (e) { panne(e, 'partie'); }
+  try { if (TIC % 30 === 0) menage(); surveiller(now); if (!G.demo || OVK === 'title') draw(); } catch (e) { panne(e, 'image'); }      // accueil caché par un autre écran : rien à dessiner
+  try { SND.tick(dt); hudFrame(); } catch (e) { panne(e, 'interface'); }
+  fluidite(brut);
+}
+function avancer(dt) {
   if (G.mode === 'wave' && !G.paused) {
     let sim = dt * (G.sv && G.sv.s === 'prise' ? 1 : G.speed) * (G.renfOpen ? 0.2 : 1) * (G.bombe && G.bombe.t > 1.3 && G.bombe.t < 1.8 ? 0.35 : 1);      // agrippé : le temps de réagir, même en x3
     while (sim > 0 && G.mode === 'wave') { const s = Math.min(sim, 1 / 60); update(s); sim -= s; }
@@ -8358,10 +8447,6 @@ function frame(now) {
   G.night += (nightTgt - G.night) * Math.min(1, dt * 0.9);
   tickWeather(dt);
   G.defs.forEach(d => { if (d.flash > 0) d.flash -= dt; if (d.on > 0) d.on -= dt; });
-  if (!G.demo || OVK === 'title') draw();      // accueil caché par un autre écran : rien à dessiner
-  SND.tick(dt);
-  hudFrame();
-  requestAnimationFrame(frame);
 }
 
 /* =========================================================
@@ -8376,10 +8461,14 @@ function setZoom(z, px, py) {
   fit();
 }
 function panBy(dx, dy) { if (ZOOM.z <= 1) return; ZOOM.fx -= dx / VIEW.sc; ZOOM.fy -= dy / VIEW.sc; fit(); }
-const PTRS = new Map(); let GEST = null;
+const PTRS = new Map(); let GEST = null, POSE = null;
+// après un appui sur la carte, le clic que fabrique le navigateur ne doit pas tomber sur un menu qui vient de s'ouvrir sous le doigt
+document.addEventListener('pointerdown', e => { POSE = e.target; }, true);
+document.addEventListener('click', e => { if (POSE === cv && e.target !== cv && e.detail) { e.stopPropagation(); e.preventDefault(); } }, true);
 const cvPos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 cv.addEventListener('pointerdown', e => {
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  if (e.isPrimary) PTRS.clear();      // premier doigt : tout doigt plus ancien est un geste que le téléphone a interrompu
   const [x, y] = cvPos(e); PTRS.set(e.pointerId, [x, y]);
   if (PTRS.size === 1) GEST = { mode: 'tap', x0: x, y0: y, lx: x, ly: y, t0: performance.now() };
   else if (PTRS.size === 2) { const [a, b] = [...PTRS.values()]; GEST = { mode: 'pinch', d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z0: ZOOM.z, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; }
@@ -8460,7 +8549,10 @@ $('btnPause').addEventListener('click', () => {
 const refit = () => { if (G && G.demo) demoVue(); else fit(); };
 window.addEventListener('resize', refit);
 if (window.ResizeObserver) new ResizeObserver(refit).observe(stage);
-document.addEventListener('visibilitychange', () => { if (document.hidden) SND.veille(); else SND.reveil(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) SND.veille(); else SND.reveil(); PTRS.clear(); GEST = null; TEM.t = 0; FLU.n = 0; last = performance.now(); });
+window.addEventListener('pageshow', () => { TEM.t = 0; });
+// image principale perdue puis rendue par le navigateur : tout est repeint
+[cv, BG, DEC, LC].forEach(c => c.addEventListener('contextrestored', () => { clearTimeout(REP.q); REP.q = setTimeout(repeindre, 250); }));
 ['touchend', 'click', 'keydown'].forEach(e => document.addEventListener(e, () => SND.init(), { capture: true, passive: true }));
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.mode === 'wave' && !G.paused) { G.paused = true; renderButtons(); } });
 
@@ -8480,6 +8572,7 @@ requestAnimationFrame(frame);
 
 // Accès pour les tests automatisés
 window.__DB = {
+  MEM, menage, repeindre, surveiller, TEM, panne, PANNES, FLU, fluidite, applySet, BOITE, ZSPR, PSPR, DSPR, BOOMI, poidsDe, zCalques, utile, VUZ, dansVue, FAUX, frame, objet, poste, imgBoom,
   SC, SCR, scTab, scNoter, scFile, scEnvoyer, scCharger, scPropre, scUrl, pix, attendus, esc, get TABL() { return TABL; }, get GERANT() { return GERANT; },
   ops: v => { OPS = v; }, gunDown, calmeOp, estTour, cleD, doctJour, SPE, effD, servie, sansOps, affecter, equipages, posterA, auBastion, aidant, opsOn, volontaire, premiers, posteTxt, metierTxt, besoinOps, spe,
   onTapT: (x, y) => onTap(x, y, x, PY(y)), sellSelected, hiddenNode, BC, DEF_ORDER, openSlotMenu, openDefMenu, treeZoom, treeViewApply, treeFit, treeVue, GP, updateFx, CLAYS, clayL, clayTir, EN_IDS, EN_TOURS, enOn, enCap, enProd, enSources, enSoleil, enBesoin, enDebit, enPlein, enAube, enTick, enTemps, pousse, dalleOk, dallesLibres, dalleCost, poserDalle, DAL, UNLOCK_COST, MODULES, habiller, icoTour, lightning, sheetBastion, hurt, drawEnergie,
