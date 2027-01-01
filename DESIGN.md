@@ -1,4 +1,4 @@
-# DERNIER BASTION — document de conception (V5.3)
+# DERNIER BASTION — document de conception (V6.0)
 
 Tower defense post-apocalyptique. Un homme seul tient un bastion central contre des hordes de zombies qui arrivent par plusieurs chemins. Toute la progression passe par **un arbre d'évolution unique** : armes de l'homme, tours, pièges et bunker.
 
@@ -75,6 +75,37 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Fin de partie** : entre les vagues 30 et 70 selon le profil et la composition des hordes, avec une médiane d'environ 50.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
+
+## 2 sexvicies. Changement V6.0 : les vivants, l'après 25, l'énergie (jeu 2D)
+
+**Demandes de Renan** : « On va commencer à travailler sur la venue des personnages pour avoir des bonus. Il faut toutes sortes de bonus [...] pour que le joueur puisse pousser les vagues », puis « prévoir l'arbalète pour le héros au centre ».
+
+**Diagnostic mesuré** (deux parties simulées en mode infini, joueur expert) : l'arbre est entièrement acheté entre les vagues 27 et 30, puis l'argent s'empile, plus de 100 000 à la vague 32, entre 600 000 et un million vers la 50. Il manquait des choses à acheter, et des raisons de continuer.
+
+### Les rescapés
+- **Le matin**, un appel radio : deux personnes, deux trajets tracés sur la carte, une seule traversée possible. Le trajet le plus exposé rapporte un bonus doublé. Celui qu'on ne choisit pas n'est pas perdu : personne n'est puni de ne pas guider.
+- **La nuit**, la personne attend derrière un abri. On touche COURS quand la voie est libre ; sans ordre, elle finit par s'élancer seule au bout de 10 secondes.
+- **La horde la voit courir**, à 96 unités dans le noir et à 138 sous une lampe (un zombie marche à 20 par seconde, elle court à 42) : les zombies proches quittent leur route, la poursuivent, rôdent autour de l'abri où ils ont perdu sa trace, puis regagnent leur file. L'éclairage aide donc les tireurs, mais la montre à la horde.
+- **Agrippée**, elle perd ses forces ; trois appuis sur TIRE la libèrent toujours, même des griffes d'une Abomination. Le jeu repasse en vitesse normale pendant ce temps-là.
+- **Arrivée**, elle donne son bonus pour toute la partie, et prend un poste : les servants des tours ont désormais le visage et les habits des rescapés.
+- **Tombée**, elle revient deux nuits plus tard dans la horde, dans ses habits, avec son nom.
+- Arrivées aux nuits 2, 5, 8... jusqu'à la victoire, puis une nuit sur deux. Jamais en mission, dont la difficulté reste fixe. En défi du jour, les mêmes personnes pour tout le monde.
+
+### Vingt-huit métiers
+Chacun agit sur une règle différente : stress et fatigue, arme de l'homme, gros zombies, rechargements, tirs ratés, chaque sorte de tour, portée, pièges, vitesse de la horde, points de vie, armure, réparation de l'aube, sauvetage d'urgence, lampes, pouvoirs, drone qui marque les cibles, grenades, obus du bombardement, argent, remise, choix des cartes, rescapés suivants. Un métier peut revenir sous un autre nom et son bonus s'ajoute : la réserve ne s'épuise jamais.
+
+### Trajets
+Calculés sur une grille au pas de 10, du bord de la carte à la porte, par le terrain libre, en évitant immeubles, dalles et pièges. Les abris sont les derniers points sûrs avant chaque route. Le danger affiché dépend de l'endroit où chaque route est coupée : près de l'entrée des zombies, il en passe bien plus que devant le bastion. Contrôlé sur 80 trajets (20 cartes, 4 vagues).
+
+### Réussite mesurée (parties simulées, Normal, vagues 1 à 30)
+| | Trajet abordable | Autre trajet, souvent dangereux |
+|---|---|---|
+| Joueur qui guide (0,8 s de réaction) | 97 % | 90 % |
+| Joueur qui ne touche à rien | 83 % | 68 % |
+
+### L'arbalète
+- En main dès le début, avec le pistolet : un carreau toutes les 1,2 s, 30 de dégâts, et le zombie touché reste cloué 1,1 s. Ni éclair ni détonation.
+- Corrigé au passage : sur les armes à un coup (canon sans recul, thermobarique), l'option « Cadence » n'avait presque aucun effet, car le rechargement dominait. Elle le raccourcit désormais.
 
 ## 2 quinvicies. Changement V5.3 : tout à l'échelle de l'homme (jeu 2D)
 
@@ -1227,7 +1258,7 @@ Ouvrir l'arbre pendant une vague met le jeu en pause. L'onglet « Construire » 
   - au-delà de 130 zombies, leur dessin est simplifié.
 - **Performance mesurée** : environ 40 images/s avec 180 zombies dans un navigateur sans accélération graphique. Sur un téléphone, avec le processeur graphique, le rendu devrait être plus fluide.
 
-## 4. L'homme et ses armes (11 armes, toutes portables par un fantassin)
+## 4. L'homme et ses armes (12 armes avec l'arbalète, toutes portables par un fantassin)
 
 L'ordre suit la puissance. Chaque arme se débloque après la précédente. L'homme ne porte qu'une arme active à la fois et en change d'un appui. Le choix compte : fusil à pompe contre les foules proches, anti-matériel contre les blindés, etc.
 

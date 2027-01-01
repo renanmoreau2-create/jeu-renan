@@ -18,7 +18,7 @@ window.EXPERT = (() => {
   function vague(plan) {
     const G = D.G; D.startWave(); let t = 0;
     for (let i = 0; i < 60 * 600 && G.mode === 'wave'; i++) {
-      D.update(1 / 60); t += 1 / 60;
+      D.update(1 / 60); t += 1 / 60; if (i % 15 === 0) JOUEUR.rescape();
       if (i % 20 === 0 && O.cible) cible();
       if (i % 30 === 0) {
         const max = D.bunkerMax();

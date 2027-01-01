@@ -74,6 +74,14 @@ window.JOUEUR = (() => {
     const max = D.bunkerMax(), manque = max - G.hp;
     if (manque > max * 0.08) { const garde = G.hp < max * 0.55 ? 0 : G.money * 0.6, m = G.money; G.money = m - garde; D.act('repair', {}); G.money += garde; }
   }
+  /* Rescapés : « attentif » prévoit les déplacements et réagit aussitôt ; « humain » juge à l'œil et met 0,8 s à réagir ; « distrait » ne touche à rien. */
+  let guide = 'humain', pris = 0;
+  function rescape() {
+    const G = D.G, s = G.sv; if (!s || guide === 'distrait') return; const hum = guide === 'humain';
+    if (s.s === 'prise') { if (!pris) pris = G.time; if (!hum || G.time - pris > 0.8) D.svAgir(); return; } pris = 0; if (s.s !== 'abri' || (hum && s.cov - s.t < 1.2)) return;
+    const a = s.st[s.i], b = s.i + 1 < s.st.length ? s.st[s.i + 1] : s.pts.length - 1, libre = !G.zombies.some(z => { if (z.dead) return false; for (let i = a; i <= b; i++) { const t = hum ? 0 : (s.L[i] - s.L[a]) / s.vit, v = z.stun > 0 || z.atBase ? 0 : z.speed * t, x = z.x + Math.cos(z.ang) * v, y = z.y + Math.sin(z.ang) * v; if (Math.hypot(x - s.pts[i][0], y - s.pts[i][1]) < z.r + 16) return true; } return false; });
+    if (libre) D.svAgir();
+  }
   // joue une vague entière ; rend le résumé
   function vague(opts) {
     const G = D.G; opts = opts || {};
@@ -81,6 +89,7 @@ window.JOUEUR = (() => {
     let t = 0; const lim = 60 * 600;
     for (let i = 0; i < lim && G.mode === 'wave'; i++) {
       D.update(1 / 60); t += 1 / 60;
+      if (i % 15 === 0) rescape();
       if (i % 30 === 0) {
         const max = D.bunkerMax();
         if (G.bonus.repair && G.bcd.repair <= 0 && G.hp < max * 0.6) D.useBonus('repair');
@@ -91,5 +100,5 @@ window.JOUEUR = (() => {
     if (G.draft) { const c = G.draft[Math.floor(Math.random() * G.draft.length)]; D.pickCard(c); while (D.G.draft) D.pickCard(D.G.draft[0]); }
     return { w, lost: G.mode === 'over' ? 100 : Math.round(Math.max(0, G.waveDmg || 0) / D.bunkerMax() * 100), t: Math.round(t), mort: G.mode === 'over', m: Math.round(G.money), miss: G.report ? G.report.miss : 0, hp: Math.round(G.hp / D.bunkerMax() * 100) };
   }
-  return { acheter, vague, PLANS, couverture, meilleurePlace };
+  return { acheter, vague, PLANS, couverture, meilleurePlace, rescape, guider: k => { guide = k; } };
 })();
