@@ -3010,13 +3010,19 @@ function svTrajets(w, R) {
     // long terrain libre avant la porte : une dernière halte
     const f = st[st.length - 1]; if (L - f > 15 && st.length < 5) { const m = Math.round((f + L) / 2); if (rt[P[m]] >= 25) st.push(m); }
     st = st.map(a => { for (let k = 0; k < 5 && a - k >= 0; k++) if (rt[P[a - k]] >= 27 && !ca[P[a - k]]) return a - k; return a; }).filter((a, i, M) => !i || a - M[i - 1] > 2);
-    if (x1 < 1 || st.length > 5) continue; if (st[0] > 7) st.unshift(Math.min(3, st[0] - 4));
+    if (x1 < 1 || st.length > 5) continue; if (st[0] > 8) st.unshift(Math.min(5, st[0] - 4));
+    // un abri se voit en entier : ni au bord de la carte, ni sous le portrait du départ, ni collé à un autre ; sinon il avance un peu le long du trajet
+    const [ox, oy] = svDepart(x, y), lis = (a, av) => { const X = P[a] % SVX * SVP, Y = Math.floor(P[a] / SVX) * SVP; return X >= 20 && X <= W - 20 && Y >= 20 && Y <= H - 20 && Math.hypot(X - ox, PY(Y) - oy) >= 27 && (av == null || Math.hypot(X - P[av] % SVX * SVP, (Y - Math.floor(P[av] / SVX) * SVP) * K) >= 19); };
+    let mal = 0; st = st.reduce((Q, a) => { const av = Q.length ? Q[Q.length - 1] : null; for (let k = 0; k < 7 && a + k < L - 4; k++) { if (rt[P[a + k]] < 25) break; if (!ca[P[a + k]] && lis(a + k, av) && (av == null || a + k > av + 2)) { Q.push(a + k); return Q; } } mal++; return Q; }, []); if (!st.length) continue;
     // danger : une route coupée près de l'entrée des zombies en voit passer bien plus que devant le bastion
     let q = 0; for (let a = 0; a < L; a++) if (rt[P[a]] < 22 && (a === 0 || rt[P[a - 1]] >= 22)) { const X = P[a] % SVX * SVP, Y = Math.floor(P[a] / SVX) * SVP; let m = 1e9, pr = 1; PATHS.forEach(p => { if (p.opens <= w) p.segs.forEach(s => { const t = clamp((X - s.a.x) * s.dx + (Y - s.a.y) * s.dy, 0, s.len), e = Math.hypot(X - s.a.x - s.dx * t, Y - s.a.y - s.dy * t); if (e < m) { m = e; pr = (s.start + t) / p.total; } }); }); q += clamp(1.35 - 1.15 * pr, 0.25, 1); }
-    out.push({ P, st, x1, x, y, ex, ey, L, q, c: dist[k] });
+    out.push({ P, st, x1, x, y, ex, ey, L, q, c: dist[k], mal });
   }
-  return out;
+  // un trajet dont un abri n'a pas trouvé sa place ne sert qu'à défaut d'un autre
+  const bons = out.filter(o => !o.mal); return bons.length > 5 ? bons : out;
 }
+// où se pose le portrait, au départ du trajet
+const svDepart = (x, y) => [clamp(x, 13, W - 13), clamp(PY(y), PY(0) + 13, PY(H) - 13)];
 // met un tracé de grille en ligne souple, abri par abri
 function svLisse(T0) {
   const V = T0.P.map(k => [k % SVX * SVP, Math.floor(k / SVX) * SVP]), pts = [[T0.x + T0.ex * 22, T0.y + T0.ey * 22]], st = [], bornes = [0, ...T0.st, V.length - 1].filter((a, i, L) => !i || a > L[i - 1]);
@@ -3952,7 +3958,7 @@ function positionGates() {
   document.querySelectorAll('#gates .gt').forEach(b => {
     const sc = scz, [c, r] = gateCell(+b.dataset.p);
     const gx = VIEW.bx + (c * T + T / 2) * sc, gy = VIEW.by + ((r * T + T / 2) * K + TOP) * sc;
-    b.style.visibility = ZOOM.z > 1.02 && (gx < 0 || gy < 0 || gx > st.width || gy > st.height) ? 'hidden' : '';
+    b.style.visibility = (ZOOM.z > 1.02 && (gx < 0 || gy < 0 || gx > st.width || gy > st.height)) || (CAM.y < -2 && gy < 66) ? 'hidden' : '';
     b.style.left = clamp(gx, 26, st.width - 26) + 'px'; b.style.top = clamp(gy, 26, st.height - 30) + 'px';
   });
   const tip = $('gateTip');
@@ -4204,11 +4210,18 @@ const RADIOI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="8" 
 const RISQ = ['', 'Trajet abordable', 'Trajet risqué', 'Trajet dangereux'];
 function renderRadio() {
   const el = $('radio'), N = G.svNext, vu = G.mode === 'build' && N && !G.treeOpen && !G.panelOpen && !G.slotMenu && !G.placing && !G.wpOpen && !G.renfOpen && !G.nightTip && !G.alTip && G.gateTip === null;
-  el.classList.toggle('hide', !vu); if (!vu) { el.innerHTML = ''; return; }
+  el.classList.toggle('hide', !vu); CAM.but = 0; if (!vu) { el.innerHTML = ''; return; }
   const S = N.c[N.k] || N.c[0]; el.classList.toggle('mini', !G.radio);
   if (!G.radio) { el.innerHTML = `<button class="svm" data-act="svMini" aria-label="Rouvrir l'appel radio"><img src="${svPort(S)}" alt=""><span><small>Cette nuit</small><b>${S.n}</b></span>${CHEV}</button>`; return; }
   el.innerHTML = `<div class="svh">${RADIOI}<b>${N.c.length > 1 ? 'Radio : qui guidez-vous ?' : 'Radio : un survivant appelle'}</b><button class="svc" data-act="svMini" aria-label="Réduire">${CHEV}</button></div><div class="svl2">` +
     N.c.map((c, i) => `<button class="svt ${i === N.k ? 'eq' : ''}" data-act="svPick" data-k="${i}" aria-pressed="${i === N.k}"><span class="svp"><img src="${svPort(c)}" alt=""><span><b>${c.n}</b><small>${JOBS[c.j].n}</small></span></span><span class="svb">${nbsp(bonusTxt(c))}</span><span class="svr r${c.rt.r}">${RISQ[c.rt.r]}${c.x2 ? ', bonus doublé' : ''}</span></button>`).join('') + `</div><div class="svd">« ${nbsp(JOBS[S.j].r)} »</div>`;
+  CAM.but = svCadre();
+}
+// pendant l'appel, le trajet de la personne choisie, son portrait et ses abris restent visibles au-dessus du panneau
+function svCadre() {
+  const el = $('radio'), N = G.svNext; if (!N || !G.radio || G.mode !== 'build' || el.classList.contains('hide') || ZOOM.z > 1.001) return 0;
+  const P = (N.c[N.k] || N.c[0]).rt.pts, st = stage.getBoundingClientRect(), r = el.getBoundingClientRect(), V = VIEW0, Y = P.slice(1).map(q => V.by + svDepart(q[0], q[1])[1] * V.sc);
+  return Math.round(clamp(r.top - st.top - 12 * V.sc - 9 - Math.max(...Y), Math.min(0, 24 - Math.min(...Y)), 0));
 }
 // bouton qui suit la personne : COURS à l'abri, TIRE quand elle est agrippée
 let SVB = '';
@@ -4244,7 +4257,7 @@ function drawSvTrace() {
   if (G.mode === 'build' && G.svNext && !G.tac && !G.placing) {
     const c = G.svNext.c[G.svNext.k] || G.svNext.c[0], P = c.rt.pts; svPointilles(P, 0, P.length - 1); c.rt.st.forEach((i, n) => svCraie(P[i][0], P[i][1], n + 1, true));
     // la tête de la personne au départ du trajet
-    const k = c.j + '|' + c.n; let im = SVIMG[k]; if (!im) { im = SVIMG[k] = new Image(); im.src = svPort(c); } const x = clamp(P[1][0], 13, W - 13), y = clamp(PY(P[1][1]), PY(0) + 13, PY(H) - 13), r = 10.5 + Math.sin(performance.now() / 320) * 0.5;
+    const k = c.j + '|' + c.n; let im = SVIMG[k]; if (!im) { im = SVIMG[k] = new Image(); im.src = svPort(c); } const [x, y] = svDepart(P[1][0], P[1][1]), r = 10.5 + Math.sin(performance.now() / 320) * 0.5;
     ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = '#2a3032'; ctx.fill(); ctx.clip(); if (im.complete && im.naturalWidth) ctx.drawImage(im, x - r, y - r, r * 2, r * 2); ctx.restore(); ctx.strokeStyle = '#14110a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = '#e4c878'; ctx.lineWidth = 1.7; ctx.stroke(); return;
   }
   if (G.mode === 'wave') for (const z of G.zombies) if (z.rev && !z.dead) { ctx.font = '700 7px system-ui'; ctx.textAlign = 'center'; const y = PY(z.y, 27); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.strokeText(z.rev.n, z.x, y); ctx.fillStyle = '#c3d0a8'; ctx.fillText(z.rev.n, z.x, y); }
@@ -4876,6 +4889,7 @@ let VK = 1, VK0 = 1, OX = 0, OY = 0, lightDirty = true;
 // zoom de la carte (V3.0) : facteur et point de la carte au centre de la vue (coordonnées écran du monde)
 const ZMAX = 2.5;
 let ZOOM = { z: 1, fx: 0, fy: 0 };
+const CAM = { y: 0, but: 0 };      // glissement vertical de la carte (appel radio : le trajet reste visible au-dessus du panneau)
 function fit() {
   const r = stage.getBoundingClientRect();
   if (r.width < 10 || r.height < 10) return;
@@ -4893,9 +4907,9 @@ function fit() {
   const z = ZOOM.z, sc1 = sc * z, cx = bx + W * sc / 2, cy = by + SH * sc / 2;
   if (z <= 1) { ZOOM.fx = W / 2; ZOOM.fy = SH / 2; }
   const bx1 = clamp(cx - ZOOM.fx * sc1, bx + W * sc - W * sc1, bx), by1 = clamp(cy - ZOOM.fy * sc1, by + SH * sc - SH * sc1, by);
-  ZOOM.fx = (cx - bx1) / sc1; ZOOM.fy = (cy - by1) / sc1;
-  if (VIEW.sc !== sc1 || VIEW.bx !== bx1 || VIEW.by !== by1) lightDirty = true;
-  VIEW = { sc: sc1, dpr, bx: bx1, by: by1 };
+  ZOOM.fx = (cx - bx1) / sc1; ZOOM.fy = (cy - by1) / sc1; const by2 = by1 + CAM.y;
+  if (VIEW.sc !== sc1 || VIEW.bx !== bx1 || VIEW.by !== by2) lightDirty = true;
+  VIEW = { sc: sc1, dpr, bx: bx1, by: by2 };
   const zb = $('zoomReset'); if (zb) zb.classList.toggle('hide', z <= 1.001);
   placeSlotMenu(); positionGates();
 }
@@ -7304,6 +7318,8 @@ function frame(now) {
   } else if (G.demo) demoTick(dt);
   else if (G.mode !== 'wave') { G.time += dt; }
   if (!G.paused) updateFx(dt * (G.mode === 'wave' ? G.speed : 1));
+  if (G.mode !== 'build' || ZOOM.z > 1.001) CAM.but = 0;
+  if (CAM.y !== CAM.but) { const e = CAM.but - CAM.y; CAM.y = Math.abs(e) < 0.7 || !GFX.fx ? CAM.but : CAM.y + e * Math.min(1, dt * 9); fit(); }
   const nightTgt = G.mode === 'wave' || G.demo ? 1 : G.mode === 'build' ? 0 : 0.6;
   G.night += (nightTgt - G.night) * Math.min(1, dt * 0.9);
   tickWeather(dt);
