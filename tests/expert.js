@@ -1,7 +1,7 @@
 /* Joueur expert : ajoute au joueur automatique ce qu'un humain aguerri fait en plus. Chaque levier s'active séparément. */
 window.EXPERT = (() => {
   const D = window.__DB;
-  const PRIO = ['elTours', 'elMerc', 'elMur', 'elSouffle', 'elHomme', 'elObus', 'elPiege', 'elRenf', 'elOr', 'elGros', 'elFeu', 'chasse', 'bandes', 'charge', 'lunette', 'obus', 'charges', 'cadence', 'intend', 'elec', 'napalm', 'calme', 'nuit', 'perf', 'radio', 'fosse', 'rations', 'sacs', 'blind', 'ravit', 'macon'];
+  const PRIO = ['elTours', 'elMerc', 'elCour', 'elMur', 'elSouffle', 'elHomme', 'elObus', 'elPiege', 'elRenf', 'elOr', 'elGros', 'elFeu', 'chasse', 'bandes', 'charge', 'surt', 'supra', 'conden', 'lunette', 'obus', 'charges', 'cadence', 'intend', 'elec', 'napalm', 'calme', 'nuit', 'perf', 'radio', 'fosse', 'rations', 'sacs', 'blind', 'ravit', 'macon'];
   const DANGER = { boss: 9, brute: 6, screamer: 5, spitter: 4, bloater: 3, armored: 3, runner: 2, walker: 1, crawler: 1 };
   let O = {};
   function carte() { const G = D.G; let g = 0; while (G.draft && g++ < 6) { const L = G.draft.slice(); if (O.cartes) L.sort((a, b) => PRIO.indexOf(a) - PRIO.indexOf(b)); else L.sort(() => Math.random() - 0.5); D.pickCard(L[0]); } }

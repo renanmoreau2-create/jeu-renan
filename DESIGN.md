@@ -104,7 +104,7 @@ Calculés sur une grille au pas de 10, du bord de la carte à la porte, par le t
 | Joueur qui ne touche à rien | 83 % | 68 % |
 
 ### L'arbalète
-- En main dès le début, avec le pistolet : un carreau toutes les 1,2 s, 30 de dégâts, et le zombie touché reste cloué 1,1 s. Ni éclair ni détonation.
+- En main dès le début : un carreau toutes les 1,2 s, 30 de dégâts, et le zombie touché reste cloué 1,1 s. Ni éclair ni détonation.
 - Corrigé au passage : sur les armes à un coup (canon sans recul, thermobarique), l'option « Cadence » n'avait presque aucun effet, car le rechargement dominait. Elle le raccourcit désormais.
 
 ### L'après 25 : dépenser, et pousser les vagues
@@ -132,6 +132,54 @@ Tout s'ouvre quand l'arbre est entièrement acheté (un pourcentage s'affiche en
 - **Le mode infini finit toujours par l'emporter** : après la vague 30, les hordes gagnent 2 % de plus par vague, composés.
 
 Mesuré (joueur expert simulé, Normal, 12 parties) : la fin se situe entre les vagues 53 et 64, que l'argent parte surtout en doctrines, surtout en renforts, ou dans un mélange. Aucune des deux voies n'écrase l'autre. L'argent en banque reste sous 45 000, contre un million auparavant.
+
+### L'énergie
+**Demande de Renan** : « un système d'énergie sur le bastion pour alimenter des armes à énergie. Panneaux solaires, éoliennes [...], laser, plasma ou bobine de Tesla qui envoie des éclairs. Armes à impulsion brève, et aller jusqu'à l'achat d'un mini réacteur nucléaire ».
+
+Cinquième branche de l'arbre, ouverte par le bastion HESCO. Une barre bleue sous les points de vie montre la réserve.
+
+| Source | Rôle |
+|---|---|
+| Groupe électrogène | courant régulier la nuit, petite réserve |
+| Batteries | réserve : 250, 600 puis 1 400 |
+| Panneaux solaires | remplissent la réserve le jour, selon le ciel |
+| Éolienne | courant la nuit, multiplié par le vent et l'orage |
+| Mini-réacteur | 45, 75 puis 115 par seconde ; il se coupe si le bastion tombe sous 35 % et redémarre à 50 % |
+
+| Arme | Ce qu'elle fait de différent |
+|---|---|
+| Bobine Tesla | l'éclair saute de zombie en zombie ; double sous la pluie, triple sous l'orage |
+| Canon à impulsion | une onde repousse tout ce qui approche ; un zombie déjà repoussé recule à peine pendant trois secondes |
+| Laser | rayon continu qui chauffe sur la même cible ; la brume l'affaiblit, le gel le renforce |
+| Canon à plasma | boule qui traverse toute la file ; elle part d'elle-même dans l'axe où se trouvent le plus de zombies |
+
+- **Le courant est la vraie limite.** Chaque tour a un condensateur ; quand la production ne suit plus, toutes ralentissent ensemble, à proportion. Sept armes de niveau 3 demandent 179 par seconde, un réacteur complet et le reste en donnent environ 140 : il faut des batteries, des rescapés (cordiste, recycleuse) ou la doctrine du courant.
+- Pas d'énergie en mission : leur difficulté reste fixe.
+
+**Dalles de béton.** Le carrefour n'a que dix places de tour, toutes prises vers la vague 18. Six dalles au plus se coulent hors des routes, 3 000 la première, 50 % de plus à chaque fois. Le décor en dessous est déblayé.
+
+### Mode infini : l'alerte suit
+En première version, l'énergie menait un joueur expert au-delà de la vague 100, avec trente nuits de suite sans une égratignure : trop fort, et ennuyeux. Trois réglages : armes de niveau 3 plus gourmandes, doctrine du courant ramenée de 10 à 5 % par rang, et alerte qui continue de monter après la vague 26 pour qui domine. Résultat (parties simulées, Normal) : fin vers 72 à 74 avec l'énergie, vers 60 avec les mêmes dalles et des tours classiques. L'énergie reste le meilleur choix, sans tuer le suspense.
+
+### Arbre en fleur
+**Demande de Renan** : « Refais l'arbre, qu'il soit beau et qu'il se développe harmonieusement ».
+- Le nid de mitrailleuse au centre, cinq branches de couleur autour : Tir en haut, Appui et Génie sur les côtés, Fort et Énergie en bas, en miroir. Liens courbes, épais au tronc, fins au bout.
+- Les niveaux II et III sont deux pastilles accrochées à leur tour : vingt-deux cases de moins.
+- Ce qui n'est pas encore découvert se voit en bourgeon ; un élément bloqué nomme ce qui lui manque.
+- Barre de branches : avancement, et nombre d'achats possibles tout de suite. Un bouton cadre la partie découverte, puis l'arbre entier.
+- Un test refuse le moindre chevauchement entre cases, prix et noms, à dix étapes et cinq zooms.
+
+### L'arbalète seule au départ
+**Demande de Renan** : « Je ne veux pas avoir accès au pistolet et à l'arbalète au départ ». L'arbalète est la seule arme de la première nuit. Le pistolet s'achète 120 (12 de dégâts, 3 tirs par seconde, au lieu de 10 et 2,5), puis le PM 230 au lieu de 350 : le chemin complet coûte le même prix qu'avant, et la difficulté des missions n'a pas bougé (mesuré sur les trois). Les parties en cours gardent leur pistolet.
+
+### Claymore
+**Demande de Renan** : « On ne voit pas assez l'effet des Claymore, leur visibilité et aussi lorsqu'elles explosent ». Avant, quatre boîtiers sombres contre le mur, et vingt-six étincelles pendant un quart de seconde.
+- Posées : quatre, six puis huit mines selon le rang, bande d'alerte jaune, voyant rouge quand elles sont armées, orange pendant la recharge. La nuit, deux faisceaux s'arrêtent à leur distance de déclenchement.
+- À l'explosion : le coup part de la mine qui regarde la cible. Éclair, gerbe de billes dans l'axe, terre soulevée, zombies secoués, trace en éventail au sol, nombre de fauchés affiché à partir de trois, et un son à elles.
+- Les dégâts, la portée et la recharge n'ont pas changé.
+
+### Trajet des rescapés : points lisibles
+**Signalé par Renan** : « Les points n'apparaissent pas forcément correctement ». Mesuré sur 17 cartes : 232 trajets sur 784 avaient un point coupé par le bord de l'écran ou caché sous le portrait. Aucun désormais. Et la carte glisse pour montrer le trajet entier au-dessus de l'appel radio, qui en cachait souvent la moitié.
 
 ## 2 quinvicies. Changement V5.3 : tout à l'échelle de l'homme (jeu 2D)
 

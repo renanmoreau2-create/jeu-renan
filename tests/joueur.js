@@ -30,10 +30,11 @@ window.JOUEUR = (() => {
     return bs > 0 ? best : null;
   }
   const nb = (t, lv) => D.G.defs.filter(d => d.type === t && d.lv >= (lv || 0)).length;
+  let DMEM = { k: '', q: null };      // meilleure dalle libre, cherchée une fois par vague
   // un objectif : null s'il est atteint ou impossible, sinon { cout, faire }
   function objectif(o) {
     const G = D.G, [k, a, b, c] = o;
-    if (k === 'n') { const n = D.NODE[a]; if (!n || !D.nodeAvailable(n)) return null; const u = { mgnest: 50, wire: 80, sniper: 250, mine: 150, ditch: 120, mortar: 600, flamer: 600 };
+    if (k === 'n') { const n = D.NODE[a]; if (!n || !D.nodeAvailable(n)) return null; const u = D.UNLOCK_COST || { mgnest: 50, wire: 80, sniper: 250, mine: 150, ditch: 120, mortar: 600, flamer: 600 };
       const cost = n.kind === 'weapon' ? D.WEAPONS.find(w => w.id === n.ref).cost : n.kind === 'def' ? u[n.ref] : n.kind === 'tech' ? Math.round(D.DEF[n.ref].levels[n.lv].cost * 1.5) : n.kind === 'bonus' ? D.BONUS[n.ref].levels[0].cost : n.kind === 'bunker' ? D.BUNKER_LV[n.ref].cost : D.MODULES[n.ref].levels[0].cost;
       return { cout: cost, faire: () => D.buyNode(a) }; }
     if (k === 'b') { if (!G.unlocked[a] || nb(a) >= b) return null; const p = meilleurePlace(a); if (!p) return null; return { cout: D.placeCost(a), faire: () => D.buildAt(a, p[0], p[1]) }; }
@@ -43,21 +44,30 @@ window.JOUEUR = (() => {
     if (k === 'l') { if (G.light >= a) return null; const cost = [250, 700, 1600][G.light]; return { cout: cost, faire: () => { D.act('lightUp', {}); return true; } }; }
     if (k === 'w') { const id = G.equipped, w = D.WEAPONS.find(x => x.id === id), st = G.weapons[id]; if (st.up[a]) return null; return { cout: D.upCost(w, a), faire: () => { D.act('upW', { id, b: a }); return true; } }; }
     if (k === 'm') { const lv = G.mods[a]; if (lv < 1 || lv >= b) return null; return { cout: D.MODULES[a].levels[lv].cost, faire: () => { D.act('modUp', { id: a }); return true; } }; }
+    if (k === 'D') { if (!D.dallesLibres || G.mission || G.bunkerLv < 2 || G.dalles.length >= a || D.SLOTS.some(([c, r]) => libre(c, r))) return null;      // seulement quand tout est pris
+      const cle = G.map + G.wave + '|' + G.dalles.length; if (DMEM.k !== cle) { let m = -1; DMEM = { k: cle, q: null }; D.dallesLibres().forEach(([c, r]) => { const s = couverture(c * T + 20, r * T + 20, 115); if (s > m) { m = s; DMEM.q = [c, r]; } }); } const q = DMEM.q; return q ? { cout: D.dalleCost(), faire: () => D.poserDalle(q[0], q[1]) } : null; }
     if (k === 'B') { const lv = G.bonus[a]; if (lv < 1 || lv >= b) return null; return { cout: D.BONUS[a].levels[lv].cost, faire: () => { D.act('upB', { id: a }); return true; } }; }
     return null;
   }
   const n = a => ['n', a], b = (a, q) => ['b', a, q], u = (a, l, q) => ['u', a, l, q];
   const PLANS = {
-    equilibre: [n('mgnest'), b('mgnest', 2), n('wire'), b('wire', 1), n('mp5'), b('mgnest', 3), n('mine'), b('mine', 1), n('sniper'), b('sniper', 1), ['l', 1], n('muret'), b('mine', 2), n('mgnest2'), u('mgnest', 1, 2),
+    equilibre: [n('mgnest'), b('mgnest', 2), n('wire'), b('wire', 1), n('glock'), n('mp5'), b('mgnest', 3), n('mine'), b('mine', 1), n('sniper'), b('sniper', 1), ['l', 1], n('muret'), b('mine', 2), n('mgnest2'), u('mgnest', 1, 2),
       ['w', 1], n('ditch'), b('ditch', 1), b('sniper', 2), ['w', 0], n('mortar'), b('mortar', 1), u('mgnest', 1, 3), n('hesco'), n('mWire'), ['l', 2], n('wire2'), u('wire', 1, 1), n('mine2'), u('mine', 1, 2), n('repair'), n('hk416'), n('sniper2'), u('sniper', 1, 2),
       n('mgnest3'), u('mgnest', 2, 2), b('mortar', 2), n('mClay'), n('superTir'), b('mine', 4), u('mine', 1, 4), n('ditch2'), u('ditch', 1, 1), n('casemate'), ['l', 3], n('mortar2'), u('mortar', 1, 2), n('flamer'), b('flamer', 1), n('arty'), u('mgnest', 2, 3), ['k', 'mgnest', 3], ['s', 'mgnest', 1, 'perfo'], n('mMg'), ['w', 1], ['w', 0],
       n('sniper3'), u('sniper', 2, 2), ['s', 'mgnest', 2, 'appui'], b('ditch', 3), u('ditch', 1, 3), n('minimi'), ['w', 1], ['w', 0], n('mine3'), u('mine', 2, 4), n('blinde'), n('mortar3'), u('mortar', 2, 2), ['s', 'sniper', 1, 'guet'], n('flamer2'), u('flamer', 1, 1), b('flamer', 2), b('sniper', 3), u('sniper', 1, 3), u('sniper', 2, 3), n('m32'), ['w', 1], ['w', 0], ['m', 'claymore', 2], ['m', 'mg', 2], ['s', 'mortar', 1, 'frag'], ['s', 'sniper', 2, 'tete'], ['s', 'mgnest', 3, 'perfo'],
       ['k', 'sniper', 3], ['k', 'flamer', 2], n('wire3'), b('wire', 3), u('wire', 1, 3), u('wire', 2, 3), n('ditch3'), u('ditch', 2, 3), n('mFlame'), n('mRock'), n('flamer3'), u('flamer', 1, 2), u('flamer', 2, 2), b('mortar', 3), u('mortar', 1, 3), u('mortar', 2, 3), ['s', 'mortar', 2, 'eclair'], ['s', 'flamer', 1, 'nappe'], ['s', 'flamer', 2, 'jet'], ['s', 'mortar', 3, 'frag'], ['s', 'sniper', 3, 'tete'], b('mine', 6), u('mine', 1, 6), u('mine', 2, 6), ['m', 'wire', 3], ['m', 'claymore', 3], ['m', 'mg', 3], ['B', 'repair', 3], ['B', 'arty', 3], ['B', 'superTir', 3],
       n('scar'), n('carlg'), ['w', 1], ['w', 0], ['w', 2], ['m', 'flame', 3], ['m', 'rockets', 3], n('hecate'), n('m2flame'), n('shmel'), ['w', 1], ['w', 0], ['w', 2]],
-    genie: [n('mgnest'), b('mgnest', 2), n('wire'), b('wire', 1), n('mine'), b('mine', 2), n('ditch'), b('ditch', 1), n('mp5'), b('mgnest', 3), n('mine2'), u('mine', 1, 2), ['l', 1], n('muret'), b('mine', 4), u('mine', 1, 4), n('sniper'), b('sniper', 2), n('ditch2'), b('ditch', 2), u('ditch', 1, 2), n('mgnest2'), u('mgnest', 1, 3), n('mWire'), n('hesco'),
+    genie: [n('mgnest'), b('mgnest', 2), n('wire'), b('wire', 1), n('mine'), b('mine', 2), n('ditch'), b('ditch', 1), n('glock'), n('mp5'), b('mgnest', 3), n('mine2'), u('mine', 1, 2), ['l', 1], n('muret'), b('mine', 4), u('mine', 1, 4), n('sniper'), b('sniper', 2), n('ditch2'), b('ditch', 2), u('ditch', 1, 2), n('mgnest2'), u('mgnest', 1, 3), n('mWire'), n('hesco'),
       ['w', 1], ['w', 0], n('flamer'), b('flamer', 1), ['l', 2], n('wire2'), b('wire', 2), u('wire', 1, 2), n('mine3'), u('mine', 2, 4), n('repair'), n('mClay'), b('flamer', 2), n('mortar'), b('mortar', 1), n('flamer2'), u('flamer', 1, 2), n('casemate'), ['l', 3], n('ditch3'), u('ditch', 2, 2), b('mine', 6), u('mine', 1, 6), u('mine', 2, 6), n('hk416'), n('sniper2'), u('sniper', 1, 2), n('mgnest3'), u('mgnest', 2, 3), ['s', 'mgnest', 1, 'perfo'], n('mFlame'),
       n('flamer3'), u('flamer', 2, 2), ['s', 'flamer', 1, 'nappe'], ['s', 'mgnest', 3, 'appui'], n('blinde'), ['m', 'claymore', 3], n('arty'), n('mortar2'), b('mortar', 2), u('mortar', 1, 2), n('minimi'), ['w', 1], ['w', 0], n('mortar3'), u('mortar', 2, 2), n('mMg'), n('mRock'), ['m', 'mg', 3], ['m', 'flame', 3], n('sniper3'), u('sniper', 2, 2), n('m32'), n('carlg'), ['w', 1], ['w', 0], ['m', 'rockets', 3], n('m2flame'), n('shmel'), ['w', 1], ['w', 0]],
   };
+  // énergie (V6.0) : mêmes débuts, puis le courant à la place des lance-flammes, et des dalles pour tout loger
+  { const E = PLANS.equilibre.filter(o => !/^flamer/.test(o[1])), i = E.findIndex(o => o[0] === 's' && o[1] === 'mgnest' && o[2] === 2), sans = E.slice(i);
+    PLANS.energie = E.slice(0, i).concat([n('gene'), n('tesla'), b('tesla', 1), n('batt'), n('tesla2'), u('tesla', 1, 1), ['m', 'gene', 2]], sans.slice(0, 6), [n('impul'), n('laser'), b('laser', 1), n('solar')], sans.slice(6, 12),
+      [['D', 1], n('laser2'), u('laser', 1, 1), ['m', 'batt', 2], n('eol'), n('tesla3'), u('tesla', 2, 1), ['s', 'tesla', 1, 'tempete'], ['m', 'gene', 3]], sans.slice(12, 18), [['D', 2], n('plasma'), b('plasma', 1), ['m', 'eol', 2], n('plasma2'), u('plasma', 1, 1), ['m', 'solar', 2], ['D', 3], b('impul', 1), n('impul2'), u('impul', 1, 1)], sans.slice(18, 30),
+      [n('reac'), n('laser3'), u('laser', 2, 1), ['s', 'laser', 1, 'chaud'], n('plasma3'), u('plasma', 2, 1), ['s', 'plasma', 1, 'nova'], ['D', 4], b('tesla', 2), u('tesla', 1, 2), u('tesla', 2, 2), ['s', 'tesla', 2, 'fige'], ['m', 'batt', 3], n('impul3'), u('impul', 2, 1), ['s', 'impul', 1, 'choc'], ['D', 5], b('plasma', 2), u('plasma', 1, 2), u('plasma', 2, 2), ['s', 'plasma', 2, 'fusion'], ['m', 'solar', 3], ['m', 'eol', 3], ['D', 6], b('laser', 2), u('laser', 1, 2), u('laser', 2, 2), ['s', 'laser', 2, 'prisme'], ['m', 'reac', 2]], sans.slice(30), [['m', 'reac', 3]]); }
+  // équilibre et dalles : les mêmes tours, plus nombreuses quand toutes les places sont prises
+  PLANS.dalles = PLANS.equilibre.concat([['D', 1], b('sniper', 4), ['D', 2], b('mortar', 4), u('sniper', 1, 4), u('sniper', 2, 4), u('mortar', 1, 4), u('mortar', 2, 4), ['D', 3], b('flamer', 3), u('flamer', 1, 3), u('flamer', 2, 3), ['D', 4], b('sniper', 5), u('sniper', 1, 5), u('sniper', 2, 5), ['D', 5], b('mortar', 5), u('mortar', 1, 5), u('mortar', 2, 5), ['D', 6], b('mgnest', 4), u('mgnest', 1, 4), u('mgnest', 2, 4), ['s', 'sniper', 5, 'perce'], ['s', 'mortar', 5, 'eclair'], ['s', 'flamer', 3, 'nappe']]);
   function acheter(plan) {
     const G = D.G, L = PLANS[plan] || PLANS.equilibre;
     for (let tour = 0; tour < 400; tour++) {
@@ -86,7 +96,7 @@ window.JOUEUR = (() => {
   /* Après l'arbre complet (V6.1) : doctrines le jour, renforts la nuit. Le joueur garde de quoi appeler une bombe. */
   let renforts = true, RES = 0.9;
   function doctrines() {
-    const G = D.G; if (!D.apres || !D.apres() || G.mode !== 'build') return; const garde = renforts ? D.soldeNuit(G.wave + 1) * RES : 0, P = { dAppui: 1, dTir: 1.5, dFort: 1.25, dGenie: 1.6, dLog: 1.5 };
+    const G = D.G; if (!D.apres || !D.apres() || G.mode !== 'build') return; const garde = renforts ? D.soldeNuit(G.wave + 1) * RES : 0, P = { dAppui: 1, dTir: 1.5, dFort: 1.25, dGenie: 1.6, dLog: 1.5, dCour: G.defs.some(d => D.DEF[d.type].en) ? 1.1 : 9 };
     for (let i = 0; i < 300; i++) { const L = Object.keys(D.DOCT).sort((a, b) => D.doctCost(a) * P[a] - D.doctCost(b) * P[b]); const id = L.find(k => D.doctCost(k) <= G.money - garde); if (!id || !D.buyDoct(id)) break; }
   }
   function appeler() {
