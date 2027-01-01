@@ -9,13 +9,13 @@ Tower defense post-apocalyptique pour téléphone, en vue 3/4 de nuit : un homme
 - Un arbre d'évolution unique : on démarre par un nid de mitrailleuse, puis on part en Tir (12 armes, de l'arbalète au lance-roquettes thermobarique), Appui (tours), Génie (pièges) ou Fortification (bunker et modules).
 - Tours et pièges uniquement sur des emplacements balisés : on touche un emplacement libre pour construire directement.
 - Des hordes : neuf types de zombies, une Abomination toutes les 6 vagues, trois chemins qui s'ouvrent au fil des vagues.
-- Des rescapés qui appellent à la radio : vous choisissez qui guider, puis vous le faites courir d'abri en abri pendant l'assaut. Vingt-huit métiers, autant de bonus, et les servants de vos tours prennent leur visage.
+- Une tour ne tire que si quelqu'un la tient. Deux volontaires au départ ; les autres appellent à la radio : vous choisissez qui guider, puis vous le faites courir d'abri en abri pendant l'assaut. Trente et un métiers, seize spécialités de tour, deux postes au bastion.
 - Campagne « Apocalypse » : trois missions de 12 à 15 vagues sur trois cartes, étoiles, défis « Génie » (sans tour) et « Arsenal unique ».
 - Partie libre : trois difficultés, victoire à la vague 25 puis mode infini, records par carte et par difficulté.
 - Après l'arbre, de quoi dépenser : renforts à appeler la nuit (bombe tactique, mercenaires, hélicoptère, napalm...), doctrines sans fin et cartes d'élite.
 - Un réseau électrique sur le bastion (groupe électrogène, batteries, panneaux solaires, éolienne, mini-réacteur) pour alimenter bobines Tesla, lasers, canons à plasma et à impulsion ; et des dalles pour poser plus de tours.
 - Cartes aléatoires tirées d'un code (TANGO-482) : même code, même terrain, à partager par un lien.
-- Un niveau d'alerte : si vous dominez vos nuits, les hordes grossissent et rapportent plus d'insignes ; si le bastion souffre, il retombe (jamais en Cauchemar).
+- Un niveau d'alerte : si vous dominez vos nuits, les hordes grossissent et rapportent plus d'insignes, sans plafond pour qui n'est jamais touché ; si le bastion souffre, il retombe (jamais en Cauchemar).
 - Cinq décors à l'échelle de l'homme : ville en ruine, neige, désert, forêt, friche.
 - Un bac à sable où tout se règle : argent, vague, météo, décor, routes, zombies lâchés à volonté.
 - Après une victoire, cinq niveaux de menace cumulables, mieux payés en insignes.

@@ -30,6 +30,8 @@ window.JOUEUR = (() => {
     return bs > 0 ? best : null;
   }
   const nb = (t, lv) => D.G.defs.filter(d => d.type === t && d.lv >= (lv || 0)).length;
+  // une tour de plus seulement s'il reste quelqu'un pour la tenir (V6.1)
+  const bras = () => !D.opsOn || !D.opsOn() || D.G.resc.length > D.G.defs.filter(d => D.DEF[d.type].place === 'side').length;
   let DMEM = { k: '', q: null };      // meilleure dalle libre, cherchée une fois par vague
   // un objectif : null s'il est atteint ou impossible, sinon { cout, faire }
   function objectif(o) {
@@ -37,14 +39,14 @@ window.JOUEUR = (() => {
     if (k === 'n') { const n = D.NODE[a]; if (!n || !D.nodeAvailable(n)) return null; const u = D.UNLOCK_COST || { mgnest: 50, wire: 80, sniper: 250, mine: 150, ditch: 120, mortar: 600, flamer: 600 };
       const cost = n.kind === 'weapon' ? D.WEAPONS.find(w => w.id === n.ref).cost : n.kind === 'def' ? u[n.ref] : n.kind === 'tech' ? Math.round(D.DEF[n.ref].levels[n.lv].cost * 1.5) : n.kind === 'bonus' ? D.BONUS[n.ref].levels[0].cost : n.kind === 'bunker' ? D.BUNKER_LV[n.ref].cost : D.MODULES[n.ref].levels[0].cost;
       return { cout: cost, faire: () => D.buyNode(a) }; }
-    if (k === 'b') { if (!G.unlocked[a] || nb(a) >= b) return null; const p = meilleurePlace(a); if (!p) return null; return { cout: D.placeCost(a), faire: () => D.buildAt(a, p[0], p[1]) }; }
+    if (k === 'b') { if (!G.unlocked[a] || nb(a) >= b || (D.DEF[a].place === 'side' && !bras())) return null; const p = meilleurePlace(a); if (!p) return null; return { cout: D.placeCost(a), faire: () => D.buildAt(a, p[0], p[1]) }; }
     if (k === 'u') { if (G.defTech[a] < b || nb(a, b) >= c) return null; const l = G.defs.filter(d => d.type === a && d.lv === b - 1).sort((x, y) => y.st.dmg - x.st.dmg)[0]; if (!l) return null; return { cout: D.DEF[a].levels[b].cost, faire: () => D.upgradeInst(l) }; }
     if (k === 'k') { const l = G.defs.filter(d => d.type === a && !d.kit).sort((x, y) => y.st.dmg - x.st.dmg)[0]; if (!l || G.defs.filter(d => d.type === a && d.kit).length >= b) return null; const K = D.GUN[a]; return { cout: K.kitCost, faire: () => { G.money -= K.kitCost; l.kit = 1; l.spent += K.kitCost; return true; } }; }
     if (k === 's') { const l = G.defs.filter(d => d.type === a && d.lv === 2); if (l.filter(d => d.spec).length >= b) return null; const d = l.filter(d => !d.spec).sort((x, y) => y.st.dmg - x.st.dmg)[0]; if (!d) return null; return { cout: D.SPEC[a].cost, faire: () => D.buySpec(d, c) }; }
     if (k === 'l') { if (G.light >= a) return null; const cost = [250, 700, 1600][G.light]; return { cout: cost, faire: () => { D.act('lightUp', {}); return true; } }; }
     if (k === 'w') { const id = G.equipped, w = D.WEAPONS.find(x => x.id === id), st = G.weapons[id]; if (st.up[a]) return null; return { cout: D.upCost(w, a), faire: () => { D.act('upW', { id, b: a }); return true; } }; }
     if (k === 'm') { const lv = G.mods[a]; if (lv < 1 || lv >= b) return null; return { cout: D.MODULES[a].levels[lv].cost, faire: () => { D.act('modUp', { id: a }); return true; } }; }
-    if (k === 'D') { if (!D.dallesLibres || G.mission || G.bunkerLv < 2 || G.dalles.length >= a || D.SLOTS.some(([c, r]) => libre(c, r))) return null;      // seulement quand tout est pris
+    if (k === 'D') { if (!D.dallesLibres || G.mission || G.bunkerLv < 2 || !bras() || G.dalles.length >= a || D.SLOTS.some(([c, r]) => libre(c, r))) return null;      // seulement quand tout est pris
       const cle = G.map + G.wave + '|' + G.dalles.length; if (DMEM.k !== cle) { let m = -1; DMEM = { k: cle, q: null }; D.dallesLibres().forEach(([c, r]) => { const s = couverture(c * T + 20, r * T + 20, 115); if (s > m) { m = s; DMEM.q = [c, r]; } }); } const q = DMEM.q; return q ? { cout: D.dalleCost(), faire: () => D.poserDalle(q[0], q[1]) } : null; }
     if (k === 'B') { const lv = G.bonus[a]; if (lv < 1 || lv >= b) return null; return { cout: D.BONUS[a].levels[lv].cost, faire: () => { D.act('upB', { id: a }); return true; } }; }
     return null;
@@ -63,7 +65,7 @@ window.JOUEUR = (() => {
   };
   // énergie (V6.0) : mêmes débuts, puis le courant à la place des lance-flammes, et des dalles pour tout loger
   { const E = PLANS.equilibre.filter(o => !/^flamer/.test(o[1])), i = E.findIndex(o => o[0] === 's' && o[1] === 'mgnest' && o[2] === 2), sans = E.slice(i);
-    PLANS.energie = E.slice(0, i).concat([n('gene'), n('tesla'), b('tesla', 1), n('batt'), n('tesla2'), u('tesla', 1, 1), ['m', 'gene', 2]], sans.slice(0, 6), [n('impul'), n('laser'), b('laser', 1), n('solar')], sans.slice(6, 12),
+    PLANS.energie = E.slice(0, i).concat([n('gene'), n('tesla'), b('tesla', 1), b('sniper', 3), n('batt'), b('mortar', 2), n('tesla2'), u('tesla', 1, 1), ['m', 'gene', 2], b('tesla', 2), u('tesla', 1, 2)], sans.slice(0, 6), [n('impul'), n('laser'), b('laser', 1), n('solar')], sans.slice(6, 12),
       [['D', 1], n('laser2'), u('laser', 1, 1), ['m', 'batt', 2], n('eol'), n('tesla3'), u('tesla', 2, 1), ['s', 'tesla', 1, 'tempete'], ['m', 'gene', 3]], sans.slice(12, 18), [['D', 2], n('plasma'), b('plasma', 1), ['m', 'eol', 2], n('plasma2'), u('plasma', 1, 1), ['m', 'solar', 2], ['D', 3], b('impul', 1), n('impul2'), u('impul', 1, 1)], sans.slice(18, 30),
       [n('reac'), n('laser3'), u('laser', 2, 1), ['s', 'laser', 1, 'chaud'], n('plasma3'), u('plasma', 2, 1), ['s', 'plasma', 1, 'nova'], ['D', 4], b('tesla', 2), u('tesla', 1, 2), u('tesla', 2, 2), ['s', 'tesla', 2, 'fige'], ['m', 'batt', 3], n('impul3'), u('impul', 2, 1), ['s', 'impul', 1, 'choc'], ['D', 5], b('plasma', 2), u('plasma', 1, 2), u('plasma', 2, 2), ['s', 'plasma', 2, 'fusion'], ['m', 'solar', 3], ['m', 'eol', 3], ['D', 6], b('laser', 2), u('laser', 1, 2), u('laser', 2, 2), ['s', 'laser', 2, 'prisme'], ['m', 'reac', 2]], sans.slice(30), [['m', 'reac', 3]]); }
   // équilibre et dalles : les mêmes tours, plus nombreuses quand toutes les places sont prises
@@ -86,7 +88,9 @@ window.JOUEUR = (() => {
     if (manque > max * 0.08) { const garde = G.hp < max * 0.55 ? 0 : G.money * 0.6, m = G.money; G.money = m - garde; D.act('repair', {}); G.money += garde; }
   }
   /* Rescapés : « attentif » prévoit les déplacements et réagit aussitôt ; « humain » juge à l'œil et met 0,8 s à réagir ; « distrait » ne touche à rien. */
-  let guide = 'humain', pris = 0;
+  let guide = 'humain', pris = 0, risque = 0; const TRAV = { ok: [0, 0], ko: [0, 0] };
+  // qui guider : le trajet sûr, ou celui qui ramène deux personnes (risque 1)
+  function choisir() { const N = D.G.svNext; if (N && N.c.length > 1) { const i = N.c.findIndex(c => !!c.x2 === !!risque); N.k = i < 0 ? 0 : i; } }
   function rescape() {
     const G = D.G, s = G.sv; if (!s || guide === 'distrait') return; const hum = guide === 'humain';
     if (s.s === 'prise') { if (!pris) pris = G.time; if (!hum || G.time - pris > 0.8) D.svAgir(); return; } pris = 0; if (s.s !== 'abri' || (hum && s.cov - s.t < 1.2)) return;
@@ -111,7 +115,7 @@ window.JOUEUR = (() => {
   // joue une vague entière ; rend le résumé
   function vague(opts) {
     const G = D.G; opts = opts || {};
-    const hp0 = G.hp, w = G.wave + 1; D.startWave();
+    const hp0 = G.hp, w = G.wave + 1; choisir(); D.startWave();
     let t = 0; const lim = 60 * 600;
     for (let i = 0; i < lim && G.mode === 'wave'; i++) {
       D.update(1 / 60); t += 1 / 60;
@@ -126,5 +130,5 @@ window.JOUEUR = (() => {
     if (G.draft) { const c = G.draft[Math.floor(Math.random() * G.draft.length)]; D.pickCard(c); while (D.G.draft) D.pickCard(D.G.draft[0]); }
     return { w, lost: G.mode === 'over' ? 100 : Math.round(Math.max(0, G.waveDmg || 0) / D.bunkerMax() * 100), t: Math.round(t), mort: G.mode === 'over', m: Math.round(G.money), miss: G.report ? G.report.miss : 0, hp: Math.round(G.hp / D.bunkerMax() * 100) };
   }
-  return { acheter, vague, PLANS, couverture, meilleurePlace, rescape, guider: k => { guide = k; }, doctrines, appeler, renforts: k => { renforts = k; }, reserve: k => { RES = k; } };
+  return { choisir, risque: k => { risque = k; }, acheter, vague, PLANS, couverture, meilleurePlace, rescape, guider: k => { guide = k; }, doctrines, appeler, renforts: k => { renforts = k; }, reserve: k => { RES = k; } };
 })();

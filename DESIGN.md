@@ -1,4 +1,4 @@
-# DERNIER BASTION — document de conception (V6.0)
+# DERNIER BASTION — document de conception (V6.1)
 
 Tower defense post-apocalyptique. Un homme seul tient un bastion central contre des hordes de zombies qui arrivent par plusieurs chemins. Toute la progression passe par **un arbre d'évolution unique** : armes de l'homme, tours, pièges et bunker.
 
@@ -75,6 +75,56 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Fin de partie** : entre les vagues 30 et 70 selon le profil et la composition des hordes, avec une médiane d'environ 50.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
+
+## 2 septvicies. Changement V6.1 : une tour, un opérateur (jeu 2D)
+
+**Demande de Renan** : « On débloque une tour, on peut donc l'acheter mais elle n'a pas d'opérateur. Et au fur et à mesure qu'on sauve des gens, on peut les mettre à opérer à une tour. [...] Entre les bonus personnages, les bonus des cartes et les bonus de la fin de l'arbre, on peut aller à la vague 100 sans perdre de PV. »
+
+### La règle
+- Une tour sans personne ne tire pas. Elle est grise, avec un siège vide orange au-dessus. Les pièges et les armes du bastion n'ont besoin de personne.
+- Deux volontaires au départ. Ensuite, chaque personne sauvée fait tourner une tour de plus.
+- Elle prend seule un poste vide, le bon métier d'abord, puis la tour la plus chère. En pleine nuit, la relève prend trois secondes. Toucher la tour permet de changer : si la personne choisie a déjà un poste, les deux échangent.
+- Le menu de pose dit combien de personnes restent pour tenir une tour de plus, avant de payer.
+- Une personne sans tour seconde la plus chère : cadence +12 %, stress divisé par deux.
+
+### Des spécialités au lieu de bonus généraux
+| | Métiers | Effet |
+|---|---|---|
+| Sur la tour qu'ils tiennent | seize : mécanicien, biathlète, artilleur, soudeuse, physicienne, pilote de drone... | une spécialité, sur ce type de tour seulement |
+| À l'un des deux postes du bastion | quinze : maçon, pompier, architecte, épicière... | le bonus d'avant, mais deux au plus en même temps |
+| N'importe où | volontaires | tiennent la tour, rien de plus |
+
+Avant, trente personnes sauvées donnaient trente bonus à toute la partie. Il en reste deux, et les autres ne valent que là où elles se trouvent.
+
+### Appels radio
+- Un appel toutes les deux nuits ; dès la nuit suivante si l'on a moins de monde que prévu (1,3 personne au départ, 0,43 de plus par vague, 20 au plus). Rater une traversée retarde, mais ne condamne pas la partie.
+- Le trajet dangereux ramène **deux personnes** au lieu d'un bonus doublé. Elles courent ensemble, 14 % moins vite.
+- Mesuré : 97 à 100 % de réussite sur le trajet sûr, 61 à 82 % à deux.
+
+### Après la vague 25
+- Cartes d'élite : trois ou quatre exemplaires au plus de chacune, effets réduits, une carte toutes les trois vagues.
+- Doctrines : effets réduits. Un second rang de la même doctrine le même jour coûte le double, le troisième quatre fois : l'argent a toujours un usage, mais il n'achète plus dix rangs d'un coup.
+
+### Alerte sans plafond
+Le niveau d'alerte s'arrêtait à 18. Un joueur bien meilleur que l'expert simulé l'atteignait vers la nuit 9, puis plus rien ne montait. Désormais, si la horde meurt très loin du bastion nuit après nuit (moyenne glissante de la part de route parcourue sous 27 %), l'alerte continue de monter, jusqu'à 2,5 niveaux par nuit, et chaque niveau au-delà de 16 pèse double. Dès que le bastion souffre, elle retombe deux fois plus vite. Un joueur ordinaire ne dépasse jamais 16.
+
+### Mesures (parties simulées, Normal)
+| Joueur | V6.0 | V6.1 |
+|---|---|---|
+| Moyen, victoire à la vague 25 | 11 sur 12 | 11 sur 16 |
+| Expert, victoire à la vague 25 | 16 sur 16 | 18 sur 20, pertes presque chaque nuit à partir de la 13 |
+| Expert, fin du mode infini | entre 33 et 58 | entre 42 et 55 |
+| Bien plus fort (2,5 fois les dégâts de l'expert), deux parties | premières pertes à la nuit 39, fin à la nuit 89 pour l'une, encore debout à la 110 pour l'autre | premières pertes à la nuit 22, fin à la nuit 66 pour les deux |
+
+La ligne du bas confirme ce que Renan décrivait : en V6.0, un très bon joueur dépassait la nuit 100. Facile reste sans danger pour un joueur moyen (12 parties sur 12, aucune perte). Cauchemar : l'expert tombe entre les nuits 13 et 23. Missions et défi du jour : sans opérateurs pour les premières, même équipe pour tous au second.
+
+### Anciennes sauvegardes
+Une partie commencée avant garde toutes ses tours en marche : des volontaires sont ajoutés pour les tenir.
+
+### Corrigé au passage
+- Messages cachés sous les pastilles d'entrée des routes et la rose des vents.
+- Menu d'une tour trop large sur les petits téléphones.
+- Bonnes nouvelles du matin écrites en rouge au lieu de vert.
 
 ## 2 sexvicies. Changement V6.0 : les vivants, l'après 25, l'énergie (jeu 2D)
 
