@@ -1,4 +1,4 @@
-# DERNIER BASTION — document de conception (V6.1)
+# DERNIER BASTION — document de conception (V6.2)
 
 Tower defense post-apocalyptique. Un homme seul tient un bastion central contre des hordes de zombies qui arrivent par plusieurs chemins. Toute la progression passe par **un arbre d'évolution unique** : armes de l'homme, tours, pièges et bunker.
 
@@ -75,6 +75,46 @@ Grille de 9 × 13 cases, bunker au centre.
 - **Fin de partie** : entre les vagues 30 et 70 selon le profil et la composition des hordes, avec une médiane d'environ 50.
 - **Pertes** : elles apparaissent vers la vague 20, puis montent par paliers modérés.
 - **Limite** : les joueurs automatiques jouent parfaitement. Un humain prendra des dégâts plus tôt, et le directeur l'accompagnera en conséquence.
+
+## 2 octovicies. Changement V6.2 : accueil par modes, classement d'arcade (jeu 2D)
+
+**Demandes de Renan** : « Tu penses que c'est possible de faire un top comme sur une borne d'arcade ? Le joueur met son pseudo et il voit le score de tous les autres joueurs à la fin. » Puis : « Rends l'écran d'accueil plus clair par rapport à tous les modes de jeu. »
+
+### Accueil
+L'ancien écran alignait six tuiles de même poids : trois modes de jeu, le Quartier général, les défis et le bestiaire. Rien ne distinguait ce qui lance une partie du reste, et le bac à sable se cachait au fond de Partie libre.
+
+- Un bandeau par mode, et rien d'autre à ce rang : Campagne, Partie libre, Défi du jour, Bac à sable. Chacun a sa couleur, une photo prise dans le jeu et une phrase qui dit ce qu'on y fait.
+- L'état se lit sur le mode : « En cours, vague 18 », « 5 étoiles sur 9 », « Record, vague 31 ».
+- Un seul bouton doré : « Commencer » (mission 1, avec le guide) pour un nouveau joueur, « Reprendre » s'il y a une partie en cours.
+- Ce qui n'est pas un mode passe dessous, sans cadre : Classement, Quartier général, Objectifs, Bestiaire ; puis Aide, Réglages, Prototypes.
+- « Défis » devient « Objectifs » : deux choses portaient le même nom, les douze défis et le défi du jour.
+- Partie libre et Bac à sable ont chacun leur écran, avec le choix de la carte. Le labo et la version VR sont derrière « Prototypes ».
+
+### Classement
+| Point | Choix | Raison |
+|---|---|---|
+| Score | vague atteinte, puis zombies abattus | se lit sans explication, et l'argent ou les insignes ne comptent pas |
+| Tableaux | défi du jour d'abord ; puis partie libre en Facile, Normal, Cauchemar | le défi est la même partie pour tous, sans avantages du Quartier général : c'est la comparaison juste |
+| Hors classement | missions et bac à sable | durée fixe d'un côté, tout réglable de l'autre |
+| Pseudo | dix caractères, demandé en fin de partie et retenu | trois lettres, comme sur les vraies bornes, se confondent vite |
+| Écran de fin | les trois premiers et sa propre ligne | on se situe sans ouvrir le tableau |
+| Tableau | dix premiers, puis ses voisins si l'on est plus loin | un 57e voit qui est juste devant lui |
+
+- Sans pseudo, rien n'est envoyé : le score reste sur le téléphone.
+- Sans réseau ou si le service ne répond pas, le score attend et part à la connexion suivante. Un score moins bon que le précédent n'est pas envoyé.
+- Chaque aube note le score : une partie quittée ou un téléphone éteint ne perd pas la nuit gagnée.
+- « Me retirer » efface toutes ses lignes, en deux appuis.
+- Un tableau par jour pour le défi ; celui de la veille reste consultable. Pas de série à entretenir, pas de classement qui expire sous les yeux du joueur.
+
+### Service (`serveur/`)
+Une fonction Vercel et une base Redis Upstash, dans le compte de Renan. Gardés : pseudo, score, numéro tiré au hasard sur l'appareil. Tant que l'adresse est vide dans `index.html` (`SC_URL`), le jeu montre les scores du téléphone.
+
+**Triche** : le jeu envoie le même nombre de zombies à tout le monde, donc un score dont la vague et les zombies ne vont pas ensemble est refusé. Cela arrête les valeurs tapées au hasard, pas quelqu'un qui lit le code : le jeu est public et se joue sur le téléphone, le service ne peut pas rejouer la partie. Le gérant efface alors la ligne : cinq appuis sur le titre « Classement », puis la clé.
+
+**Insultes** : le service refuse les pseudos grossiers, y compris avec des chiffres à la place des lettres, et le jeu dit pourquoi. Aucun filtre n'attrape tout ; l'effacement par le gérant complète.
+
+### Caractères à points
+Le tableau est dessiné point par point (5 x 7), en SVG, accents compris, sans police à télécharger. Un caractère hors de cette police s'affiche en chasse fixe ordinaire.
 
 ## 2 septvicies. Changement V6.1 : une tour, un opérateur (jeu 2D)
 
@@ -1539,7 +1579,7 @@ Ajustements faits après simulation :
 - Défenses qui s'usent : barbelés arrachés par les brutes, à réparer.
 - Autres cartes : trois depuis la V2.6 ; sons refaits en V4.0.
 - Missions 4 à 6, puis un deuxième monde (Far West).
-- Classement des meilleurs scores.
+- Classement des meilleurs scores : fait en V6.2.
 
 ---
 

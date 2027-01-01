@@ -34,19 +34,21 @@ Tower defense post-apocalyptique pour téléphone, en vue 3/4 de nuit : un homme
 - Réalisme des armes : chargeurs et rechargement pour l'homme et les tireurs d'élite, surchauffe des mitrailleuses, réservoirs des lance-flammes, mêmes règles pour les armes du bastion, avec jauges sur la carte.
 - L'arbre s'ouvre entre deux vagues ; pendant l'assaut, on achète sur la carte ce qui est déjà débloqué.
 - Toutes les 3 vagues, une carte de ravitaillement parmi 3. Entre les parties, des insignes à dépenser au Quartier général.
-- Douze défis secondaires récompensés en insignes, et un défi du jour sur une carte neuve, identique pour tous, à partager.
+- Douze objectifs récompensés en insignes, et un défi du jour sur une carte neuve, identique pour tous, à partager.
+- Un classement façon borne d'arcade : pseudo de dix caractères, dix premiers et votre place, pour le défi du jour et la partie libre. Sans pseudo, rien n'est publié.
 - Écran de défaite utile : ce qui a percé, ce qu'il manquait, et « Rejouer » en un appui.
 - L'arbre débloque, la carte améliore : défenses et bastion se gèrent en les touchant. Les entrées des routes annoncent la prochaine vague.
 - Sauvegarde automatique sur l'appareil entre deux vagues, une par mode. Un code permet d'emporter toute sa progression sur un autre appareil.
 
-Laboratoire (prototype séparé, `labo.html`, accessible depuis l'écran titre) : défenses posées librement, horde qui s'accumule, pousse, déborde sur les tours voisines et escalade les murs. Reprise à la dernière vague de contrôle en gardant l'argent.
+Laboratoire (prototype séparé, `labo.html`, sous « Prototypes » à l'accueil) : défenses posées librement, horde qui s'accumule, pousse, déborde sur les tours voisines et escalade les murs. Reprise à la dernière vague de contrôle en gardant l'argent.
 
-Version VR (`vr.html`, accessible depuis l'écran titre) : sur Meta Quest, dans le navigateur du casque, vous êtes l'homme sur le toit du bastion. Vous visez et tirez vous-même (4 armes), la lampe torche à la main gauche ; de jour, une table de commandement achète armes et tours. Jouable aussi à l'ordinateur.
+Version VR (`vr.html`, sous « Prototypes » à l'accueil) : sur Meta Quest, dans le navigateur du casque, vous êtes l'homme sur le toit du bastion. Vous visez et tirez vous-même (4 armes), la lampe torche à la main gauche ; de jour, une table de commandement achète armes et tours. Jouable aussi à l'ordinateur.
 
 Fichiers :
 - `index.html` : le jeu complet, sans dépendance. Les valeurs d'équilibrage sont en tête du script.
 - `labo.html` : le prototype « la horde qui pousse ».
 - `vr.html`, `vr/jeu-vr.js` : la version VR ; source dans `vr/src/main.js`, compilation avec `vr/build.sh` (three.js et esbuild).
 - `manifest.webmanifest`, `sw.js`, `icones/` : installation et jeu hors ligne.
-- `tests/` : vérifications automatiques et outils de calibrage (Python, Playwright, Chrome). `python3 tests/regression.py` lance tout ; `tests/courbe.py`, `tests/bilan.py` et `tests/profils.py` mesurent la difficulté.
+- `serveur/` : le classement en ligne (une fonction Vercel et une base Redis), avec son mode d'emploi.
+- `tests/` : vérifications automatiques et outils de calibrage (Python, Playwright, Chrome). `python3 tests/regression.py` lance tout, `node tests/serveur.js` vérifie le classement ; `tests/courbe.py`, `tests/bilan.py` et `tests/profils.py` mesurent la difficulté.
 - `DESIGN.md` : document de conception et sources.

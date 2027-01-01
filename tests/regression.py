@@ -1,6 +1,6 @@
 """Tests de non-régression : parcours réels à la souris et au doigt, sauvegardes, menus, vagues.
    python3 tests/regression.py [nom ...]   (sans nom : tous)"""
-import asyncio, sys, time
+import asyncio, json, subprocess, sys, time, urllib.request
 from commun import *
 
 BILAN = []
@@ -434,7 +434,7 @@ async def t_effets():
         await sans_erreur(err, 'effets')
     for w, h in [(320, 568), (340, 600), (375, 667), (390, 760), (760, 390)]:
         async with page_jeu(w=w, h=h) as (page, err):
-            t = await J(page, "() => [...document.querySelectorAll('.tuile b')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)")
+            t = await J(page, "() => [...document.querySelectorAll('.mode b, .mode small, .mode em, .quai b, .bas button')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)")
             r = await J(page, """() => { const D = __DB; D.META.guide = 1; D.newGame(null, 'normal'); const G = D.G; G.money = 128450; G.wave = 24; G.bunkerLv = 4; G.hp = D.bunkerMax(); D.renderAll(); return ['hudWave', 'hudMoney', 'hpText', 'wSmall', 'wBig'].filter(id => { const e = document.getElementById(id); return e.scrollWidth > e.clientWidth + 1; }).concat(document.getElementById('hud').scrollWidth > document.getElementById('hud').clientWidth + 1 ? ['hud'] : []); }""")
             ok(not t and not r, f'{w} px : rien de coupé à l\'accueil ni en jeu {t} {r}')
 
@@ -443,8 +443,8 @@ async def t_sable():
     async with page_jeu(tactile=True) as (page, err):
         await bot(page); await J(page, "() => { __DB.META.guide = 1; __DB.META.nh = 1; __DB.META.alh = 1; __DB.newGame(null, 'normal'); __DB.G.wave = 6; __DB.saveGame(); __DB.act('quit', {}); }")
         avant = await J(page, "() => { __DB.recOf('carrefour', 'normal'); const m = JSON.parse(JSON.stringify(__DB.META)); delete m.pick; return JSON.stringify(m) + JSON.stringify(__DB.G.best); }")
-        await page.tap('#overlay [data-act=new]'); await page.tap('#overlay [data-act=sable]'); await page.wait_for_timeout(250)
-        ok(await J(page, "() => !!__DB.G.sand && __DB.G.panelOpen && __DB.G.money === 999999 && document.getElementById('hudWave').innerText === '0'"), 'lancé depuis Partie libre, argent illimité, pas de « /25 »')
+        await page.tap('#overlay [data-act=sableInfo]'); await page.tap('#overlay [data-act=sable]'); await page.wait_for_timeout(250)
+        ok(await J(page, "() => !!__DB.G.sand && __DB.G.panelOpen && __DB.G.money === 999999 && document.getElementById('hudWave').innerText === '0'"), "lancé depuis l'accueil, argent illimité, pas de « /25 »")
         await page.tap('#panel [data-act=sWave][data-v="5"]'); await page.tap('#panel [data-act=sWave][data-v="5"]'); await page.tap('#panel [data-act=sTree]'); await page.wait_for_timeout(100)
         ok(await J(page, "() => __DB.G.wave === 10 && Object.keys(__DB.DEF).every(k => __DB.G.unlocked[k]) && __DB.G.bunkerLv === 4"), 'vague 11 choisie, tout débloqué')
         n0 = await J(page, "() => __DB.G.next.length"); await page.tap('#panel [data-act=sAdd][data-t=boss]'); await page.tap('#panel [data-act=sAdd][data-t=runner]'); await page.wait_for_timeout(80)
@@ -469,12 +469,12 @@ async def t_menu():
     async with page_jeu(tactile=True) as (page, err):
         await J(page, "() => { __DB.META.guide = 1; __DB.META.nh = 1; __DB.META.camp = { m1: { stars: 1 } }; }")
         rates = []
-        for k in ['diff', 'camp', 'brief', 'daily', 'hq', 'goals', 'best', 'aide', 'reglages', 'prog', 'inst']:
-            await J(page, "k => __DB.showOverlay(k)", k); await page.wait_for_timeout(40)
+        for k in ['diff', 'camp', 'brief', 'daily', 'hq', 'goals', 'best', 'aide', 'reglages', 'prog', 'inst', 'sableInfo', 'proto', 'gerant', 'top']:
+            await J(page, "k => k === 'top' ? __DB.act('top', {}) : __DB.showOverlay(k)", k); await page.wait_for_timeout(40)
             if await page.locator('#overlay .coins [data-act=maison]').count() != 1: rates.append(k + ' sans bouton'); continue
             await J(page, "() => { document.querySelector('#overlay .ov').scrollTop = 9999; }"); await page.tap('#overlay .coins [data-act=maison]'); await page.wait_for_timeout(40)
             if not await J(page, "() => __DB.G.mode === 'title' && document.getElementById('overlay').classList.contains('titre')"): rates.append(k)
-        ok(not rates, f'onze écrans du menu {rates}')
+        ok(not rates, f'quinze écrans du menu {rates}')
         rates = []
         for nom, js in [('pause', "D.act('menu', {})"), ('ravitaillement', "G.wave = 3; G.draftsDue = 1; D.makeDraft(false); D.showOverlay('draft')"), ('défaite', "G.wave = 4; G.mode = 'over'; D.showOverlay('over')"), ('victoire', "G.wave = 25; G.won = true; D.showOverlay('victory')"), ('réglages en jeu', "D.act('menu', {}); D.act('reglages', {})"),
                         ('bastion', "G.tab = 'bastion'; G.panelOpen = true; D.renderAll()"), ('bilan', "G.tab = 'report'; G.panelOpen = true; D.renderAll()"), ('arbre', "D.act('openTree', {})")]:
@@ -488,6 +488,62 @@ async def t_menu():
         await page.tap('#panel [data-act=maison]'); await page.wait_for_timeout(80); a = await J(page, "() => __DB.G.mode"); await page.tap('#panel [data-act=maison]'); await page.wait_for_timeout(120); b = await J(page, "() => __DB.G.mode")
         ok([a, b] == ['wave', 'title'], f"en plein assaut : un second appui confirme {[a, b]}"); ok(await J(page, "() => { __DB.act('continue', { slot: 'libre' }); return [__DB.G.wave, __DB.G.defs.length].join(); }") == '0,1', 'partie gardée, à reprendre depuis l\'aube')
         await sans_erreur(err, 'menu')
+
+async def t_accueil():
+    """Accueil : un bandeau par mode, le bon écran derrière chacun, parties en cours signalées et reprises ; rien de coupé, du petit téléphone à la tablette."""
+    async with page_jeu(w=390, h=700, tactile=True) as (page, err):
+        r = await J(page, "() => [document.querySelector('#overlay .go').textContent.includes('Commencer'), [...document.querySelectorAll('.mode b')].map(e => e.textContent), document.querySelector('.mode.camp em').textContent, document.querySelectorAll('.mode em.vif').length]"); ok(r == [True, ['Campagne', 'Partie libre', 'Défi du jour', 'Bac à sable'], 'Pour débuter', 0], f'nouveau joueur : quatre modes, et par où commencer {r}')
+        vus = []
+        for k, titre in [('camp', 'Apocalypse'), ('libre', 'Partie libre'), ('jour', 'Défi du'), ('sable', 'Bac à sable')]:
+            await page.tap('.mode.' + k); vus.append(titre in await J(page, "() => document.querySelector('#overlay h2').textContent")); await page.tap('#overlay [data-act=back]')
+        for a, titre in [('top', 'Classement'), ('hq', 'Quartier général'), ('goals', 'Objectifs'), ('best', 'Bestiaire')]: await page.tap(f'.quai [data-act={a}]'); vus.append(titre in await J(page, "() => document.querySelector('#overlay h2').textContent")); await page.tap('#overlay [data-act=back]')
+        await page.tap('.bas [data-act=proto]'); vus.append(await J(page, "() => [...document.querySelectorAll('a.proto')].map(a => a.getAttribute('href')).join()") == 'labo.html,vr.html'); ok(all(vus), f'chaque bandeau et chaque bouton ouvre le bon écran {vus}')
+        await J(page, "() => { const D = __DB; D.META.guide = 1; D.newGame(null, 'normal', { sand: { or: 1 } }); D.G.wave = 9; D.saveGame(); D.newGame(null, 'facile', { map: 'poste' }); D.G.wave = 17; D.saveGame(); D.act('quit', {}); }")
+        r = await J(page, "() => [document.querySelector('#overlay .go small').textContent, ...['camp', 'libre', 'jour', 'sable'].map(k => (document.querySelector('.mode.' + k + ' em') || {}).textContent || '')]"); ok('vague 18' in r[0] and r[2] == 'En cours, vague 18' and r[4] == 'En cours, vague 10' and not r[3], f'parties en cours signalées sur leur mode {r}')
+        await page.tap('.mode.sable'); await page.tap('#overlay [data-act=continue]'); a = await J(page, "() => [__DB.G.wave, !!__DB.G.sand]"); await J(page, "() => __DB.act('quit', {})"); await page.tap('.mode.libre'); r = await J(page, "() => document.querySelector('#overlay .rec.warn').textContent"); await page.tap('#overlay [data-act=pickM][data-m=raffinerie]'); await page.tap('#overlay [data-act=continue]'); b = await J(page, "() => [__DB.G.wave, __DB.G.diff, __DB.G.map]"); ok(a == [9, True] and b == [17, 'facile', 'poste'] and 'remplacera' in r, f'reprendre depuis le mode {a} {b}')
+        await J(page, "() => __DB.act('quit', {})"); await page.tap('.mode.sable'); await page.tap('#overlay [data-act=pickM][data-m=raffinerie]'); await page.tap('#overlay [data-act=sable]'); ok(await J(page, "() => __DB.G.map === 'raffinerie' && !!__DB.G.sand && __DB.G.wave === 0"), 'bac à sable neuf sur la carte choisie'); await sans_erreur(err, 'accueil')
+    for w, h in [(320, 560), (340, 600), (375, 620), (390, 760), (430, 860), (740, 360), (820, 1100)]:
+        async with page_jeu(w=w, h=h) as (page, err):
+            r = await J(page, """() => { const D = __DB; D.META.guide = 1; D.META.ins = 99999; D.newGame(null, 'normal', { sand: { or: 1 } }); D.G.wave = 188; D.saveGame(); D.newGame(null, 'normal', { daily: new Date().toLocaleDateString('sv-SE') }); D.G.wave = 123; D.saveGame(); D.newGame(null, 'cauchemar', { map: '#WHISKEY-874' }); D.G.wave = 117; D.saveGame(); D.act('quit', {}); const o = document.getElementById('overlay'), c = [...o.querySelectorAll('.mode b, .mode small, .mode em, .quai b, .quai i, .bas button')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map(e => e.textContent), b = [...o.querySelectorAll('.mode')].map(e => e.getBoundingClientRect()); const sous = [...o.querySelectorAll('.mode')].filter(m => { const e = m.querySelector('em'); if (!e) return false; const E = e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(m.querySelector('small')); return [...g.getClientRects()].some(q => q.width > 2 && q.right > E.left + 1 && q.bottom > E.top + 2 && q.top < E.bottom - 2); }).map(m => m.className); return [o.scrollHeight - o.clientHeight, c, b.every(q => q.left >= 0 && q.right <= innerWidth), sous]; }"""); ok((r[0] <= 0 or h < 600) and not r[1] and r[2] and not r[3], f'{w} x {h} : tout tient {r}')
+
+async def t_classement():
+    """Classement : rien n'est envoyé sans pseudo ; saisie au doigt, place, insulte refusée, panne puis envoi différé, changement, retrait, gérant ; ni missions ni bac à sable."""
+    srv = subprocess.Popen(['node', os.path.join(RACINE, 'tests', 'serveur_local.js'), '8811'], stdout=subprocess.PIPE); srv.stdout.readline(); U = 'http://127.0.0.1:8811/api/scores'
+    lire = lambda q: json.loads(urllib.request.urlopen(U + '?' + q).read()); essai = lambda k: urllib.request.urlopen(U + '?essai=' + k).read()
+    FIN = "(v) => { const D = __DB; D.META.guide = 1; D.META.nh = 1; D.META.svh = 1; D.newGame(null, 'normal'); const G = D.G; G.wave = v; G.tues = D.attendus(v) - 11; G.mode = 'wave'; G.hp = 1; D.bunkerHit(1e9, null); }"
+    try:
+        async with page_jeu(w=390, h=760, tactile=True) as (page, err):
+            vus = []; page.on('request', lambda q: vus.append(q.method) if q.url.startswith(U) else None); await J(page, "(u) => { window.__SCORES = u; }", U)
+            r = await J(page, """() => { const D = __DB, tous = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ._!?'-ÉÈÊËÀÂÄÇÎÏÔÖÙÛÜÑŒ"; const d = document.createElement('div'); d.innerHTML = D.pix('<img src=x onerror=alert(1)>') + D.pix('Ж<b>'); return [D.pix(tous).startsWith('<svg'), D.pix('É') !== D.pix('E'), D.pix('Ж').includes('pixt'), d.querySelectorAll('img, b').length, D.scPropre('  zoé<b> du 75 '), D.scPropre('***')]; }"""); ok(r == [True, True, True, 0, 'ZOÉB DU 75', ''], f'caractères à points, et aucun code dans un pseudo {r}')
+            r = await J(page, "() => { const D = __DB, o = []; for (const q of [{ sand: { or: 1 } }, { mission: { id: 'm1' } }, {}, { daily: '2027-01-01' }]) { D.newGame(null, 'facile', q); o.push(D.scTab()); } return o; }"); ok(r == [None, None, 'facile', 'j-2027-01-01'], f'ni bac à sable, ni mission {r}')
+            # première fin de partie : rien ne part avant le pseudo
+            await J(page, FIN, 12); await page.wait_for_timeout(1300); n0 = len(vus); vide = await J(page, "() => [!!document.getElementById('scTxt'), __DB.SC().l.normal[0].slice(0, 3)]"); ok(n0 == 0 and vide[0] and vide[1][1] == 12, f'sans pseudo, aucun envoi ; score gardé sur le téléphone {n0} {vide}')
+            await page.tap('.tube .nom'); await page.keyboard.type('c0nnard'); await page.tap('[data-act=scOk]'); await page.wait_for_timeout(500); r = await J(page, "() => [__DB.SC().n, (document.getElementById('scMsg') || {}).textContent || '', !!document.getElementById('scTxt')]"); ok(r[0] == '' and "n'est pas accepté" in r[1] and r[2] and lire('b=normal')['n'] == 0, f'insulte refusée, avec la raison et de quoi corriger {r}')
+            await page.tap('.tube .nom'); await page.keyboard.type('zoé'); a = await J(page, "() => document.querySelector('#scVue svg').getAttribute('aria-label')"); await page.keyboard.press('Enter'); await page.wait_for_timeout(700)
+            r = await J(page, "() => [document.querySelector('.tube li.moi .ps svg').getAttribute('aria-label'), document.querySelector('.tube li.moi .ra svg').getAttribute('aria-label'), document.getElementById('scCorps').textContent.includes('premier')]"); d = lire('b=normal'); ok(a == 'ZOÉ_______' and r == ['ZOÉ', '1', True] and d['top'][0][:3] == [1, 'ZOÉ', 12], f'pseudo saisi au doigt, en tête du tableau {a} {r} {d}')
+            await page.tap('#overlay [data-act=back]'); await page.wait_for_timeout(100); RG = "() => [document.querySelectorAll('#scRang li').length, ...['ra', 'ps', 'vg'].map(c => document.querySelector('#scRang li.moi .' + c + ' svg').getAttribute('aria-label'))]"; r = await J(page, RG); ok(r == [4, '1', 'ZOÉ', '12'], f'les premiers et sa ligne en fin de partie {r}')
+            # plus bas : le meilleur reste ; plus haut pendant une panne : gardé, puis envoyé au retour du réseau
+            await J(page, FIN, 8); await page.wait_for_timeout(1500); r = await J(page, RG); ok(r == [4, '1', 'ZOÉ', '12'] and lire('b=normal')['top'][0][2] == 12, f'un score plus bas ne change rien {r}')
+            essai('panne'); await J(page, FIN, 15); await page.wait_for_timeout(1400); await page.tap('#overlay [data-act=top]'); await page.wait_for_timeout(500); r = await J(page, "() => [Object.keys(__DB.SC().q), document.getElementById('scCorps').textContent.includes('partira')]"); essai('ok'); await J(page, "() => window.dispatchEvent(new Event('online'))"); await page.wait_for_timeout(600); ok(r == [['normal|ZOÉ'], True] and lire('b=normal')['top'][0][2] == 15 and await J(page, "() => Object.keys(__DB.SC().q).length") == 0, f'panne : score gardé, puis envoyé {r}')
+            # partie quittée en route : le score de la dernière aube part en revenant à l'accueil
+            await J(page, "() => { const D = __DB; D.newGame(null, 'cauchemar'); const G = D.G; G.wave = 5; G.tues = D.attendus(5); D.scNoter(); D.act('quit', {}); }"); await page.wait_for_timeout(500); ok(lire('b=cauchemar')['top'][0][1:3] == ['ZOÉ', 5], 'partie quittée : score envoyé au retour à l\'accueil')
+            r = await J(page, "() => { const D = __DB; D.newGame(null, 'normal'); D.G.wave = 9; D.G.tues = 512; D.G.rid = 'abc'; D.saveGame(); const s = D.readSave('libre'); D.newGame(s); const a = [D.G.tues, D.G.rid]; delete s.tues; delete s.rid; D.newGame(s); return [...a, D.G.tues === D.attendus(9)]; }"); ok(r == [512, 'abc', True], f'compteur gardé dans la sauvegarde, estimé pour une ancienne {r}')
+            # changer de pseudo, hier, se retirer
+            await J(page, "() => { __DB.act('quit', {}); __DB.act('top', { b: 'normal' }); }"); await page.wait_for_timeout(500); await page.tap('#overlay [data-act=scNom]'); await page.fill('#scTxt', 'ZED 9'); await page.tap('[data-act=scOk]'); await page.wait_for_timeout(500); ok(await J(page, "() => __DB.SC().n") == 'ZED 9', 'pseudo changé')
+            await page.tap('#overlay [data-act=topTab]:first-child'); await page.wait_for_timeout(300); await page.tap('.sct .lien'); await page.wait_for_timeout(400); ok(await J(page, "() => document.querySelector('.tube .cv svg').getAttribute('aria-label')") == 'AUCUN SCORE', 'tableau de la veille')
+            await J(page, "() => { __DB.SC().n = 'ZOÉ'; __DB.act('topTab', { b: 'normal' }); }"); await page.wait_for_timeout(400); essai('panne'); await page.tap('#overlay [data-act=scRetrait]'); await page.tap('#overlay [data-act=scRetrait]'); await page.wait_for_timeout(600); p0 = await J(page, "() => __DB.SC().n"); essai('ok'); await J(page, "() => { Object.keys(__DB.SCR).forEach(k => delete __DB.SCR[k]); __DB.act('topTab', { b: 'normal' }); }"); await page.wait_for_timeout(400)
+            await page.tap('#overlay [data-act=scRetrait]'); m = lire('b=normal')['n']; await page.tap('#overlay [data-act=scRetrait]'); await page.wait_for_timeout(700); ok(p0 == 'ZOÉ' and m == 1 and lire('b=normal')['n'] == 0 and lire('b=cauchemar')['n'] == 0 and await J(page, "() => __DB.SC().n") == '', 'retrait en deux appuis, sur tous les tableaux ; en panne, le pseudo reste')
+            # gérant : cinq appuis sur le titre, la clé, une ligne effacée en deux appuis
+            for i, n in enumerate(['ANNA', 'INTRUS', 'BOB']): urllib.request.urlopen(urllib.request.Request(U, data=json.dumps({'b': 'normal', 'n': n, 'i': f'autre{1000 + i}', 'v': 20 - i, 'k': await J(page, "v => __DB.attendus(v)", 20 - i)}).encode(), headers={'x-forwarded-for': f'10.5.0.{i}'})).read()
+            for _ in range(5): await page.tap('#overlay h2')
+            await page.fill('#gerCle', 'fausse'); await page.tap('[data-act=gerOk]'); await page.wait_for_timeout(300); a = await J(page, "() => !!__DB.GERANT"); await page.fill('#gerCle', 'gerant-essai'); await page.tap('[data-act=gerOk]'); await page.wait_for_timeout(500); n = await page.locator('[data-act=scEffacer]').count()
+            await page.locator('[data-act=scEffacer]').nth(1).tap(); await page.locator('[data-act=scEffacer]').nth(1).tap(); await page.wait_for_timeout(600); ok(not a and n == 3 and [x[1] for x in lire('b=normal')['top']] == ['ANNA', 'BOB'], f'gérant : mauvaise clé refusée, intrus effacé {a} {n}')
+            await sans_erreur([e for e in err if 'status of 400' not in e and 'status of 403' not in e and 'status of 503' not in e], 'classement')
+        # sans service : le tableau du téléphone suffit
+        async with page_jeu(w=390, h=760, tactile=True) as (page, err):
+            await J(page, FIN, 6); await page.wait_for_timeout(1300); await page.fill('#scTxt', 'solo'); await page.tap('[data-act=scOk]'); await page.wait_for_timeout(300)
+            r = await J(page, "() => [__DB.scUrl() === '' || !!__DB.scUrl(), document.querySelector('.tube li.moi .ps svg').getAttribute('aria-label')]") if not await J(page, "() => __DB.scUrl()") else [True, 'SOLO']; ok(r == [True, 'SOLO'], f'sans service, scores du téléphone {r}'); await sans_erreur(err, 'classement local')
+    finally: srv.terminate()
 
 async def t_missions():
     async with page_jeu() as (page, err):
