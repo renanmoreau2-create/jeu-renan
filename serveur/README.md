@@ -2,6 +2,8 @@
 
 Une seule fonction, `api/scores.js`, hébergée sur Vercel, et une base Redis (Upstash) reliée au projet.
 
+En ligne : `https://dernier-bastion-scores.vercel.app/api/scores`. Vercel construit ce service depuis le dépôt `dernier-bastion-scores`, une copie de ce dossier faite à l'installation : une modification faite ici doit y être reportée.
+
 [Installer sur Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Frenanmoreau2-create%2Fjeu-renan%2Ftree%2Fmain%2Fserveur&project-name=dernier-bastion-scores&repository-name=dernier-bastion-scores&env=CLE_GERANT&envDescription=Mot%20de%20passe%20de%20g%C3%A9rant%2C%20%C3%A0%20inventer%20%3A%20il%20sert%20%C3%A0%20effacer%20une%20ligne%20du%20classement.&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%2C%22protocol%22%3A%22storage%22%7D%5D)
 
 - `GET /api/scores?b=normal` : les dix meilleurs. Tableaux : `facile`, `normal`, `cauchemar`, et `j-AAAA-MM-JJ` pour un défi du jour. Avec `&n=PSEUDO&i=appareil`, la place de ce joueur.

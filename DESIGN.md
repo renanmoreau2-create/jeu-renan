@@ -107,7 +107,7 @@ L'ancien écran alignait six tuiles de même poids : trois modes de jeu, le Quar
 - Un tableau par jour pour le défi ; celui de la veille reste consultable. Pas de série à entretenir, pas de classement qui expire sous les yeux du joueur.
 
 ### Service (`serveur/`)
-Une fonction Vercel et une base Redis Upstash, dans le compte de Renan. Gardés : pseudo, score, numéro tiré au hasard sur l'appareil. Tant que l'adresse est vide dans `index.html` (`SC_URL`), le jeu montre les scores du téléphone.
+Une fonction Vercel et une base Redis Upstash, dans le compte de Renan, ouvertes le 1er janvier 2027 à l'adresse `dernier-bastion-scores.vercel.app`. Gardés : pseudo, score, numéro tiré au hasard sur l'appareil. L'adresse est dans `index.html` (`SC_URL`) ; vide, le jeu ne montre que les scores du téléphone. Les tests automatiques ne connaissent pas cette adresse : ils ne peuvent pas écrire dans le vrai tableau.
 
 **Triche** : le jeu envoie le même nombre de zombies à tout le monde, donc un score dont la vague et les zombies ne vont pas ensemble est refusé. Cela arrête les valeurs tapées au hasard, pas quelqu'un qui lit le code : le jeu est public et se joue sur le téléphone, le service ne peut pas rejouer la partie. Le gérant efface alors la ligne : cinq appuis sur le titre « Classement », puis la clé.
 

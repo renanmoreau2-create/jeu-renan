@@ -5024,8 +5024,8 @@ const BTIP = Object.assign({ walker: 'lent et sans protection, dangereux en nomb
    META.sc : n pseudo (vide : rien n'est publié), i numéro tiré au hasard, l scores de ce téléphone par tableau, q scores à envoyer, b meilleurs déjà envoyés
    Tableaux : facile, normal, cauchemar (partie libre) et j-AAAA-MM-JJ (défi du jour). Ni missions, ni bac à sable.
    ========================================================= */
-const SC_URL = '';
-const scUrl = () => window.__SCORES || SC_URL;
+const SC_URL = 'https://dernier-bastion-scores.vercel.app/api/scores';
+const scUrl = () => window.__SCORES ?? SC_URL;      // les tests mettent leur propre adresse, ou aucune : jamais le vrai classement
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SC = () => { const S = META.sc || (META.sc = {}); S.n = S.n || ''; ['l', 'q', 'b'].forEach(k => { if (!S[k] || typeof S[k] !== 'object') S[k] = {}; }); if (!S.i) S.i = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => (x % 36).toString(36)).join(''); return S; };
 const scMieux = (v, k, a) => !a || v > a[0] || (v === a[0] && k > a[1]);

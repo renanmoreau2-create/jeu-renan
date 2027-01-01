@@ -512,8 +512,9 @@ async def t_classement():
     lire = lambda q: json.loads(urllib.request.urlopen(U + '?' + q).read()); essai = lambda k: urllib.request.urlopen(U + '?essai=' + k).read()
     FIN = "(v) => { const D = __DB; D.META.guide = 1; D.META.nh = 1; D.META.svh = 1; D.newGame(null, 'normal'); const G = D.G; G.wave = v; G.tues = D.attendus(v) - 11; G.mode = 'wave'; G.hp = 1; D.bunkerHit(1e9, null); }"
     try:
-        async with page_jeu(w=390, h=760, tactile=True) as (page, err):
-            vus = []; page.on('request', lambda q: vus.append(q.method) if q.url.startswith(U) else None); await J(page, "(u) => { window.__SCORES = u; }", U)
+        t = open(os.path.join(RACINE, 'index.html'), encoding='utf-8').read(); ok("const SC_URL = 'https://dernier-bastion-scores.vercel.app/api/scores';" in t, 'adresse du service dans le jeu publié')
+        async with page_jeu(w=390, h=760, tactile=True, scores=U) as (page, err):
+            vus = []; page.on('request', lambda q: vus.append(q.method) if q.url.startswith(U) else None);
             r = await J(page, """() => { const D = __DB, tous = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ._!?'-ÉÈÊËÀÂÄÇÎÏÔÖÙÛÜÑŒ"; const d = document.createElement('div'); d.innerHTML = D.pix('<img src=x onerror=alert(1)>') + D.pix('Ж<b>'); return [D.pix(tous).startsWith('<svg'), D.pix('É') !== D.pix('E'), D.pix('Ж').includes('pixt'), d.querySelectorAll('img, b').length, D.scPropre('  zoé<b> du 75 '), D.scPropre('***')]; }"""); ok(r == [True, True, True, 0, 'ZOÉB DU 75', ''], f'caractères à points, et aucun code dans un pseudo {r}')
             r = await J(page, "() => { const D = __DB, o = []; for (const q of [{ sand: { or: 1 } }, { mission: { id: 'm1' } }, {}, { daily: '2027-01-01' }]) { D.newGame(null, 'facile', q); o.push(D.scTab()); } return o; }"); ok(r == [None, None, 'facile', 'j-2027-01-01'], f'ni bac à sable, ni mission {r}')
             # première fin de partie : rien ne part avant le pseudo
@@ -526,7 +527,7 @@ async def t_classement():
             await J(page, FIN, 8); await page.wait_for_timeout(1500); r = await J(page, RG); ok(r == [4, '1', 'ZOÉ', '12'] and lire('b=normal')['top'][0][2] == 12, f'un score plus bas ne change rien {r}')
             essai('panne'); await J(page, FIN, 15); await page.wait_for_timeout(1400); await page.tap('#overlay [data-act=top]'); await page.wait_for_timeout(500); r = await J(page, "() => [Object.keys(__DB.SC().q), document.getElementById('scCorps').textContent.includes('partira')]"); essai('ok'); await J(page, "() => window.dispatchEvent(new Event('online'))"); await page.wait_for_timeout(600); ok(r == [['normal|ZOÉ'], True] and lire('b=normal')['top'][0][2] == 15 and await J(page, "() => Object.keys(__DB.SC().q).length") == 0, f'panne : score gardé, puis envoyé {r}')
             # jeu fermé hors connexion, rouvert le lendemain : le score part à l'ouverture
-            await page.add_init_script(f"window.__SCORES = '{U}';"); await J(page, "() => { const D = __DB; D.scFile('normal', 16, D.attendus(16)); D.newGame(null, 'normal'); D.G.wave = 1; D.scNoter(); }"); await page.reload(); await page.wait_for_timeout(900)
+            await J(page, "() => { const D = __DB; D.scFile('normal', 16, D.attendus(16)); D.newGame(null, 'normal'); D.G.wave = 1; D.scNoter(); }"); await page.reload(); await page.wait_for_timeout(900)
             ok(lire('b=normal')['top'][0][1:3] == ['ZOÉ', 16] and await J(page, "() => Object.keys(__DB.SC().q).length") == 0, "score en attente envoyé à l'ouverture du jeu")
             # partie quittée en route : le score de la dernière aube part en revenant à l'accueil
             await J(page, "() => { const D = __DB; D.newGame(null, 'cauchemar'); const G = D.G; G.wave = 5; G.tues = D.attendus(5); D.scNoter(); D.act('quit', {}); }"); await page.wait_for_timeout(500); ok(lire('b=cauchemar')['top'][0][1:3] == ['ZOÉ', 5], 'partie quittée : score envoyé au retour à l\'accueil')
@@ -553,7 +554,7 @@ async def t_classement():
         # sans service : le tableau du téléphone suffit
         async with page_jeu(w=390, h=760, tactile=True) as (page, err):
             await J(page, FIN, 6); await page.wait_for_timeout(1300); await page.fill('#scTxt', 'solo'); await page.tap('[data-act=scOk]'); await page.wait_for_timeout(300)
-            r = await J(page, "() => [__DB.scUrl() === '' || !!__DB.scUrl(), document.querySelector('.tube li.moi .ps svg').getAttribute('aria-label')]") if not await J(page, "() => __DB.scUrl()") else [True, 'SOLO']; ok(r == [True, 'SOLO'], f'sans service, scores du téléphone {r}'); await sans_erreur(err, 'classement local')
+            r = await J(page, "() => [__DB.scUrl(), document.querySelector('.tube li.moi .ps svg').getAttribute('aria-label')]"); ok(r == ['', 'SOLO'], f'sans service, scores du téléphone {r}'); await sans_erreur(err, 'classement local')
     finally: srv.terminate()
 
 async def t_missions():
