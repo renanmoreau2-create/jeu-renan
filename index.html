@@ -5103,7 +5103,7 @@ const scCases = s => { const L = Array.from(s); return pix(L.join('') + '_'.repe
 const saisieNom = (n, tete) => `<div class="tube saisie">${tete || ''}<div class="cs">${pix(tete ? 'VOTRE PSEUDO' : '10 CARACTÈRES AU PLUS')}</div><label class="nom"><span id="scVue" aria-hidden="true">${scCases(n || '')}</span><input id="scTxt" type="text" value="${esc(n || '')}" maxlength="10" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Votre pseudo, dix caractères au plus"></label></div><div id="scMsg" class="rec cinfo ${SCREF ? 'warn' : ''}">${SCREF ? `Le pseudo ${esc(SCREF)} n'est pas accepté. Choisissez-en un autre.` : "Un surnom suffit, pas votre vrai nom : tous les joueurs le verront."}</div>`;
 // écrans de fin : la place du joueur, ou la saisie du pseudo la première fois
 function scBloc() {
-  const b = scTab(); if (!b) return ''; const S = SC();
+  const b = scTab(); if (!b || G.wave < 1) return ''; const S = SC();      // aucune vague tenue : rien à inscrire
   if (!S.n) return saisieNom(SCREF ? '' : S.p || '', `<div class="ct">${pix('VAGUE ' + G.wave, 'gros')}</div><div class="cs">${pix(G.tues + ' ZOMBIES')}</div>`) + `<button class="big" data-act="scOk">Inscrire mon score</button><div class="fil"></div>`;
   return `<button class="tube fin" data-act="top" data-b="${b}"><div class="ct">${pix('VAGUE ' + G.wave, 'gros')}</div><div class="cs">${pix(G.tues + ' ZOMBIES')}</div><ol id="scRang">${scRang(b)}</ol><small>Voir tout le classement</small></button>`;
 }
