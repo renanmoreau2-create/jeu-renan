@@ -730,6 +730,18 @@
   .svi{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}.svi:last-of-type{border-bottom:0}
   .svi img{width:44px;height:44px;border-radius:10px;flex:0 0 auto}.svi b{font-size:13.5px}.svi small{margin-left:6px;font-size:11px;color:var(--mute)}.svi span{display:block;font-size:12px;margin-top:1px}
   @media (max-width:350px){#radio{font-size:11.5px}.svt{padding:7px}.svp img{width:36px;height:36px}.svp b{font-size:13.5px}}
+  /* renforts (V6.1) */
+  #renf{position:absolute;left:8px;right:8px;bottom:8px;max-width:430px;margin:0 auto;z-index:5;padding:9px 10px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(32,36,38,.97),rgba(18,21,23,.97));border:1px solid #5a4f30;box-shadow:0 10px 26px rgba(0,0,0,.65)}
+  #renf.hide{display:none}
+  #renf .svh img{width:24px;height:24px}#renf .svh b{flex:0 0 auto}#renf .svh small{flex:1;font-size:11px;color:var(--mute)}#renf .xbtn{width:30px;height:30px;flex:0 0 30px;margin:-3px -2px -3px 0}
+  .rng{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+  .rnt{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 7px;border-radius:12px;background:#1b2022;border:1.5px solid #3a4144;color:var(--txt);touch-action:manipulation}
+  .rnt img{width:42px;height:42px}.rnt b{font-size:11px;line-height:1.15;text-align:center;min-height:25px;display:flex;align-items:center}.rnt span{font-size:12px;font-weight:800;color:var(--gold1)}.rnt .cn svg{width:11px;height:11px;margin-right:3px}
+  .rnt.non{opacity:.45}.rnt.sur{border-color:var(--khaki);background:#3a2418;box-shadow:0 0 0 2px rgba(226,106,62,.35)}
+  .rnd{margin-top:8px;font-size:12px;line-height:1.3;color:#cfc8b2;min-height:31px}
+  .bbtn.rn{border-color:#8a6d2e}.bbtn.rn.ready{border-color:var(--khaki)}
+  #treePct{font-size:11.5px;font-weight:700;color:var(--mute);margin-left:8px}
+  @media (max-width:350px){.rng{gap:5px}.rnt img{width:36px;height:36px}.rnt b{font-size:10px}.rnt span{font-size:11px}}
 </style>
 </head>
 <body>
@@ -760,6 +772,7 @@
     <div id="gates"></div>
     <div id="gateTip" class="hide"></div>
     <div id="radio" class="hide"></div>
+    <div id="renf" class="hide"></div>
     <button id="svBtn" class="hide" data-act="svGo"></button>
     <div id="recap" class="hide"></div>
     <div id="pauseBar" class="hide"><span class="rt"><b>Pause</b><span>Construisez, améliorez.</span></span><button class="btn" data-act="menu">Menu</button><button class="btn buy" data-act="resume">Reprendre</button></div>
@@ -773,7 +786,7 @@
   </nav>
 </div>
 <div id="tree" class="hide">
-  <div class="thead"><button class="xbtn mai" data-act="maison" aria-label="Menu principal" id="treeMai"></button><div class="tt"><b>Arbre d'évolution</b><span class="tm"><span id="tmIco"></span><span id="treeMoney">0</span></span></div><button class="xbtn" data-act="closeTree" aria-label="Fermer l'arbre" id="treeX"></button></div>
+  <div class="thead"><button class="xbtn mai" data-act="maison" aria-label="Menu principal" id="treeMai"></button><div class="tt"><b>Arbre d'évolution</b><span class="tm"><span id="tmIco"></span><span id="treeMoney">0</span><span id="treePct"></span></span></div><button class="xbtn" data-act="closeTree" aria-label="Fermer l'arbre" id="treeX"></button></div>
   <div id="treeView">
     <div id="treeWorld"><svg id="treeEdges"></svg><div id="treeNodes"></div></div>
     <div class="tzoom"><button class="tbtn" data-act="tz" data-z="1.25" aria-label="Zoomer">+</button><button class="tbtn" data-act="tz" data-z="0.8" aria-label="Dézoomer">&minus;</button><button class="tbtn" data-act="tcenter" aria-label="Centrer" id="tcIco"></button></div>
@@ -1287,6 +1300,7 @@ function sandAdd(t) {
 function sandWave(d) { if (G.mode !== 'build') return; const n = clamp(G.wave + 1 + d, 1, 60); G.wave = n - 1; G.nextDraft = (Math.floor(G.wave / DRAFT_EVERY) + 1) * DRAFT_EVERY; G.report = null; sandNext(); }
 function sandTree() {
   TREE.forEach(n => {
+    if (n.kind === 'doct') return;
     if (n.kind === 'weapon') G.weapons[n.ref].owned = true; else if (n.kind === 'def') G.unlocked[n.ref] = true; else if (n.kind === 'tech') G.defTech[n.ref] = Math.max(G.defTech[n.ref], n.lv);
     else if (n.kind === 'bonus') G.bonus[n.ref] = Math.max(1, G.bonus[n.ref]); else if (n.kind === 'bunker') G.bunkerLv = Math.max(G.bunkerLv, n.ref); else G.mods[n.ref] = Math.max(1, G.mods[n.ref]);
   });
@@ -1420,7 +1434,7 @@ const DIFF_ORDER = ['facile', 'normal', 'cauchemar'];
 
 /* Cartes de ravitaillement : une parmi 3 toutes les 5 vagues, valables pour la partie */
 const DRAFT_EVERY = 3;
-const CAT_COL = { Tir: '#c8b273', Appui: '#7fa6c9', 'Génie': '#9cc27a', Fortification: '#b9a3d6', 'Économie': '#e0b356', Bonus: '#e3a08f' };
+const CAT_COL = { Tir: '#c8b273', Appui: '#7fa6c9', 'Génie': '#9cc27a', Fortification: '#b9a3d6', 'Économie': '#e0b356', Bonus: '#e3a08f', 'Élite': '#f4cf5a' };
 const CARDS = {
   perf:    { name: 'Munitions perforantes', cat: 'Tir', max: 2, desc: "Balles de l'homme : traversent 1 cible de plus" },
   cadence: { name: 'Main sûre', cat: 'Tir', max: 3, desc: "Arme de l'homme : +20 % de cadence" },
@@ -1442,7 +1456,22 @@ const CARDS = {
   calme:   { name: 'Discipline de feu', cat: 'Tir', max: 2, desc: 'Stress des équipes : -40 %' },
   rations: { name: 'Café et rations', cat: 'Fortification', max: 1, desc: 'Fatigue des équipes : deux fois moins vite' },
   radio:   { name: 'Opérateur radio', cat: 'Bonus', max: 2, desc: 'Recharge des bonus -25 %', req: () => ['superTir', 'arty', 'repair'].some(id => G.bonus[id]) },
+  // cartes d'élite (V6.1) : après la victoire seulement, sans limite ou presque
+  elTours:  { name: "Munitions d'élite", cat: 'Élite', max: 99, elite: 1, up: { tour: 0.12 }, desc: 'Toutes les tours : +12 % de dégâts' },
+  elHomme:  { name: 'Légende du bastion', cat: 'Élite', max: 99, elite: 1, up: { hDmg: 0.25 }, desc: "Arme de l'homme : +25 % de dégâts" },
+  elPiege:  { name: 'Champ de mort', cat: 'Élite', max: 99, elite: 1, up: { mine: 0.3, piege: 0.3 }, desc: 'Mines, barbelés et fossés : +30 % de dégâts' },
+  elFeu:    { name: 'Terre brûlée', cat: 'Élite', max: 99, elite: 1, up: { feu: 0.25 }, desc: 'Tout ce qui brûle : +25 % de dégâts' },
+  elGros:   { name: 'Tueur de géants', cat: 'Élite', max: 99, elite: 1, up: { gros: 0.25 }, desc: 'Brutes et Abominations : +25 % de dégâts subis' },
+  elObus:   { name: 'Batterie lourde', cat: 'Élite', max: 99, elite: 1, add: { obus: 4 }, desc: 'Bombardement : quatre obus de plus', req: () => G.bonus.arty },
+  elOr:     { name: 'Butin de guerre', cat: 'Élite', max: 99, elite: 1, up: { or: 0.15 }, desc: "+15 % d'argent par zombie" },
+  elRenf:   { name: 'Ligne directe', cat: 'Élite', max: 5, elite: 1, dn: { renf: 0.12 }, desc: 'Renforts : 12 % moins chers' },
+  elMerc:   { name: "Contrat à l'année", cat: 'Élite', max: 2, elite: 1, add: { escouade: 1 }, desc: 'Trois mercenaires sortent gratuitement au début de chaque nuit' },
+  elMur:    { name: 'Mur vivant', cat: 'Élite', max: 5, elite: 1, add: { mur: 0.002 }, desc: 'La nuit, le bastion regagne 0,2 % de ses PV par seconde' },
+  elSouffle:{ name: 'Dernier souffle', cat: 'Élite', max: 99, elite: 1, add: { souffle: 1 }, desc: 'Une seule fois, le bastion tombé se relève avec la moitié de ses PV' },
 };
+// après la victoire, ces cartes ne s'épuisent plus
+['cadence', 'charge', 'bandes', 'lunette', 'napalm', 'elec', 'charges', 'sacs', 'blind', 'chasse'].forEach(id => { CARDS[id].inf = 1; });
+const cardMax = id => CARDS[id].inf && G && G.won ? 99 : CARDS[id].max;
 const cardN = id => (G && G.cards && G.cards[id]) || 0;
 const ravitAmount = () => Math.round((150 + 40 * eff(G.wave)) * eco(G.wave) * DIFF[G.diff].rew);
 const cardDesc = id => id === 'ravit' ? `+${fmt(ravitAmount())} d'argent tout de suite` : CARDS[id].desc;
@@ -1453,7 +1482,7 @@ function effL(type, lv, spec) {
   if (EFF[k]) return EFF[k];
   const L = DEF[type].levels[lv]; let E = L;
   if (type === 'mgnest' && cardN('bandes')) E = { ...L, rate: L.rate * (1 + 0.25 * cardN('bandes')) };
-  else if (type === 'sniper' && cardN('lunette')) E = { ...L, dmg: L.dmg * (1 + 0.3 * cardN('lunette')), range: L.range * (1 + 0.15 * cardN('lunette')) };
+  else if (type === 'sniper' && cardN('lunette')) E = { ...L, dmg: L.dmg * (1 + 0.3 * cardN('lunette')), range: L.range * (1 + 0.15 * Math.min(2, cardN('lunette'))) };
   else if (type === 'mortar' && cardN('obus')) E = { ...L, r: L.r * (1 + 0.25 * cardN('obus')) };
   else if (type === 'flamer' && cardN('napalm')) E = { ...L, burn: L.burn * (1 + 0.5 * cardN('napalm')) };
   else if (type === 'wire' && cardN('elec')) E = { ...L, dps: L.dps * (1 + cardN('elec')) };
@@ -1475,7 +1504,8 @@ function modL(id) {
   return L;
 }
 const bonusCd = id => BONUS[id].levels[G.bonus[id] - 1].cd * (1 - 0.25 * cardN('radio')) * rD('cd');
-const repairRate = () => DIFF[G.diff].rep * (cardN('macon') ? 2 : 1);      // PV rendus pour 1 d'argent
+// PV rendus pour 1 d'argent, de jour ; après la vague 25, un bastion entier coûte au moins 18 % de ce que rapporte une nuit
+const repairRate = () => { const r = DIFF[G.diff].rep * (cardN('macon') ? 2 : 1); return G.wave > 25 ? Math.min(r, bunkerMax() / (0.18 * soldeNuit(G.wave))) : r; };
 
 /* =========================================================
    CHEMINS
@@ -1571,7 +1601,8 @@ function freshState() {
     menace: 0, daily: null, map: 'carrefour', sand: null, mz: makeMz(0, null), draftN: 0, prevBest: 0, mission: null, hide: new Set(), ban: new Set(), noPlace: new Set(), dmgTot: 0,
     chance: 0, snap: null, gainW: 0, kz: {}, demo: false, tac: false, trk: { sniper: false, repaired: false, early: 0, streak: 0 }, breach: { path: {}, type: {} }, bossLeft: 0,
     resc: [], svMorts: [], svNext: null, svW: 2, svN: 0, sv: null, svBilan: null, radio: 1, secN: 0, drone: null, grenT: 4,
-    st: { hero: newSt(), foudre: newSt(), gren: newSt(), arty: newSt(), wire: newSt(), claymore: newSt(), mg: newSt(), flame: newSt(), rockets: newSt() },
+    doct: {}, soufN: 0, apres: 0, rn: {}, mercs: [], napalm: [], bombe: null, heli: null, fouet: 0, fusT: 0, porteT: 0, renfOpen: false, renfSur: null,
+    st: { bombe: newSt(), napalm: newSt(), helico: newSt(), mercs: newSt(), hero: newSt(), foudre: newSt(), gren: newSt(), arty: newSt(), wire: newSt(), claymore: newSt(), mg: newSt(), flame: newSt(), rockets: newSt() },
   };
 }
 
@@ -1746,6 +1777,10 @@ const SYN = (() => {
   // appel bref d'une personne agrippée, porte blindée
   const appel = i => norm(rale({ len: 0.5, f: q => (330 + i * 40) + 190 * Math.sin(Math.PI * Math.min(1, q * 1.5)), v: [[820, 1250, 2700], [680, 1150, 2500]], q: 5, br: 0.35, gr: 0.12, a: 0.02, r: 0.2, lp: 4200 }), 1);
   const porteS = () => { const x = silence(0.9); mix(x, osc(0.5, t => 74 + 70 * Math.exp(-t * 30), 0.001, 0.22), 0, 1); [[212, 0.5, 0.5], [331, 0.4, 0.4], [517, 0.3, 0.3]].forEach(([f, a, d]) => mix(x, osc(0.8, f, 0.001, d), 0.01, a * 0.5)); mix(x, filt(noise(0.3, 0.001, 0.1), 'bp', 900, 0.7), 0, 1.8); mix(x, filt(noise(0.34, 0.1, 0.2), 'bp', t => 500 + 900 * t, 3), 0.34, 1); return sat(norm(x, 1), 1.3); };
+  // renforts : explosion qui roule, pales, avion à réaction
+  const bombeS = () => { const L = 4.4, x = silence(L); mix(x, osc(2.6, t => 30 + 46 * Math.exp(-t * 3.2), 0.001, 2.2), 0, 1.3); mix(x, filt(noise(L, 0.002, 3.4), 'lp', t => 140 + 2600 * Math.exp(-t * 3.4), 0.7), 0, 2.2); mix(x, filt(noise(0.5, 0.0004, 0.12), 'hp', 1200), 0, 1.2); mix(x, filt(gen(L, t => nz() * Math.exp(-Math.pow((t - 1.3) / 0.9, 2)) * (0.7 + 0.3 * Math.sin(t * 23))), 'lp', 420, 0.7), 0, 2); [[0.24, 0.35], [0.52, 0.22]].forEach(([t, g]) => mix(x, filt(noise(1.4, 0.01, 0.9), 'lp', 700), t, g)); return sat(norm(x, 1), 2.4); };
+  const helicoS = () => { const x = silence(0.5); for (let i = 0; i < 3; i++) { mix(x, filt(noise(0.14, 0.004, 0.09), 'lp', 620, 0.8), i * 0.14, 1.6); mix(x, osc(0.12, t => 92 + 40 * Math.exp(-t * 40), 0.003, 0.09), i * 0.14, 1); } mix(x, filt(noise(0.5, 0.1, 2), 'bp', 2300, 2), 0, 0.12); return norm(x, 1); };
+  const avionS = () => { const L = 2.1, x = silence(L), a = t => Math.exp(-Math.pow((t - 0.75) / 0.42, 2)); mix(x, filt(gen(L, t => nz() * a(t)), 'bp', t => 2600 - 1900 * clamp((t - 0.35) / 1, 0, 1), 0.7), 0, 1.6); mix(x, filt(gen(L, t => nz() * a(t - 0.14)), 'lp', 420), 0, 1.5); return sat(norm(x, 1), 1.5); };
   // liste : nom → [nombre de variantes, fabrique, fréquence d'échantillonnage]. L'ordre est celui de la fabrication.
   const LISTE = [
     ['touche', 1, touche], ['piece', 1, piece], ['pose', 1, pose], ['refus', 1, refus], ['progres', 1, progres],
@@ -1757,10 +1792,10 @@ const SYN = (() => {
     ['pm', 2, () => shot(SHOT.pm)], ['fusil', 2, () => shot(SHOT.fusil)], ['precision', 2, () => shot(SHOT.precision)], ['boum', 3, () => boum()], ['mine', 2, () => boum('mine')], ['recharge', 1, recharge], ['aube', 1, aube], ['mortier', 1, mortier], ['litFeu', 1, litFeu, SB],
     ['pompe', 1, () => shot(SHOT.pompe)], ['lourd', 2, () => shot(SHOT.lourd)], ['tube', 1, tube], ['roquette', 1, roquette], ['cri', 2, cri], ['pas', 1, pas], ['verre', 2, verre], ['vapeur', 1, vapeur], ['acide', 1, acide], ['carte', 1, carte], ['alarme', 1, () => sirene(true)], ['coeur', 1, coeur], ['rugit', 1, rugit],
     ['tonnerre', 2, tonnerre], ['litPluie', 1, litPluie, SB], ['litGel', 1, litGel, SB], ['litBrume', 1, litBrume, SB], ['litLune', 1, litLune, SB], ['fusee', 1, fusee], ['obus', 1, obus], ['adrenaline', 1, adrenaline], ['victoire', 1, victoire], ['defaite', 1, defaite],
-    ['arbalete', 2, arbalete], ['radio', 1, radioS], ['appel', 2, appel], ['porte', 1, porteS],
+    ['arbalete', 2, arbalete], ['radio', 1, radioS], ['appel', 2, appel], ['porte', 1, porteS], ['bombe', 1, bombeS], ['helico', 1, helicoS], ['avion', 1, avionS],
   ];
   // un haut-parleur de téléphone ne rend presque rien sous 400 Hz : les sons graves reçoivent des harmoniques qui les laissent deviner
-  const EXC = { boum: 0.55, mine: 0.4, pas: 0.9, coeur: 0.9, coup: 0.6, precision: 0.5, lourd: 0.5, pompe: 0.6, mortier: 0.65, adrenaline: 0.5, defaite: 0.35, aube: 0.3, mitr: 0.45, fusil: 0.35, pistolet: 0.35, pm: 0.3, tube: 0.45, refus: 0.5, rugit: 0.3, tonnerre: 0.25, mBasse: 0.8, mPeau: 0.85, mCorne: 0.35 };
+  const EXC = { bombe: 0.6, helico: 0.6, avion: 0.25, porte: 0.5, boum: 0.55, mine: 0.4, pas: 0.9, coeur: 0.9, coup: 0.6, precision: 0.5, lourd: 0.5, pompe: 0.6, mortier: 0.65, adrenaline: 0.5, defaite: 0.35, aube: 0.3, mitr: 0.45, fusil: 0.35, pistolet: 0.35, pm: 0.3, tube: 0.45, refus: 0.5, rugit: 0.3, tonnerre: 0.25, mBasse: 0.8, mPeau: 0.85, mCorne: 0.35 };
   const relief = (x, k) => { if (!k) return x; const h = x.slice(); for (let i = 0; i < h.length; i++) h[i] = Math.tanh(h[i] * 7); mix(x, norm(filt(filt(h, 'hp', 420, 0.7), 'lp', 2400, 0.7), 1), 0, k); return norm(x, 0.92); };
   const fabrique = (nom, i) => { const L = LISTE.find(q => q[0] === nom); sr = L[3] || SR; seed = 1000 + LISTE.indexOf(L) * 97 + i * 13; const lit = nom.startsWith('lit'), x = L[2](i); return { sr, data: relief(norm(lit ? x : filt(x, 'hp', 32, 0.7), lit ? 0.8 : 0.92), EXC[nom]) }; };
   return { LISTE, fabrique, NOTES };
@@ -1775,7 +1810,7 @@ const MIX = {
   rugit: [0.653, 0.6, 2, 0.03], coup: [0.389, 0.13, 2, 0.1], pas: [0.245, 0.2, 1, 0.07], verre: [0.216, 0.07, 1, 0.1], tonnerre: [0.525, 0.8, 2, 0.08],
   recharge: [0.40, 0.25, 1, 0.05], vapeur: [0.13, 0.3, 0, 0.12], acide: [0.160, 0.15, 1, 0.12], sirene: [0.164, 1, 2, 0], alarme: [0.158, 1, 2, 0],
   aube: [0.18, 1, 2, 0], coeur: [0.359, 0.3, 2, 0.02], fusee: [0.237, 0.5, 1, 0.05], obus: [0.221, 0.5, 2, 0.03], adrenaline: [0.309, 0.5, 2, 0],
-  arbalete: [0.34, 0.1, 1, 0.05], radio: [0.2, 1, 2, 0], appel: [0.3, 0.6, 2, 0.04], porte: [0.34, 0.5, 2, 0.02],
+  arbalete: [0.34, 0.1, 1, 0.05], radio: [0.2, 1, 2, 0], appel: [0.3, 0.6, 2, 0.04], porte: [0.34, 0.5, 2, 0.02], bombe: [0.95, 1, 3, 0], helico: [0.2, 0.3, 1, 0.02], avion: [0.5, 0.8, 2, 0],
   victoire: [0.473, 1, 2, 0], defaite: [0.562, 1, 2, 0], corbeau: [0.075, 2, 0, 0.12], moineau: [0.045, 1, 0, 0.2], litPluie: [0.12], litGel: [0.07], litBrume: [0.2],
   litLune: [0.2], litHorde: [0.2], litFeu: [0.260],
 };
@@ -2117,7 +2152,8 @@ function buildWave(w) {
 /* Fin de partie (V2.3) : en Normal, les hordes grossissent de 3,5 % par vague après la vague 19 (x1,21 à la vague 25) ;
    en Cauchemar, de 5 % par vague après la vague 12 (x1,15 à la vague 15, x1,65 à la vague 25). */
 const LATE = { facile: [99, 0], normal: [19, 0.035], cauchemar: [12, 0.05] };
-const lateMult = w => { if (curMission()) return 1; const L = LATE[G.diff] || LATE.normal; return 1 + L[1] * Math.max(0, w - L[0]); };
+const INFINI = { des: 30, pas: 1.02 };
+const lateMult = w => { if (curMission()) return 1; const L = LATE[G.diff] || LATE.normal; return (1 + L[1] * Math.max(0, w - L[0])) * Math.pow(INFINI.pas, Math.max(0, w - INFINI.des)); };
 /* Relief de la difficulté (V4.0), en partie libre : la courbe d'origine faisait un mur aux vagues 10 et 11, puis
    aucun danger de la 12 à la 24. Mesuré par joueur automatique, voir DESIGN.md. */
 const SHAPE = { 5: 1.05, 6: 1.06, 7: 1.02, 8: 1.05, 9: 0.84, 10: 0.86, 11: 0.92, 12: 0.98, 13: 1.04, 14: 1.14, 15: 1.2, 16: 1.3, 17: 1.46, 18: 1.44, 19: 1.44, 20: 1.7, 21: 1.74, 22: 1.76, 23: 1.82, 24: 1.56, 25: 1.88, 26: 1.5, 27: 1.5, 28: 1.4 };
@@ -2134,7 +2170,7 @@ function statSources() {
   G.defs.forEach(d => out.push({ name: defLabel(d), st: d.st, def: d }));
   MOD_ORDER.forEach(id => { if (G.mods[id]) out.push({ name: MODULES[id].name, st: G.st[id] }); });
   if (G.bonus.arty) out.push({ name: BONUS.arty.name, st: G.st.arty });
-  out.push({ name: 'La foudre', st: G.st.foudre }); if (rA('gren')) out.push({ name: `Grenades de ${G.resc.find(r => r.j === 'lanceur').n}`, st: G.st.gren });
+  out.push({ name: 'La foudre', st: G.st.foudre }, { name: 'Bombe tactique', st: G.st.bombe }, { name: 'Hélicoptère', st: G.st.helico }, { name: 'Mercenaires', st: G.st.mercs }, { name: 'Napalm', st: G.st.napalm }); if (rA('gren')) out.push({ name: `Grenades de ${G.resc.find(r => r.j === 'lanceur').n}`, st: G.st.gren });
   return out;
 }
 const defLabel = d => `${DEF[d.type].name} ${d.no}`;
@@ -2172,7 +2208,7 @@ function launchWave(early) {
   G.queue = q;
   const baseSum = G.sand ? G.sand.sum : G.queue.reduce((a, it) => a + ZT[it.type].hp * (it.type === 'boss' ? bossK() : 1), 0);
   G.budget = hordeBudget(G.wave); G.hpScale = G.budget / Math.max(1, baseSum);
-  setNight(G.wave); if (!early) { G.secN = 0; G.svBilan = null; G.drone = null; G.grenT = 4; svRevenants(); } svLancer();
+  setNight(G.wave); if (!early) { G.rn = {}; G.mercs = []; G.napalm = []; G.bombe = null; G.heli = null; G.fouet = 0; G.fusT = 0; G.renfOpen = false; G.renfSur = null; for (let i = 0; i < rA('escouade'); i++) later(1500 + i * 900, () => RFX.mercs()); G.secN = 0; G.svBilan = null; G.drone = null; G.grenT = 4; svRevenants(); } svLancer();
   G.waveCount += G.queue.length; G.spawnT = early ? 0.5 : 2;
   G.mode = 'wave'; G.gateTip = null; G.nightTip = false; G.alTip = false; G.panelOpen = false;
   if (G.sand) G.sand.add = {};
@@ -2218,7 +2254,7 @@ function endWave() {
   G.superT = 0; G.aim = null;
   G.mode = 'build';
   G.focus = null;
-  G.projs = [];
+  G.projs = []; G.mercs = []; G.napalm = []; G.bombe = null; G.heli = null; G.fouet = 0; G.fusT = 0; G.renfOpen = false; G.renfSur = null;
   setNight(0);
   dawn(); if (G.sv) svArrive(true); if (rA('soin')) G.hp = Math.min(bunkerMax(), G.hp + bunkerMax() * rA('soin'));
   let victory = false;
@@ -2243,7 +2279,7 @@ function endWave() {
     if (G.daily) recordDaily();
   }
   if (!(victory && G.mission)) svPrevoir();
-  while (G.wave >= G.nextDraft) { G.draftsDue++; G.nextDraft += DRAFT_EVERY; }
+  while (G.wave >= G.nextDraft) { G.draftsDue++; G.nextDraft += G.won ? 2 : DRAFT_EVERY; }
   if (G.draftsDue > 0 && !G.draft) makeDraft(false);
   const np = PATHS.find(p => p.opens === G.wave + 1 && G.wave + 1 > 1);
   banner(G.waveFrom < G.wave ? `Vagues ${G.waveFrom} à ${G.wave} repoussées` : `Vague ${G.wave} repoussée`, `Le jour se lève · prime +${fmt(bonus)}` + (G.report.lost > 0 ? ` · bastion -${G.report.lost} %` : ' · bastion intact'), false, 1900);
@@ -2257,10 +2293,12 @@ function endWave() {
   else if (G.draft) showOverlay('draft');
 }
 function makeDraft(reroll) {
-  const pool = Object.keys(CARDS).filter(id => cardN(id) < CARDS[id].max && (!CARDS[id].req || CARDS[id].req()));
+  const pool = Object.keys(CARDS).filter(id => cardN(id) < cardMax(id) && (!CARDS[id].elite || G.won) && (!CARDS[id].req || CARDS[id].req()));
   const n = (perk('large') ? 4 : 3) + rA('choix'), pick = [];
   const r = G.daily ? seeded(G.daily + ':c' + G.draftN + ':' + G.rerolls) : Math.random;
   while (pick.length < n && pool.length) pick.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+  // après la victoire, au moins une carte d'élite par tirage
+  if (G.won && !pick.some(id => CARDS[id].elite)) { const E = pool.filter(id => CARDS[id].elite); if (E.length) pick[0] = E[Math.floor(r() * E.length)]; }
   G.draft = pick;
   if (reroll) showOverlay('draft');
 }
@@ -2269,8 +2307,8 @@ function pickCard(id) {
   const oldMax = bunkerMax();
   let msg = CARDS[id].desc;
   if (id === 'ravit') { const a = ravitAmount(); G.money += a; msg = `+${fmt(a)} d'argent`; }
-  G.cards[id] = cardN(id) + 1; EFF = {}; G.draftN++;
-  if (id === 'sacs') G.hp += bunkerMax() - oldMax;
+  G.cards[id] = cardN(id) + 1; majResc(); G.draftN++;
+  G.hp += Math.max(0, bunkerMax() - oldMax);
   toast(`${CARDS[id].name} : ${msg}`, 2200); SND.play('carte');
   G.draft = null; G.draftsDue = Math.max(0, G.draftsDue - 1);
   if (G.draftsDue > 0) makeDraft(false);
@@ -2363,6 +2401,9 @@ function bunkerHit(dmg, z) {
   G.crew.stress = Math.min(1, G.crew.stress + 0.03);
   if (z) { const B = G.breach; B.path[z.path.idx] = (B.path[z.path.idx] || 0) + eff; B.type[z.type] = (B.type[z.type] || 0) + eff; }
   if (z && z.type === 'spitter') SND.play('acide', z.x); SND.play('coup', z ? z.x : BX);
+  if (G.hp <= 0 && G.soufN < rA('souffle')) {      // dernier souffle : le bastion se relève et rejette la horde
+    G.soufN++; G.hp = bunkerMax() * 0.5; explodeFx(BX, BY, 95, true); G.shake = 12; SND.play('boum', BX, { v: 0.7, g: 1.4 }); for (const q of G.zombies) if (!q.dead && Math.hypot(q.x - BX, q.y - BY) < 100) { q.stun = 1.5; if (!ZT[q.type].boss) hurt(q, q.maxHp * 0.7, 1); } toast('Dernier souffle : le bastion se relève.', 3200); return;
+  }
   if (G.hp <= 0) { G.hp = 0; gameOver(); return; }
   if (G.secN < rA('secours') && G.hp < bunkerMax() * 0.35) { G.secN++; const q = bunkerMax() * 0.25; G.hp += q; floatText(BX, BY - 20, '+' + fmt(q) + ' PV'); toast(`${(G.resc.find(r => r.j === 'pompier') || {}).n || 'Le pompier'} étaie le bastion : +${fmt(q)} PV.`, 2600); SND.play('pose', BX); }
 }
@@ -2574,7 +2615,7 @@ function fireWeapon(s, t) {
 function updateDefs(dt) {
   for (const d of G.defs) {
     const D = DEF[d.type], L = effL(d.type, d.lv, d.spec);
-    if (d.cd > 0) d.cd -= dt;
+    if (d.cd > 0) d.cd -= dt * (G.fouet > 0 ? 1.6 : 1);
     if (D.place === 'path') continue;
     SRC = d.st;
     if (d.type === 'mgnest' || d.type === 'sniper') {
@@ -2764,7 +2805,7 @@ function update(dt) {
   G.spawnT -= dt;
   while (G.queue.length && G.spawnT <= 0) { const it = G.queue.shift(); spawnZombie(it.type, it.path, 0, it.rev); G.spawnT += it.gap; }
   updateZombies(dt); if (G.mode !== 'wave') return;
-  svTick(dt);
+  svTick(dt); renfTick(dt);
   nightTick(dt);
   updateHero(dt);
   updateDefs(dt);
@@ -2863,16 +2904,19 @@ const TREE = [
   TREE.push({ id: t + '2', kind: 'tech', ref: t, lv: 1, lane, parent: t });
   TREE.push({ id: t + '3', kind: 'tech', ref: t, lv: 2, lane, parent: t + '2' });
 });
+// doctrines (V6.1) : sans fin, au bout de chaque branche
+[['dTir', 'tir', 'shmel'], ['dAppui', 'appui', 'mortar3'], ['dGenie', 'genie', 'flamer3'], ['dFort', 'fort', 'mRock'], ['dLog', 'appui', 'arty']].forEach(([id, lane, parent]) => TREE.push({ id, kind: 'doct', ref: id, lane, parent }));
 const NODE = Object.fromEntries(TREE.map(n => [n.id, n]));
 
-function nodeName(n) { return n.kind === 'weapon' ? WBY[n.ref].name : n.kind === 'def' ? DEF[n.ref].name : n.kind === 'tech' ? DEF[n.ref].levels[n.lv].n : n.kind === 'bonus' ? BONUS[n.ref].name : n.kind === 'bunker' ? BUNKER_LV[n.ref].name : MODULES[n.ref].name; }
+function nodeName(n) { return n.kind === 'doct' ? DOCT[n.ref].n : n.kind === 'weapon' ? WBY[n.ref].name : n.kind === 'def' ? DEF[n.ref].name : n.kind === 'tech' ? DEF[n.ref].levels[n.lv].n : n.kind === 'bonus' ? BONUS[n.ref].name : n.kind === 'bunker' ? BUNKER_LV[n.ref].name : MODULES[n.ref].name; }
 function shortName(n) { return n.kind === 'weapon' ? WBY[n.ref].short : nodeName(n); }
-function nodeCost(n) { return n.kind === 'weapon' ? WBY[n.ref].cost : n.kind === 'def' ? UNLOCK_COST[n.ref] : n.kind === 'tech' ? Math.round(DEF[n.ref].levels[n.lv].cost * 1.5) : n.kind === 'bonus' ? BONUS[n.ref].levels[0].cost : n.kind === 'bunker' ? BUNKER_LV[n.ref].cost : MODULES[n.ref].levels[0].cost; }
+function nodeCost(n) { return n.kind === 'doct' ? doctCost(n.ref) : n.kind === 'weapon' ? WBY[n.ref].cost : n.kind === 'def' ? UNLOCK_COST[n.ref] : n.kind === 'tech' ? Math.round(DEF[n.ref].levels[n.lv].cost * 1.5) : n.kind === 'bonus' ? BONUS[n.ref].levels[0].cost : n.kind === 'bunker' ? BUNKER_LV[n.ref].cost : MODULES[n.ref].levels[0].cost; }
 function nodeLevel(n) {
   switch (n.kind) {
     case 'def': return G.unlocked[n.ref] ? 1 : 0;
     case 'tech': return G.unlocked[n.ref] && G.defTech[n.ref] >= n.lv ? 1 : 0;
     case 'bonus': return G.bonus[n.ref];
+    case 'doct': return doctN(n.ref);
     case 'weapon': return G.weapons[n.ref].owned ? 1 : 0;
     case 'bunker': return G.bunkerLv >= n.ref ? 1 : 0;
     default: return G.mods[n.ref];
@@ -2884,10 +2928,12 @@ function nodeReqs(n) { const r = n.parent ? [[n.parent, 1]] : []; return r.conca
 function nodeAvailable(n) {
   if (owned(n)) return false;
   if (G.ban && G.ban.has(n.id)) return false;
+  if (n.kind === 'doct') return apres();
   if (n.id !== ROOT && !rootOwned()) return false;
   return nodeReqs(n).every(([id, lv]) => nodeLevel(NODE[id]) >= lv);
 }
 function reqText(n) {
+  if (n.kind === 'doct') return `l'arbre complet (${arbrePct()} %) ou la victoire à la vague 25`;
   if (n.id !== ROOT && !rootOwned()) return 'Nid de mitrailleuse';
   return nodeReqs(n).filter(([id, lv]) => nodeLevel(NODE[id]) < lv).map(([id, lv]) => shortName(NODE[id]) + (lv > 1 ? ' niv. ' + lv : '')).join(' + ');
 }
@@ -2896,7 +2942,7 @@ const placeCost = type => Math.round(DEF[type].levels[0].cost * (1 - 0.15 * card
 function buyNode(id) {
   if (G.mode === 'wave') { toast(TREE_LOCK_MSG, 2600); return false; }
   const n = NODE[id];
-  if (!n || !nodeAvailable(n)) return false;
+  if (!n || !nodeAvailable(n)) return false; if (n.kind === 'doct') return buyDoct(n.ref); const avant = apres();
   if (!spend(nodeCost(n))) return false;
   if (n.kind === 'weapon') { G.weapons[n.ref].owned = true; G.equipped = n.ref; }
   else if (n.kind === 'def') { G.unlocked[n.ref] = true; G.defTech[n.ref] = 0; }
@@ -2907,6 +2953,7 @@ function buyNode(id) {
   SND.play('progres');
   const opened = TREE.filter(x => nodeAvailable(x) && nodeReqs(x).some(([p]) => p === id));
   toast(`Débloqué : ${nodeName(n)}.` + (opened.length ? ` Ouvre : ${opened.map(shortName).join(', ')}.` : ''), 3200);
+  if (!avant && apres()) { toast('Arbre complet. Renforts de nuit et doctrines sans fin sont ouverts.', 4600); SND.play('victoire', null, { g: 0.5 }); }
   return true;
 }
 function upgradeInst(d) {
@@ -3040,7 +3087,8 @@ let RB = { up: {}, dn: {}, add: {} };
 const rU = k => RB.up[k] || 1, rD = k => RB.dn[k] || 1, rA = k => RB.add[k] || 0, rabais = () => Math.min(0.5, rA('rabais'));
 function majResc() {
   RB = { up: {}, dn: {}, add: {} };
-  (G.resc || []).forEach(r => { const J = JOBS[r.j]; if (!J) return; const n = rangOf(r);
+  const S = (G.resc || []).map(r => [JOBS[r.j], rangOf(r)]).concat(Object.keys(G.cards || {}).map(id => [CARDS[id], G.cards[id]]), Object.keys(G.doct || {}).map(id => [DOCT[id], G.doct[id]]));
+  S.forEach(([J, n]) => { if (!J || !n) return;
     Object.keys(J.up || {}).forEach(k => { RB.up[k] = (RB.up[k] || 1) + J.up[k] * n; }); Object.keys(J.dn || {}).forEach(k => { RB.dn[k] = (RB.dn[k] || 1) * Math.pow(1 - J.dn[k], n); }); Object.keys(J.add || {}).forEach(k => { RB.add[k] = (RB.add[k] || 0) + J.add[k] * n; }); });
   EFF = {}; lightDirty = true;
 }
@@ -3152,6 +3200,115 @@ function svGrenade(dt) {
 }
 // qui tient quelle tour : les rescapés prennent les postes, les derniers arrivés d'abord
 function equipages() { const L = G.resc.slice().reverse(); let i = 0; G.defs.forEach(d => { d.vis = null; d.qui = null; if (DEF[d.type].place === 'side' && d.type !== 'flamer' && i < L.length) { d.qui = L[i++]; d.vis = tenue(d.qui); } }); }
+
+/* =========================================================
+   L'APRÈS 25 (V6.1) : de quoi dépenser, et de quoi pousser les vagues.
+   Mesuré avant : arbre entièrement acheté vers la vague 28, puis plus de 100 000 en banque à la 32, sans rien à acheter.
+   Trois réponses, ouvertes quand l'arbre est complet ou après la victoire : les renforts (l'instant), les doctrines
+   (améliorations sans fin) et les cartes d'élite (le long terme). Les prix suivent ce que rapporte une nuit.
+   ========================================================= */
+const arbreDe = () => TREE.filter(n => n.kind !== 'doct' && !hiddenNode(n) && !(G.ban && G.ban.has(n.id)));
+const arbrePct = () => { const L = arbreDe(); return Math.floor(L.filter(owned).length / L.length * 100); };
+const apres = () => !G.mission && !G.demo && !!(G.won || G.apres || (G.apres = arbrePct() >= 100 ? 1 : 0));
+// ce que rapporte une nuit à la vague w, tout compris : l'unité de prix de l'après 25
+const soldeNuit = w => { const e = eff(w); return Math.min(900, 12 + e * 5 + 0.35 * Math.pow(e, 1.7)) * 9.5 * eco(w) * PACE * (1 + 0.08 * (e - 1)) * DIFF[G.diff].rew * G.mz.money; };
+const rond2 = v => { const k = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(1, v))) - 1)); return Math.round(v / k) * k; };
+/* ---------- Renforts : p part du gain d'une nuit, g hausse à chaque achat de la même nuit (le compteur repart à l'aube) ---------- */
+const RENF = {
+  bombe:  { n: 'Bombe tactique', s: 'Bombe tactique', d: 'Tue tous les zombies présents sur la carte. La vague continue.', p: 0.95, g: 1.8, sur: 1 },
+  helico: { n: 'Hélicoptère', s: 'Hélicoptère', d: 'Tourne 25 secondes autour du bastion et mitraille la horde.', p: 0.5, g: 1.6 },
+  mercs:  { n: 'Mercenaires', s: 'Mercenaires', d: "Trois tireurs sortent du bastion et se battent jusqu'à l'aube.", p: 0.4, g: 1.45, max: 3 },
+  napalm: { n: 'Napalm', s: 'Napalm', d: 'Un avion embrase la route la plus chargée.', p: 0.4, g: 1.5 },
+  obus:   { n: 'Recharge éclair', s: 'Recharge', d: 'Bombardement et autres pouvoirs prêts aussitôt.', p: 0.2, g: 1.4 },
+  repare: { n: 'Réparation de nuit', s: 'Réparer 30 %', d: 'Rend 30 % des PV du bastion.', p: 0.1, g: 1.5 },
+  fouet:  { n: 'Coup de fouet', s: 'Coup de fouet', d: 'Tours : cadence +60 %, ni surchauffe ni stress, pendant 20 secondes.', p: 0.25, g: 1.5 },
+  fusees: { n: 'Fusées', s: 'Fusées', d: 'Toute la carte éclairée pendant 45 secondes.', p: 0.08, g: 1.3 },
+};
+const RENF_IDS = Object.keys(RENF), rnN = id => (G.rn && G.rn[id]) || 0;
+function prixRenf(id) {
+  const R = RENF[id]; let b = soldeNuit(G.wave) * R.p * rD('renf');
+  // réparer la nuit coûte d'abord le prix du jour, puis de plus en plus cher : sans cela, un bastion riche était immortel
+  if (id === 'repare') { const j = 0.3 * bunkerMax() / (DIFF[G.diff].rep * (cardN('macon') ? 2 : 1)); b = G.wave > 25 ? Math.max(j, b) : j; }
+  return rond2(b * Math.pow(R.g, rnN(id)));
+}
+// raison d'un refus, ou rien
+function renfNon(id) {
+  if (G.mode !== 'wave') return 'Les renforts s\'appellent pendant la nuit.'; const R = RENF[id];
+  if (id !== 'repare' && !apres()) return 'Les renforts arrivent quand l\'arbre est complet, ou après la vague 25.';
+  if (R.max && rnN(id) >= R.max) return `${R.n} : ${R.max} escouades au plus par nuit.`;
+  if (id === 'repare' && G.hp >= bunkerMax() - 0.5) return 'Bastion à pleins PV.';
+  if (id === 'obus' && !BONUS_ORDER.some(b => G.bonus[b] && G.bcd[b] > 0)) return 'Tous les pouvoirs sont déjà prêts.';
+  if (id === 'helico' && G.heli) return 'L\'hélicoptère est déjà là.'; if (id === 'fouet' && G.fouet > 0) return 'Les équipes sont déjà à fond.'; if (id === 'fusees' && G.fusT > 0) return 'La carte est déjà éclairée.';
+  if ((id === 'bombe' || id === 'napalm') && !G.zombies.some(z => !z.dead)) return 'Aucun zombie sur la carte.'; if (id === 'bombe' && G.bombe) return 'La bombe tombe déjà.';
+  return '';
+}
+function acheterRenf(id) {
+  const non = renfNon(id); if (non) { toast(non, 2000); SND.play('refus'); return false; } if (!spend(prixRenf(id))) return false;
+  (G.rn || (G.rn = {}))[id] = rnN(id) + 1; G.trk.renf = (G.trk.renf || 0) + 1; RFX[id](); return true;
+}
+const RFX = {
+  // au plus dense de la horde
+  bombe() { const L = G.zombies.filter(z => !z.dead); let b = L[0], m = -1; for (let i = 0; i < 24; i++) { const z = L[Math.floor(rand() * L.length)]; let n = 0; for (const q of L) if (Math.abs(q.x - z.x) < 60 && Math.abs(q.y - z.y) < 60) n++; if (n > m) { m = n; b = z; } } G.bombe = { x: clamp(b.x, 40, W - 40), y: clamp(b.y, 60, H - 30), t: 0 }; SND.play('obus', G.bombe.x, { v: 0.7, g: 1.4 }); banner('Bombe tactique', 'Tout le monde à couvert', true, 1300); },
+  helico() { G.heli = { t: 0, a: rand() * 6.28, cd: 0, tir: 0, s: rand() < 0.5 ? 1 : -1 }; toast('L\'hélicoptère est sur zone.', 1800); },
+  mercs() { const L = postesMercs(3); L.forEach((p, i) => G.mercs.push({ x: BX, y: BY + 25, px: p[0], py: p[1], t: -i * 0.45, s: 'sort', ang: 1.57, ph: 0, cd: 0, n: 30, rl: 0, pv: 100, tir: -9, v: (G.mercs.length + i) % MERCQ.length })); G.porteT = 2.4; SND.play('porte', BX); toast('Trois mercenaires prennent position.', 1800); },
+  napalm() { let b = null, m = -1; PATHS.forEach(p => { let n = 0; for (const z of G.zombies) if (!z.dead && z.path === p) n += Math.sqrt(z.hp); if (n > m) { m = n; b = p; } }); G.napalm.push({ p: b, d: 30, t: 0, h: 21 * G.hpScale }); SND.play('avion', BX); toast(`Napalm sur la route ${b.name}.`, 1800); },
+  obus() { BONUS_ORDER.forEach(b => { G.bcd[b] = 0; }); SND.play('recharge', BX, { v: 0.7, g: 1.3 }); toast('Obus livrés : tous les pouvoirs sont prêts.', 1800); renderBonusBar(true); },
+  repare() { const q = Math.min(bunkerMax() * 0.3, bunkerMax() - G.hp); G.hp += q; G.trk.repaired = true; floatText(BX, BY - 20, '+' + fmt(q) + ' PV'); SND.play('pose', BX); },
+  fouet() { G.fouet = 20; G.defs.forEach(d => { d.oh = 0; d.heat = 0; d.stress = 0; d.fat = 0; }); SND.play('adrenaline'); toast('Équipes à fond pendant 20 secondes.', 1800); },
+  fusees() { G.fusT = 45; [[80, 100], [285, 120], [180, 250], [80, 410], [285, 400]].forEach(([x, y], i) => G.flares.push({ x, y, r: 165, t: -i * 0.14, life: 45, par: 1 })); SND.play('fusee', BX); },
+};
+// postes des mercenaires : autour du bastion, hors des dalles occupées, d'abord face aux routes ouvertes
+function postesMercs(n) {
+  const L = [[-16, 37], [16, 37], [0, 44], [-38, 6], [38, 6], [-34, 42], [34, 42], [-38, -16], [38, -16], [-18, 52], [18, 52]].map(([a, b]) => [BX + a, BY + b]), O = openPaths(G.wave).map(p => { const q = pathPos(p, p.total - 60, 0); return [q.x, q.y]; });
+  return L.filter(([x, y]) => { const d = G.defMap.get(Math.floor(x / T) + ',' + Math.floor(y / T)); return !(d && Math.abs(x - d.x) < 17 && Math.abs(y - d.y) < 17) && !G.mercs.some(m => m.s !== 'mort' && Math.hypot(m.px - x, m.py - y) < 9); }).map(p => [p, Math.min(...O.map(o => Math.hypot(o[0] - p[0], o[1] - p[1])))]).sort((a, b) => a[1] - b[1]).slice(0, n).map(q => q[0]);
+}
+function renfTick(dt) {
+  if (G.fouet > 0) { G.fouet -= dt; G.defs.forEach(d => { d.heat = 0; d.stress = 0; }); } if (G.fusT > 0) G.fusT -= dt; if (G.porteT > 0) G.porteT -= dt;
+  if (rA('mur')) G.hp = Math.min(bunkerMax(), G.hp + bunkerMax() * rA('mur') * dt);
+  const B = G.bombe; if (B) {
+    const t0 = B.t; B.t += dt; if (t0 < 1.35 && B.t >= 1.35) { G.shake = 14; SND.play('bombe', B.x); scorch(B.x, B.y, 46); LAMPS.forEach(l => { if (!l.broken && Math.hypot(l.x - B.x, l.y - B.y) < 90) breakLamp(l); }); }
+    // le souffle traverse la carte ; derrière lui, plus rien ne marche
+    if (B.t >= 1.35) { const r = (B.t - 1.35) * 620; SRC = G.st.bombe; for (const z of G.zombies) if (!z.dead && !(z.bombe === B) && Math.hypot(z.x - B.x, z.y - B.y) < r) { z.bombe = B; EXPL = { x: B.x, y: B.y }; SRC.dmg += z.hp; SRC.wd += z.hp; SRC.kills++; SRC.wk++; z.hp = -z.maxHp; z.type === 'bloater' ? (z.dead = true, G.killed++, G.money += z.reward, G.gainW += z.reward, blood(z.x, z.y, z.r, true)) : kill(z, true); EXPL = null; } SRC = null; }
+    if (B.t > 5.2) G.bombe = null;
+  }
+  for (const N of G.napalm) {
+    N.t += dt; while (N.d < Math.min(N.p.total - 46, (N.t - 0.5) * 430)) { const q = pathPos(N.p, N.d, 0); N.d += 21; G.feux.push({ x: q.x + (rand() - 0.5) * 6, y: q.y + (rand() - 0.5) * 6, r: 23, t: 0, life: 6.5 + rand(), dps: N.h, burn: N.h * 0.5, src: G.st.napalm }); explodeFx(q.x, q.y, 30, true); if (rand() < 0.35) SND.play('boum', q.x, { v: 1.2, g: 0.6 }); } }
+  if (G.napalm.length) G.napalm = G.napalm.filter(N => N.d < N.p.total - 46);
+  const E = G.heli; if (E) {
+    E.t += dt; E.a += E.s * dt * 0.62; const k = clamp(Math.min(E.t / 1.8, (27 - E.t) / 1.8), 0, 1), R = 92 + (1 - k) * 330; E.x = BX + Math.cos(E.a) * R; E.y = BY + Math.sin(E.a) * R * 1.05; E.cd -= dt; E.tir -= dt; if ((E.snd = (E.snd || 0) - dt) <= 0) { E.snd = 0.42; SND.play('helico', E.x, { g: 0.4 + 0.6 * k }); }
+    if (k > 0.95 && E.cd <= 0) { E.cd += 0.085; if (E.cd < 0) E.cd = 0; let c = E.c; if (!c || c.dead || rand() < 0.07) { let m = 1e9; c = null; for (const z of G.zombies) { if (z.dead) continue; const d = z.path.total - z.d + Math.hypot(z.x - E.x, z.y - E.y) * 0.5 + rand() * 40; if (d < m) { m = d; c = z; } } E.c = c; }
+      if (c) { SRC = G.st.helico; const v = Math.max(1, G.power) * 0.4 * 0.085 / NIGHT_K; hurt(c, v + c.armor * 0.3, 0.7); for (const z of G.zombies) if (!z.dead && z !== c && Math.abs(z.x - c.x) < 15 && Math.abs(z.y - c.y) < 15) hurt(z, v * 0.35, 0.6); SRC = null; G.tracers.push({ x1: E.x, y1: E.y, x2: c.x + (rand() - 0.5) * 8, y2: c.y + (rand() - 0.5) * 8, t: 0, life: 0.07, c: '#ffe08a', w: 1.5, h1: 96 }); E.tir = 0.06; SND.play('mitr', E.x, { g: 0.6, v: 0.9 }); } }
+    if (E.t > 27) G.heli = null;
+  }
+  mercTick(dt);
+}
+const MERC = { portee: 128, cad: 6.5, part: 0.05, mag: 30, rl: 1.9 };
+function mercTick(dt) {
+  for (const m of G.mercs) {
+    if (m.s === 'mort') continue; m.t += dt; if (m.t < 0) continue;
+    if (m.s === 'sort') { const d = Math.hypot(m.px - m.x, m.py - m.y); if (d < 1) { m.s = 'poste'; continue; } const s = Math.min(d, 40 * dt); m.ang = Math.atan2(m.py - m.y, m.px - m.x); m.x += Math.cos(m.ang) * s; m.y += Math.sin(m.ang) * s; m.ph += s * 0.27; continue; }
+    // corps à corps : il encaisse, et peut tomber
+    let n = 0; for (const z of G.zombies) if (!z.dead && Math.abs(z.x - m.x) < z.r + 9 && Math.abs(z.y - m.y) < z.r + 9) n++; if (n) { m.pv -= 9 * Math.min(4, n) * dt; if (rand() < dt * 3) blood(m.x, m.y, 2, false); if (m.pv <= 0) { m.s = 'mort'; corpse(m.x, m.y, 7, '#3a4232'); blood(m.x, m.y, 8, false); toast('Un mercenaire est tombé.', 1600); continue; } }
+    if (m.rl > 0) { m.rl -= dt; if (m.rl <= 0) m.n = MERC.mag; continue; } m.cd -= dt;
+    const t = pickTarget(m.x, m.y, MERC.portee, 0, 'near'); if (!t) { if (m.n < 12) m.rl = MERC.rl; if (m.cd < 0) m.cd = 0; continue; } m.ang = Math.atan2(t.y - m.y, t.x - m.x);
+    if (m.cd <= 0) { m.cd += 1 / MERC.cad; if (m.cd < 0) m.cd = 0; m.tir = G.time; SRC = G.st.mercs; hitscan(m.x, m.y, aimAng(m.x, m.y, m.ang, t, G.crew), MERC.portee, Math.max(6, G.power * MERC.part / MERC.cad / NIGHT_K) + t.armor * 0.4, 1, 0.6, '#ffd98a', 1, 12, 14); SRC = null; SND.play('fusil', m.x, { g: 0.45 }); if (--m.n <= 0) m.rl = MERC.rl; }
+  }
+}
+/* ---------- Doctrines : des améliorations sans fin, une par branche, ouvertes quand l'arbre est complet ---------- */
+const DOCT = {
+  dTir:   { n: 'Doctrine de tir', up: { hDmg: 0.12 }, t: n => `Arme de l'homme : +${12 * n} % de dégâts` },
+  dAppui: { n: "Doctrine d'appui", up: { tour: 0.08 }, t: n => `Toutes les tours : +${8 * n} % de dégâts` },
+  dGenie: { n: 'Doctrine du génie', up: { mine: 0.12, piege: 0.12, feu: 0.06 }, t: n => `Mines, barbelés et fossés : +${12 * n} % de dégâts ; feu : +${6 * n} %` },
+  dFort:  { n: 'Doctrine de siège', up: { pv: 0.1 }, dn: { choc: 0.03 }, t: n => `Bastion : +${10 * n} % de PV, dégâts reçus -${baisse(0.03, n)}` },
+  dLog:   { n: 'Logistique', dn: { renf: 0.04, cd: 0.03 }, up: { or: 0.03 }, t: n => `Renforts ${baisse(0.04, n)} moins chers, pouvoirs ${baisse(0.03, n)} plus vite, argent +${3 * n} %` },
+};
+const doctN = id => (G.doct && G.doct[id]) || 0;
+const DPRIX = { base: 3600, g: 1.25 };
+const doctCost = id => rond2(DPRIX.base * DIFF[G.diff].rew * Math.pow(DPRIX.g, doctN(id)));
+function buyDoct(id) {
+  if (G.mode === 'wave') { toast(TREE_LOCK_MSG, 2600); return false; } if (!DOCT[id] || !apres() || !spend(doctCost(id))) return false;
+  const m0 = bunkerMax(); (G.doct || (G.doct = {}))[id] = doctN(id) + 1; majResc(); G.hp += bunkerMax() - m0; G.power = firepower(); SND.play('progres'); toast(`${DOCT[id].n}, rang ${doctN(id)}. ${DOCT[id].t(doctN(id))}.`, 2600); return true;
+}
 
 /* =========================================================
    SAUVEGARDE
@@ -3277,7 +3434,7 @@ const allSaves = () => Object.keys(SAVE_KEYS).map(k => ({ k, s: readSave(k) })).
 const saveLabel = ({ k, s }) => k === 'mission' ? `Mission ${(MIS(s.mission.id) || {}).n || ''} · vague ${s.wave + 1}` : k === 'defi' ? `Défi du jour · vague ${s.wave + 1}` : k === 'sable' ? `Bac à sable · vague ${s.wave + 1} · ${mapName(mapOk(s.map))}` : `Partie libre · vague ${s.wave + 1} · ${DIFF[s.diff || 'normal'].name}${s.map && s.map !== 'carrefour' ? ' · ' + mapName(mapOk(s.map)) : ''}`;
 const saveData = () => ({ v:6, map:G.map, sand:G.sand || undefined, chance:G.chance || 0, t:Date.now(), wave:G.wave, money:G.money, bunkerLv:G.bunkerLv, hp:G.hp, mods:G.mods, modKit:G.modKit, light:G.light, crew:G.crew, seed:G.seed,
       weapons:G.weapons, equipped:G.equipped, unlocked:G.unlocked, defTech:G.defTech, bonus:G.bonus, pressure:G.pressure, al:Math.round(G.al * 100) / 100, alMax:G.alMax,
-      diff:G.diff, won:G.won, st:G.st, defNo:G.defNo, resc:G.resc, svMorts:G.svMorts, svNext:G.svNext, svW:G.svW, svN:G.svN, menace:G.menace, daily:G.daily, trk:G.trk, draftN:G.draftN, prevBest:G.prevBest, mission:G.mission, dmgTot:G.dmgTot || 0, cards:G.cards, draft:G.draft, draftsDue:G.draftsDue, nextDraft:G.nextDraft, rerolls:G.rerolls, insRun:G.insRun,
+      diff:G.diff, won:G.won, st:G.st, defNo:G.defNo, resc:G.resc, svMorts:G.svMorts, svNext:G.svNext, svW:G.svW, svN:G.svN, doct:G.doct, soufN:G.soufN, apres:G.apres, menace:G.menace, daily:G.daily, trk:G.trk, draftN:G.draftN, prevBest:G.prevBest, mission:G.mission, dmgTot:G.dmgTot || 0, cards:G.cards, draft:G.draft, draftsDue:G.draftsDue, nextDraft:G.nextDraft, rerolls:G.rerolls, insRun:G.insRun,
       defs:G.defs.map(d => ({ type:d.type, c:d.c, r:d.r, lv:d.lv, spent:d.spent, st:d.st, no:d.no, tgt:d.tgt, kit:d.kit || 0, spec:d.spec || null, fat:d.fat || 0, now:d.now || 0 })) });
 function saveGame() {
   if (G.mode !== 'build' || G.demo) return;
@@ -3313,7 +3470,7 @@ function newGame(fromSave, diff, opts) {
     d.defs.forEach(x => { const mv = CUR_MAP === 'carrefour' && TRAP_MOVED[x.c + ',' + x.r]; if (mv && DEF[x.type].place === 'path' && !d.defs.some(y => y.c === mv[0] && y.r === mv[1])) { x.c = mv[0]; x.r = mv[1]; }
       if (G.unlocked[x.type]) { const dd = addDef(x.type, x.c, x.r, x.lv || 0, x.spent); if (x.st) dd.st = Object.assign(newSt(), x.st); if (x.no) dd.no = x.no; if (x.tgt && TGT[x.tgt]) dd.tgt = x.tgt; if (x.kit) dd.kit = 1; if (x.spec && SPEC[x.type] && SPEC[x.type].v[x.spec]) dd.spec = x.spec; if (x.fat) dd.fat = x.fat; if (x.now) dd.now = x.now; } });
     if (d.defNo) G.defNo = Object.assign(G.defNo, d.defNo);
-    G.chance = d.chance || 0; G.resc = (d.resc || []).filter(r => JOBS[r.j]); G.svMorts = d.svMorts || []; G.svN = d.svN || 0; G.svW = d.svW || G.wave + 2; G.svNext = d.svNext && d.svNext.c && d.svNext.c.every(c => JOBS[c.j]) ? d.svNext : null;
+    G.chance = d.chance || 0; G.resc = (d.resc || []).filter(r => JOBS[r.j]); G.svMorts = d.svMorts || []; G.svN = d.svN || 0; G.svW = d.svW || G.wave + 2; G.doct = d.doct || {}; G.soufN = d.soufN || 0; G.apres = d.apres || 0; G.svNext = d.svNext && d.svNext.c && d.svNext.c.every(c => JOBS[c.j]) ? d.svNext : null;
     if (d.trk) G.trk = Object.assign(G.trk, d.trk); G.draftN = d.draftN || 0; G.prevBest = d.prevBest || 0; G.dmgTot = d.dmgTot || 0;
     G.cards = d.cards || {}; G.draft = d.draft || null; G.draftsDue = d.draftsDue || (G.draft ? 1 : 0); G.rerolls = d.rerolls || 0; G.insRun = d.insRun || 0;
     G.nextDraft = d.nextDraft || (Math.floor(G.wave / DRAFT_EVERY) + 1) * DRAFT_EVERY;
@@ -3468,6 +3625,10 @@ function closeTree() {
 function act(a, ds) {
   SND.init(); SND.play('touche');
   switch (a) {
+    case 'renfPlateau': G.renfOpen = !G.renfOpen; G.renfSur = null; G.slotMenu = null; G.selected = null; G.panelOpen = false; G.wpOpen = false; break;
+    case 'renfFerme': G.renfOpen = false; G.renfSur = null; break;
+    case 'renf': { const id = ds.id; if (!RENF[id]) return; if (G.mode !== 'wave' || (RENF[id].sur && G.renfSur !== id && !renfNon(id))) { G.renfSur = id; renderRenf(); return; } if (acheterRenf(id)) { G.renfOpen = false; G.renfSur = null; } break; }
+    case 'doct': buyDoct(ds.id); break;
     case 'svGo': svAgir(); svBouton(); return;
     case 'svPick': { const N = G.svNext; if (!N) return; const k = +ds.k; if (k === N.k) G.radio = 0; N.k = k; break; }
     case 'svMini': G.radio = G.radio ? 0 : 1; break;
@@ -3480,7 +3641,7 @@ function act(a, ds) {
     case 'upB': { const lv = G.bonus[ds.id]; if (lv >= 1 && lv < 3 && spend(BONUS[ds.id].levels[lv].cost)) G.bonus[ds.id]++; break; }
     case 'useBonus': useBonus(ds.id); renderBonusBar(true); return;
     case 'modUp': { const m = MODULES[ds.id], lv = G.mods[ds.id]; if (lv >= 1 && lv < 3 && spend(m.levels[lv].cost)) G.mods[ds.id]++; break; }
-    case 'repair': { const k = repairRate(), miss = bunkerMax() - G.hp, cost = Math.ceil(miss / k), pay = Math.min(cost, Math.floor(G.money)); if (pay > 0) { G.trk.repaired = true; G.money -= pay - Math.floor(pay * rabais()); G.hp = Math.min(bunkerMax(), G.hp + pay * k); SND.play('pose', BX); } break; }
+    case 'repair': if (G.mode === 'wave') { acheterRenf('repare'); break; } { const k = repairRate(), miss = bunkerMax() - G.hp, cost = Math.ceil(miss / k), pay = Math.min(cost, Math.floor(G.money)); if (pay > 0) { G.trk.repaired = true; G.money -= pay - Math.floor(pay * rabais()); G.hp = Math.min(bunkerMax(), G.hp + pay * k); SND.play('pose', BX); } break; }
     case 'card': pickCard(ds.id); return;
     case 'build': { const S = G.slotMenu; if (!S || S.def) break; if (S.pick !== ds.type) { S.pick = ds.type; break; } if (buildAt(ds.type, S.c, S.r)) G.slotMenu = null; break; }
     case 'closeSlot': if (G.slotMenu && G.slotMenu.def) G.selected = null; G.slotMenu = null; break;
@@ -3596,6 +3757,7 @@ function onTap(wx, wy, sx, sy) {
   if (G.aim === 'arty' && G.mode === 'wave') { artyStrike(wx, wy); renderAll(); return; }
   // une feuille ou une bulle ouverte : l'appui sur la carte la referme seulement
   if (G.wpOpen) { G.wpOpen = false; renderAll(); return; }
+  if (G.renfOpen) { G.renfOpen = false; G.renfSur = null; renderAll(); return; }
   if (G.panelOpen) { if (G.tab === 'def') G.selected = null; G.panelOpen = false; renderAll(); return; }
   if (G.gateTip !== null) { G.gateTip = null; renderGates(); return; }
   if (G.nightTip) { G.nightTip = false; renderNight(); return; }
@@ -3862,7 +4024,10 @@ function bonusDesc(id, L) {
 function treeDetail(n) {
   const lv = nodeLevel(n), own = lv > 0, av = nodeAvailable(n), gate = rootOwned();
   let h = '<div class="td">';
-  if (n.kind === 'weapon') {
+  if (n.kind === 'doct') {
+    const D = DOCT[n.ref]; h += `<div class="note">Une amélioration sans fin : chaque rang s'ajoute aux précédents, et coûte ${Math.round((DPRIX.g - 1) * 100)} % de plus.</div><div class="stats" style="margin-top:5px">${own ? 'Rang ' + lv + ' : ' + nbsp(D.t(lv)) + '.<br>' : ''}Rang ${lv + 1} : ${nbsp(D.t(lv + 1))}.</div>`;
+    if (own) h += `<div class="br achat"><button class="btn buy wide" data-act="doct" data-id="${n.ref}" data-cost="${doctCost(n.ref)}">Rang ${lv + 1} · ${COIN(fmt(doctCost(n.ref)))}</button></div>`;
+  } else if (n.kind === 'weapon') {
     const w = WBY[n.ref], st = G.weapons[w.id];
     h += `<div class="note">${w.note}</div><div class="stats">${statLine(w, own ? ws(w.id) : w)}</div>`;
     if (own) {
@@ -3958,7 +4123,7 @@ function sheetBastion() {
   let h = sheetHead(`Bastion · ${BUNKER_LV[G.bunkerLv].name}`);
   const max = bunkerMax(), miss = Math.ceil(max - G.hp), cost = Math.ceil(miss / repairRate());
   h += `<div class="card"><div class="row"><div style="flex:1"><b>${fmt(G.hp)} / ${fmt(max)} PV</b><div class="note">Armure ${bunkerArmor()}.</div></div>` +
-    (miss > 0 ? `<button class="btn buy" data-act="repair" data-cost="1">Réparer ${fmt(cost)}</button>` : '<span class="tag">Intact</span>') + '</div>';
+    (miss > 0 ? lockT ? `<button class="btn buy" data-act="repair" data-cost="${prixRenf('repare')}">+30 % · ${fmt(prixRenf('repare'))}</button>` : `<button class="btn buy" data-act="repair" data-cost="1">Réparer ${fmt(cost)}</button>` : '<span class="tag">Intact</span>') + '</div>';
   const nb = ['muret', 'hesco', 'casemate', 'blinde'].map(id => NODE[id]).find(n => !owned(n));
   if (!nb) h += '<div class="note" style="margin-top:6px">Bastion au dernier étage.</div>';
   else if (nodeAvailable(nb)) { const B = BUNKER_LV[nb.ref], c = nodeCost(nb); h += `<div class="br"><span style="flex:1;font-size:12px">Étage suivant : <b>${B.name}</b> · ${fmt(B.hp)} PV, armure ${B.armor}</span>${nodeBtn(nb.id, fmt(c))}</div>`; }
@@ -3992,7 +4157,7 @@ function sheetBastion() {
   h += `<div class="sect">Éclairage de nuit</div><div class="card"><div class="br"><span style="flex:1;font-size:12px">${G.light ? LIGHT_LV[G.light - 1].n : 'Lampes de rue'} ${pips(G.light, 3)}</span>` +
     (G.light < 3 ? `<button class="btn buy" data-act="lightUp" data-cost="${LIGHT_LV[G.light].cost}">${LIGHT_LV[G.light].n} · ${fmt(LIGHT_LV[G.light].cost)}</button>` : '<span class="tag">Max</span>') + '</div>' +
     `<div class="note" style="margin-top:6px">${G.light < 3 ? 'Prochain niveau : ' + LIGHT_LV[G.light].d + '.' : 'Éclairage complet.'} Dans le noir, les tirs partent plus souvent à côté ; les zombies cassent les lampes en passant, réparées au lever du jour.</div></div>`;
-  h += sheetResc();
+  h += sheetResc() + sheetApres();
   const cardIds = Object.keys(G.cards).filter(id => G.cards[id] > 0 && id !== 'ravit');
   h += `<div class="sect">Cartes de la partie</div>` + (cardIds.length
     ? `<div class="chips">${cardIds.map(id => `<span class="cchip" style="--c:${CAT_COL[CARDS[id].cat]}">${CARDS[id].name}${G.cards[id] > 1 ? ' x' + G.cards[id] : ''}</span>`).join('')}</div>` : '') +
@@ -4038,7 +4203,7 @@ function svPort(r) {
 const RADIOI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="8" width="11" height="13" rx="2.200" fill="currentColor"/><path d="M9 8V2.500" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="9" y="10.500" width="6" height="3.400" rx=".8" fill="#14181a"/><path d="M9.500 16.500h5M9.500 18.500h5" stroke="#14181a" stroke-width="1.100"/><path d="M14.500 2.500a5 5 0 0 1 4 4" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/></svg>';
 const RISQ = ['', 'Trajet abordable', 'Trajet risqué', 'Trajet dangereux'];
 function renderRadio() {
-  const el = $('radio'), N = G.svNext, vu = G.mode === 'build' && N && !G.treeOpen && !G.panelOpen && !G.slotMenu && !G.placing && !G.wpOpen && !G.nightTip && !G.alTip && G.gateTip === null;
+  const el = $('radio'), N = G.svNext, vu = G.mode === 'build' && N && !G.treeOpen && !G.panelOpen && !G.slotMenu && !G.placing && !G.wpOpen && !G.renfOpen && !G.nightTip && !G.alTip && G.gateTip === null;
   el.classList.toggle('hide', !vu); if (!vu) { el.innerHTML = ''; return; }
   const S = N.c[N.k] || N.c[0]; el.classList.toggle('mini', !G.radio);
   if (!G.radio) { el.innerHTML = `<button class="svm" data-act="svMini" aria-label="Rouvrir l'appel radio"><img src="${svPort(S)}" alt=""><span><small>Cette nuit</small><b>${S.n}</b></span>${CHEV}</button>`; return; }
@@ -4091,7 +4256,7 @@ function drawSvTrace() {
   if (s.pv < s.max) { ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(x - w / 2, Y + 1.6, w, 2.4); ctx.fillStyle = c; ctx.fillRect(x - w / 2 + 0.4, Y + 2, (w - 0.8) * clamp(s.pv / s.max, 0, 1), 1.6); }
 }
 // la porte du bastion s'ouvre pour la dernière course
-const svPorteK = () => { const s = G.sv; if (!s || G.mode !== 'wave' || G.bunkerLv < 2) return 0; if (s.s === 'entre') return clamp(s.t / 0.5, 0, 1); return s.s === 'course' && s.i >= s.st.length ? clamp((s.d - s.L[s.st[s.st.length - 1]]) / 24, 0, 1) : 0; };
+const svPorteK = () => { if (G.porteT > 0 && G.mode === 'wave' && G.bunkerLv >= 2) return clamp(G.porteT / 0.4, 0, 1); const s = G.sv; if (!s || G.mode !== 'wave' || G.bunkerLv < 2) return 0; if (s.s === 'entre') return clamp(s.t / 0.5, 0, 1); return s.s === 'course' && s.i >= s.st.length ? clamp((s.d - s.L[s.st[s.st.length - 1]]) / 24, 0, 1) : 0; };
 function drawPorte() {
   const k = svPorteK(); if (k <= 0) return; const g = ctx, x = BX, b = PY(BY + 23), [w, h] = [[12, 16], [11, 18.2], [15, 19.8]][G.bunkerLv - 2], l = x - w / 2;
   g.fillStyle = '#0a0806'; g.fillRect(l, b - h, w, h); const q = g.createRadialGradient(x, b - 8, 1, x, b - 8, 13); q.addColorStop(0, 'rgba(255,206,120,0.95)'); q.addColorStop(1, 'rgba(255,150,60,0.2)'); g.fillStyle = q; g.fillRect(l, b - h, w, h);
@@ -4105,6 +4270,12 @@ function drawDrone() {
   ctx.fillStyle = 'rgba(0,0,0,0.28)'; ell(x, PY(D.y), 5, 2); ctx.fill(); ctx.lineCap = 'round'; [[-5, -2.4], [5, -2.4], [-5.6, 2], [5.6, 2]].forEach(([dx, dy], i) => { trait(ctx, x, y, x + dx, y + dy, '#101214', 1.5); trait(ctx, x, y, x + dx, y + dy, '#3d4348', 0.7); ctx.fillStyle = `rgba(190,200,205,${0.28 + 0.14 * Math.sin(t * 60 + i)})`; ell(x + dx, y + dy - 1, 3.6, 1.2); ctx.fill(); });
   ctx.fillStyle = '#101214'; ell(x, y, 2.9, 2.1); ctx.fill(); ctx.fillStyle = '#4a5157'; ell(x - 0.3, y - 0.4, 2.1, 1.3); ctx.fill(); ctx.fillStyle = Math.sin(t * 6) > 0 ? '#9cff8a' : '#2c5a28'; ell(x, y + 1.5, 0.8, 0.8); ctx.fill();
 }
+// fiche du bastion : ce qui attend après l'arbre, puis les doctrines
+function sheetApres() {
+  if (G.mission) return ''; const jour = G.mode === 'build';
+  if (!apres()) return `<div class="sect">Après l'arbre</div><div class="card"><div class="note">Arbre acheté à ${arbrePct()} %. Quand il sera complet, ou après la vague 25 : renforts à appeler la nuit, doctrines sans fin et cartes d'élite.</div></div>`;
+  return `<div class="sect">Doctrines</div><div class="card">` + Object.keys(DOCT).map(id => `<div class="svi"><img src="${icon(id)}" alt=""><div style="flex:1"><b>${DOCT[id].n}</b>${doctN(id) ? `<small>rang ${doctN(id)}</small>` : ''}<span>${nbsp(DOCT[id].t(doctN(id) || 1))}</span></div>${jour ? `<button class="btn buy" data-act="doct" data-id="${id}" data-cost="${doctCost(id)}">${fmtP(doctCost(id))}</button>` : ''}</div>`).join('') + `<div class="note">${jour ? `Chaque rang coûte ${Math.round((DPRIX.g - 1) * 100)} % de plus que le précédent.` : 'Elles s\'améliorent entre deux vagues.'}</div></div>`;
+}
 // fiche du bastion : qui est là, avec quel bonus
 function sheetResc() {
   if (G.mission) return ''; const L = G.resc, par = {}; L.forEach(r => { const a = par[r.j] || (par[r.j] = { j: r.j, n: 0, L: [] }); a.n += rangOf(r); a.L.push(r); });
@@ -4112,18 +4283,83 @@ function sheetResc() {
     `<div class="note">${L.length ? '' : 'Personne pour l\'instant. Certains matins, des survivants appellent à la radio : guidez-les la nuit, d\'abri en abri, et leur métier devient un bonus pour toute la partie. '}${G.svMorts.length ? `N'ont pas atteint la porte : ${G.svMorts.map(m => m.n).join(', ')}. ` : ''}${G.sand ? '' : G.svNext ? 'Un appel attend votre réponse.' : `Prochain appel : ${G.svW - 1 <= G.wave ? 'à l\'aube' : 'après la vague ' + (G.svW - 1)}.`}</div>` + (G.sand && G.mode === 'build' && !G.svNext ? `<div class="row" style="margin-top:8px"><button class="btn buy" data-act="svAppel">Faire venir quelqu'un cette nuit</button></div>` : '') + '</div>';
 }
 
+/* ---------- Renforts : dessin (mercenaires, hélicoptère, avion, bombe) ---------- */
+const MERCQ = [{ h: '#474c3b', g: '#24272b', b: '#33362f', p: '#c99d78', k: 'casque', kc: '#2d3235' }, { h: '#5a5240', g: '#2b2d2a', b: '#3a372e', p: '#8d6146', k: 'bandana', kc: '#2b2d2a' }, { h: '#3a3f44', g: '#1f2225', b: '#2b2e33', p: '#dab08c', k: 'casquette', kc: '#4b5034', barbe: 1 }, { h: '#4f4a3c', g: '#2e3a2c', b: '#34322b', p: '#a87350', k: 'capuche', kc: '#3c4230' }];
+function drawMerc(m) {
+  const t = performance.now() / 1000, sort = m.s === 'sort', k = Math.sin(m.ph), dt = G.time - m.tir, tir = dt >= 0 ? dt : 9, rl = m.rl > 0; shadowAt(m.x, m.y, 6, 3);
+  const b = binome(m.x, m.y, m.ang, 0, 'hk416', { of: 2.6, h: 11.6 - (rl ? 2 : 0), q: MERCQ[m.v], s: 0.96, no: m.v, rec: tir < 0.3 ? 0.8 * Math.exp(-tir * 22) : 0, pen: sort ? 2.2 : 1.1, pas: sort ? 2.4 * k : 0.7, m2: rl ? [5 + Math.sin(t * 9) * 0.5, -0.7, 7.4 + Math.sin(t * 5) * 2] : null });
+  if (tir < 0.05) { const [ux, uy] = scrDir(m.ang); muzzle(b[0], b[1], ux, uy, 2.2, '#ffd37a'); } if (m.pv < 100) { ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(m.x - 6, PY(m.y, 23), 12, 2); ctx.fillStyle = '#9cc46b'; ctx.fillRect(m.x - 5.6, PY(m.y, 23) + 0.4, 11.2 * clamp(m.pv / 100, 0, 1), 1.2); }
+}
+function drawHeli() {
+  const E = G.heli; if (!E || E.x == null) return; const t = performance.now() / 1000, cap = E.a + E.s * Math.PI / 2, z = 96 + Math.sin(t * 2) * 1.5, Z = 1.32, c0 = Math.cos(cap), s0 = Math.sin(cap), R = { c: c0, s: s0, a: cap, z, X: (f, d) => E.x + (f * c0 - d * s0) * Z, Y: (f, d, h) => (E.y + (f * s0 + d * c0) * Z) * K + TOP - z - h * Z }, y0 = PY(E.y), g = ctx, V = '#5d6a4e', rR = 54;
+  g.fillStyle = 'rgba(0,0,0,0.3)'; ell(E.x, y0, 27, 11); g.fill(); g.fillStyle = 'rgba(0,0,0,0.12)'; ell(E.x, y0, rR, rR * K); g.fill();
+  // projecteur sur la cible
+  if (E.c && !E.c.dead && G.night > 0.2) { const a = [R.X(13, 0), R.Y(13, 0, 1)], c = [E.c.x, PY(E.c.y)], d = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / d, ny = (c[0] - a[0]) / d; g.globalCompositeOperation = 'lighter'; const q = g.createLinearGradient(a[0], a[1], c[0], c[1]); q.addColorStop(0, 'rgba(255,240,200,0.34)'); q.addColorStop(1, 'rgba(255,240,200,0.06)'); g.fillStyle = q; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(c[0] + nx * 17, c[1] + ny * 12); g.lineTo(c[0] - nx * 17, c[1] - ny * 12); g.fill(); g.fillStyle = 'rgba(255,240,200,0.16)'; ell(c[0], c[1], 19, 14); g.fill(); g.globalCompositeOperation = 'source-over'; }
+  const P = [[-1, () => { tube3(g, R, -34, -8, 0, 5.4, 2.3, V, 4.6); bx3(g, R, -37, -32, -0.5, 0.5, 4, 13, '#4a5540'); bx3(g, R, -35, -32, -4.4, 4.4, 5, 5.8, '#4a5540'); const x = R.X(-35.4, 1.4), y = R.Y(-35.4, 1.4, 10); g.fillStyle = 'rgba(30,34,36,0.45)'; ell(x, y, 5.2, 5.2); g.fill(); g.lineCap = 'round'; trait(g, x - Math.cos(t * 50) * 5, y - Math.sin(t * 50) * 5, x + Math.cos(t * 50) * 5, y + Math.sin(t * 50) * 5, '#14171a', 0.9); }],
+    [0, () => { [-6, 6].forEach(d => { tube3(g, R, -8, 12, d, -4.4, 0.75, '#2a3033'); [-4, 7].forEach(f => trait(g, R.X(f, d), R.Y(f, d, -4.4), R.X(f, d * 0.6), R.Y(f, d * 0.6, 0.6), '#1d2123', 0.9)); }); bx3(g, R, -10, 11, -5.2, 5.2, 0, 10, V); bx3(g, R, -3, 6, -5.4, 5.4, 2, 8.4, '#22282a'); bx3(g, R, -8, 7, -3.4, 3.4, 10, 13.4, '#4a5540'); bx3(g, R, -10.2, -8, -5.3, 5.3, 3, 4.4, '#c9a63a'); [-1, 1].forEach(d => { g.fillStyle = '#d9d4c0'; const x = R.X(-7, d * 5.3), y = R.Y(-7, d * 5.3, 5); if (d * R.c > 0) { g.fillRect(x - 1.3, y - 0.45, 2.6, 0.9); g.fillRect(x - 0.45, y - 1.3, 0.9, 2.6); } }); }],
+    [1, () => { bx3(g, R, 11, 17.5, -4.4, 4.4, 0.4, 7.6, '#3d6577'); bx3(g, R, 11, 15.6, -3.8, 3.8, 7.6, 9.6, '#5a8ca3'); const x = R.X(17.6, -2), y = R.Y(17.6, -2, 5.4); if (R.s > -0.3) { g.fillStyle = 'rgba(210,235,245,0.55)'; g.fillRect(x - 0.8, y - 1, 1.6, 2); } }]];
+  if (R.s < 0) P.reverse(); P.forEach(p => p[1]());
+  if (E.tir > 0) { const s = E.c && (E.c.x - E.x) * -R.s + (E.c.y - E.y) * R.c > 0 ? 1 : -1, x = R.X(1, s * 6.5), y = R.Y(1, s * 6.5, 4); muzzle(x, y, E.c ? (E.c.x - E.x) / 100 : 0, 0.8, 3.4, '#ffd37a'); }
+  const rx = R.X(0, 0), ry = R.Y(0, 0, 16); trait(g, rx, ry + 4, rx, ry, '#15181a', 2.2); g.fillStyle = 'rgba(190,200,200,0.1)'; ell(rx, ry, rR, rR * K); g.fill(); g.strokeStyle = 'rgba(226,232,230,0.24)'; g.lineWidth = 1.1; ell(rx, ry, rR, rR * K); g.stroke(); for (let i = 0; i < 4; i++) { const a = t * 31 + i * Math.PI / 2; trait(g, rx, ry, rx + Math.cos(a) * rR, ry + Math.sin(a) * rR * K, 'rgba(12,14,16,0.62)', 2.2); } disque(g, rx, ry, 2.6, 2, '#1b1f21');
+  g.globalCompositeOperation = 'lighter'; [[-32, 0, 14, '#ff4a3a', Math.sin(t * 7) > 0.1], [2, 5.6, 1, '#4aff7a', 1], [2, -5.6, 1, '#ff5a4a', 1]].forEach(([f, d, h, c, on]) => { if (!on) return; const x = R.X(f, d), y = R.Y(f, d, h); g.drawImage(puff(c), x - 5, y - 5, 10, 10); g.fillStyle = c; ell(x, y, 0.9, 0.9); g.fill(); }); g.globalCompositeOperation = 'source-over';
+}
+// avion du napalm : il passe au-dessus de la carte, le feu suit la route
+function drawAvion() {
+  for (const N of G.napalm) { const q = N.t / 1.3; if (q > 1.25) continue; const a = -0.62, x = W / 2 + Math.cos(a) * (q - 0.5) * 760, y = H * 0.5 + Math.sin(a) * (q - 0.5) * 760, R = rep3(x, y, a, 150), g = ctx, c = '#4c555c'; g.fillStyle = 'rgba(0,0,0,0.25)'; g.save(); g.translate(x - 46, PY(y) + 24); g.rotate(a * 0.9); g.beginPath(); g.ellipse(0, 0, 26, 4, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(-3, 0, 5, 20, 0, 0, 7); g.fill(); g.restore();
+    const aile = s => facette(g, [[R.X(6, s * 2.5), R.Y(6, s * 2.5, 2)], [R.X(-9, s * 24), R.Y(-9, s * 24, 2)], [R.X(-15, s * 24), R.Y(-15, s * 24, 2)], [R.X(-12, s * 2.5), R.Y(-12, s * 2.5, 2)]], s < 0 ? '#3c444a' : '#58626a'); aile(-1); tube3(g, R, -22, 20, 0, 2, 3.4, c); tube3(g, R, 20, 29, 0, 2, 1.9, '#3a4147'); bx3(g, R, 8, 15, -1.6, 1.6, 4.6, 7, '#2a4654'); bx3(g, R, -22, -13, -0.5, 0.5, 4, 14, '#3c444a'); aile(1); g.globalCompositeOperation = 'lighter'; [-1.6, 1.6].forEach(d => { const X = R.X(-25, d), Y = R.Y(-25, d, 2); g.globalAlpha = 0.9; g.drawImage(puff('#ff9a3a'), X - 7, Y - 7, 14, 14); g.drawImage(puff('#fff0c0'), X - 3, Y - 3, 6, 6); }); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+}
+// champignon : anneau au sol, pied, chapeau qui roule ; mêmes boules et mêmes couleurs que les explosions du jeu
+const CHAMPI = (() => { const R = mulberry(4501), L = []; for (let i = 0; i < 16; i++) L.push({ z: 0, a: i / 16 * 6.283 + R() * 0.2, d: 0.75 + R() * 0.4, r: 10 + R() * 7, n: R(), k: i }); for (let i = 0; i < 11; i++) L.push({ z: 1, q: i / 10, a: R() * 6.283, d: R(), r: 11 + R() * 4, n: R(), k: 20 + i }); for (let i = 0; i < 30; i++) L.push({ z: 2, a: i * 2.4 + R() * 0.3, d: Math.sqrt((i + 0.6) / 30), r: 12 + R() * 7, n: R(), k: 40 + i }); return L; })();
+function drawChampi(g, X, Y, u) {
+  const e = 1 - Math.pow(1 - Math.min(1, u / 1.7), 2.6), H1 = 20 + 112 * e, gris = [[92, 82, 73], [126, 115, 102], [158, 146, 130]], tein = (T, c) => T > 0.13 ? degre(T) : `rgb(${gris[c].join()})`, B = [];
+  for (const q of CHAMPI) {
+    let x, y, r, T, p; const roul = u * 0.9 * (q.k % 2 ? 1 : 0.7);
+    if (q.z === 0) { const d = (12 + 62 * e) * q.d; x = Math.cos(q.a) * d; y = Math.sin(q.a) * d * 0.4; r = q.r * (0.5 + 0.7 * e); T = clamp(0.95 - u * 1.5 - q.n * 0.2, 0, 1); p = y - 8; }
+    else if (q.z === 1) { const w = 1 - 0.42 * Math.sin(Math.min(1, q.q * 1.15) * Math.PI); x = Math.sin(q.a + u * 1.4) * 4.5 * w; y = -H1 * q.q * 0.96; r = q.r * (0.55 + 0.6 * e) * w; T = clamp(1.12 - u * (0.95 - 0.35 * q.q) - q.n * 0.15, 0, 1); p = 2; }
+    else { const a = q.a + roul * 0.35, d = (7 + 41 * e) * q.d, dy = Math.sin(a); x = Math.cos(a) * d * 1.16; y = -H1 - 7 * e + dy * d * 0.46 - (1 - q.d) * 17 * e; r = q.r * (0.5 + 0.62 * e) * (1.12 - 0.3 * q.d); T = clamp(1.15 - u * 0.62 - q.n * 0.22 + (dy > 0.2 ? 0.16 : -0.1), 0, 1); p = 6 + dy * d * 0.5; }
+    B.push({ x: X + x, y: Y + y, r, T, p, k: q.k });
+  }
+  B.sort((a, b) => a.p - b.p); const fr = q => mulberry(q.k * 53 + 11);
+  for (const q of B) { g.fillStyle = q.T > 0.3 ? '#3a120a' : '#1d1814'; chou(g, fr(q), q.x, q.y, q.r * 1.05 + 1.2); g.fill(); }
+  for (const q of B) { g.fillStyle = tein(q.T, 0); chou(g, fr(q), q.x, q.y, q.r); g.fill(); g.fillStyle = tein(Math.min(1, q.T + (q.T > 0.13 ? 0.16 : 0)), 1); chou(g, fr(q), q.x - q.r * 0.14, q.y - q.r * 0.18, q.r * 0.74); g.fill(); g.fillStyle = tein(Math.min(1, q.T + (q.T > 0.13 ? 0.32 : 0)), 2); chou(g, fr(q), q.x - q.r * 0.26, q.y - q.r * 0.32, q.r * 0.4); g.fill(); }
+  g.globalAlpha = 1; const lu = clamp(1 - u / 1.5, 0, 1); if (lu > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * lu; const s = 110; g.drawImage(puff('#ff9a3a'), X - s, Y - H1 * 0.7 - s, s * 2, s * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+}
+// bombe tactique : elle tombe, éclair blanc, souffle, champignon
+function drawBombe() {
+  const B = G.bombe; if (!B) return; const g = ctx, X = B.x, Y = PY(B.y), T0 = 1.35;
+  if (B.t < T0) { const k = B.t / T0, h = 420 * (1 - k * k), a = 0.55 + 0.45 * Math.sin(B.t * 26); g.strokeStyle = `rgba(255,70,50,${a})`; g.lineWidth = 2; [30, 18].forEach((r, i) => { ell(X, Y, r * (1.5 - 0.5 * k), r * (1.5 - 0.5 * k) * K); g.stroke(); }); seg(X - 44, Y, X - 20, Y); seg(X + 20, Y, X + 44, Y); seg(X, Y - 35, X, Y - 16); seg(X, Y + 16, X, Y + 35);
+    const y = Y - h; for (let i = 1; i < 9; i++) { g.globalAlpha = 0.3 * (1 - i / 9); const s = 3 + i * 1.1; g.drawImage(puff('#b9b4a8'), X - s, y - 12 - i * 9 - s, s * 2, s * 2); } g.globalAlpha = 1; g.fillStyle = '#15181a'; g.beginPath(); g.moveTo(X - 7, y - 20); g.lineTo(X + 7, y - 20); g.lineTo(X + 3.4, y - 9); g.lineTo(X - 3.4, y - 9); g.fill(); g.fillStyle = '#15181a'; ell(X, y, 6.2, 13.4); g.fill(); g.fillStyle = '#4f5a3c'; ell(X, y, 5.2, 12.4); g.fill(); g.fillStyle = 'rgba(255,255,255,0.22)'; ell(X - 1.8, y - 1, 1.3, 8.6); g.fill(); g.fillStyle = '#d8b030'; g.fillRect(X - 5, y + 2.6, 10, 2); return; }
+  const u = B.t - T0, r = u * 620, v = clamp(1 - (u - 2.5) / 1.35, 0, 1);
+  if (r < 1000) { g.save(); g.globalCompositeOperation = 'lighter'; for (const [w, a, c] of [[34, 0.16, '255,200,130'], [14, 0.34, '255,236,200'], [4, 0.8, '255,255,255']]) { g.strokeStyle = `rgba(${c},${a * clamp(1.5 - r / 620, 0.1, 1)})`; g.lineWidth = w; ell(X, Y, r, r * K); g.stroke(); } g.restore(); }
+  // à la fin, le nuage est figé en une image, qui s'efface d'un bloc en montant
+  if (v >= 1) drawChampi(g, X, Y, u);
+  else if (v > 0) { if (!B.im) { const c = B.im = document.createElement('canvas'), S = Math.min(3, VK); c.width = 250 * S; c.height = 290 * S; const q = c.getContext('2d'); q.setTransform(S, 0, 0, S, 125 * S, 225 * S); drawChampi(q, 0, 0, u); traiter(c, true, true); } const k = 1 + (1 - v) * 0.09; g.globalAlpha = v; g.drawImage(B.im, X - 125 * k, Y - 225 * k - (1 - v) * 9, 250 * k, 290 * k); g.globalAlpha = 1; }
+  const fl = Math.exp(-u * 3.1); if (fl > 0.02) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(255,250,236,${Math.min(1, fl * 1.1)})`; g.fillRect(0, 0, cv.width, cv.height); g.restore(); }
+}
+/* ---------- Renforts : plateau d'achat ---------- */
+const fmtP = v => v >= 1e6 ? fmtK(v / 1e6) + ' M' : v >= 1e5 ? Math.round(v / 1e3) + ' k' : fmt(v);
+let RNK = '';
+function renderRenf() {
+  const el = $('renf'), vu = !!G.renfOpen && apres() && (G.mode === 'wave' || G.mode === 'build') && !G.treeOpen && !G.panelOpen && !OVK; el.classList.toggle('hide', !vu); if (!vu) { RNK = ''; return; }
+  const nuit = G.mode === 'wave', L = RENF_IDS.map(id => { const c = prixRenf(id); return [id, c, nuit ? renfNon(id) : '', G.money >= c]; }), cle = nuit + '|' + (G.renfSur || '') + '|' + L.map(q => q[1] + (q[2] ? 'n' : '') + (q[3] ? 'o' : '')).join(); if (cle === RNK) return; RNK = cle;
+  const S = RENF[G.renfSur];
+  el.innerHTML = `<div class="svh"><img src="${icon('renf')}" alt=""><b>Renforts</b><small>${nuit ? 'le temps ralentit' : 'à appeler pendant la nuit'}</small>${XBTN('renfFerme')}</div><div class="rng">` +
+    L.map(([id, c, non, ok]) => `<button class="rnt ${nuit && (non || !ok) ? 'non' : ''} ${G.renfSur === id ? 'sur' : ''}" data-act="renf" data-id="${id}"><img src="${icon('r_' + id)}" alt=""><b>${nuit && G.renfSur === id ? 'Confirmer' : RENF[id].s}</b><span>${COIN(fmtP(c))}</span></button>`).join('') +
+    `</div><div class="rnd">${S ? nbsp(S.d) : nuit ? 'Un appui suffit, sauf pour la bombe. Chaque achat de la même nuit coûte plus cher.' : 'Touchez un renfort pour savoir ce qu\'il fait. Les prix suivent ce que rapporte une nuit.'}</div>`;
+}
+
 /* ---------- Boutons de bonus (pendant la vague) ---------- */
 let bonusKey = '';
 function renderBonusBar(force) {
   const bar = $('bonusBar');
-  const ownedB = BONUS_ORDER.filter(id => G.bonus[id]);
-  const show = ownedB.length && (G.mode === 'wave' || G.mode === 'build');
+  const ownedB = BONUS_ORDER.filter(id => G.bonus[id]), rf = apres();
+  const show = (ownedB.length || rf) && (G.mode === 'wave' || G.mode === 'build');
   const full = G.hp >= bunkerMax() - 0.5;
-  const key = show ? ownedB.map(id => id + Math.ceil(G.bcd[id]) + (G.aim === id ? 'a' : '')).join('|') + G.mode + (G.superT > 0 ? 's' : '') + (full ? 'f' : '') : '';
+  const key = show ? ownedB.map(id => id + Math.ceil(G.bcd[id]) + (G.aim === id ? 'a' : '')).join('|') + G.mode + (G.superT > 0 ? 's' : '') + (full ? 'f' : '') + (rf ? 'r' : '') + (G.renfOpen ? 'o' : '') : '';
   if (!force && key === bonusKey) return;
   bonusKey = key;
   if (!show) { bar.innerHTML = ''; return; }
-  bar.innerHTML = ownedB.map(id => {
+  bar.innerHTML = (rf ? `<button aria-label="Renforts" class="bbtn rn ${G.mode === 'wave' ? 'ready' : ''} ${G.renfOpen ? 'aim' : ''}" data-act="renfPlateau" style="--p:0%"><img src="${icon('renf')}" alt=""></button>` : '') + ownedB.map(id => {
     const L = BONUS[id].levels[G.bonus[id] - 1], cd = G.bcd[id], idle = id === 'repair' && full, ready = cd <= 0 && G.mode === 'wave' && !idle;
     const pct = cd > 0 ? Math.round(cd / bonusCd(id) * 100) : 0;
     return `<button aria-label="${BONUS[id].name}" class="bbtn ${ready ? 'ready' : ''} ${idle ? 'full' : ''} ${G.aim === id ? 'aim' : ''} ${id === 'superTir' && G.superT > 0 ? 'active' : ''}" data-act="useBonus" data-id="${id}" style="--p:${pct}%">` +
@@ -4198,7 +4434,7 @@ function renderButtons() {
 
   $('weaponBar').classList.toggle('hide', G.panelOpen || !(G.mode === 'build' || G.mode === 'wave'));
 }
-function renderAll() { equipages(); renderRadio(); renderTac(); renderAlTip(); renderNight(); renderGates(); renderRecap(); renderTreeBadge(); renderSlotMenu(); renderBonusBar(true); renderPanel(); renderTree(); renderWeaponBar(); renderWaveBtn(); renderPlaceBar(); renderButtons(); hud(true); requestAnimationFrame(fit); }
+function renderAll() { equipages(); renderRadio(); renderRenf(); renderTac(); renderAlTip(); renderNight(); renderGates(); renderRecap(); renderTreeBadge(); renderSlotMenu(); renderBonusBar(true); renderPanel(); renderTree(); renderWeaponBar(); renderWaveBtn(); renderPlaceBar(); renderButtons(); hud(true); requestAnimationFrame(fit); }
 
 let hudCache = '';
 function hud(force) {
@@ -4226,7 +4462,7 @@ function hud(force) {
 }
 function hudFrame() {
   guideTick(1 / 60);
-  hud(false); renderBonusBar(false); svBouton();
+  hud(false); renderBonusBar(false); svBouton(); if (G.renfOpen) renderRenf();
   const a = $('wAmmo'); if (a) { const t = ammoText(); if (a.textContent !== t) { a.textContent = t; a.classList.toggle('rl', /\.\.\./.test(t)); } }
   if (G.mode === 'wave') renderWaveBtn();
 }
@@ -4264,7 +4500,7 @@ function showOverlay(kind) {
   const insLine = () => `<div class="rec">Insignes gagnés : <span class="ins">+${fmt(G.insRun)}</span> · en réserve : ${fmt(META.ins)}. À dépenser au Quartier général.</div>` + (G.alMax ? `<div class="rec">Alerte la plus haute : <b>${G.alMax}</b>${best[G.diff] && best[G.diff].al > G.alMax ? ` · votre record : ${best[G.diff].al}` : ' · votre record'}</div>` : '');
   if (kind === 'draft') {
     h += `<h2 style="color:var(--khaki)">Ravitaillement</h2><div class="sub">Vague ${G.wave} tenue. Choisissez une carte, valable pour toute la partie.</div>` +
-      G.draft.map(id => { const C = CARDS[id], n = cardN(id); return `<button class="dcard" style="--c:${CAT_COL[C.cat]}" data-act="card" data-id="${id}"><span class="dk">${C.cat}</span><b>${C.name}</b><div class="dd">${cardDesc(id)}</div>${n && id !== 'ravit' ? `<div class="ds">Déjà prise ${n} fois · maximum ${C.max}</div>` : ''}</button>`; }).join('') +
+      G.draft.map(id => { const C = CARDS[id], n = cardN(id); return `<button class="dcard" style="--c:${CAT_COL[C.cat]}" data-act="card" data-id="${id}"><span class="dk">${C.cat}</span><b>${C.name}</b><div class="dd">${cardDesc(id)}</div>${n && id !== 'ravit' ? `<div class="ds">Déjà prise ${n} fois${cardMax(id) < 99 ? ` · maximum ${C.max}` : ''}</div>` : ''}</button>`; }).join('') +
       (G.rerolls > 0 ? `<button class="big alt" data-act="reroll">Relancer le tirage (${G.rerolls})</button>` : '');
   } else if (kind === 'pause') {
     h += `<h2>Pause</h2><div class="sub">${G.mode === 'wave' ? `Vague ${G.wave} en cours` : `Avant la vague ${G.wave + 1}`} · ${G.daily ? 'défi du jour' : (G.sand ? 'bac à sable · ' : '') + DIFF[G.diff].name + (G.menace ? ' · Menace ' + G.menace : '')}${G.mission ? '' : ` · <span style="white-space:nowrap">${mapName(G.map)}</span>`}</div>` +
@@ -4303,7 +4539,7 @@ function showOverlay(kind) {
       `<button class="big" data-act="sBack">Reprendre à l'aube de la vague ${G.wave}</button><button class="big alt" data-act="sBack" data-inv="1">Reprendre, bastion invincible</button><button class="big alt" data-act="quit">Quitter</button>`;
   } else if (kind === 'victory') {
     h += `<h1>VICTOIRE</h1><div class="sub">Vague ${VICTORY} tenue ${G.daily ? 'au défi du jour' : 'en ' + DIFF[G.diff].name + (G.menace ? ', Menace ' + G.menace : '')}${G.daily ? '' : ', ' + mapName(G.map)}. Le bastion tient toujours.</div>` +
-      `<p>La partie peut continuer en mode infini : les hordes ne s'arrêtent plus, seul compte votre record.</p>` +
+      `<p>La partie peut continuer en mode infini : les hordes ne s'arrêtent plus, seul compte votre record. S'ouvrent maintenant les <b>renforts</b> à appeler la nuit, les <b>doctrines</b> sans fin et les <b>cartes d'élite</b>, une nuit sur deux.</p>` +
       insLine() + `<button class="big" data-act="endless">Continuer en mode infini</button><div class="row2"><button class="big alt" data-act="new">Nouvelle partie</button><button class="big alt" data-act="share">Partager</button></div>` +
       (!G.daily && G.diff !== 'facile' && META.menace > G.menace ? `<div class="rec">Nouveau niveau de menace disponible au lancement d'une partie : ${MENACE[META.menace - 1].name}.</div>` : '') + (rt ? `<div class="rec">Records · ${rt}</div>` : '');
   } else if (kind === 'camp') {
@@ -4388,6 +4624,7 @@ function showOverlay(kind) {
       aideRow('<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.200 6 2.200l4 4M2 10.200l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"/></svg>', "L'alerte", 'Dominez une nuit, et les suivantes seront plus dures mais plus payantes. Partie libre seulement.') +
       aideRow(AICO.de, 'Cartes à code', 'En partie libre, un code donne toujours la même carte : gardez-le, partagez-le, ou tirez-en un autre.') +
       aideRow(NICO.carte, 'Ravitaillement', `Toutes les ${DRAFT_EVERY} vagues, une carte au choix, valable toute la partie.`) +
+      aideRow(`<img src="${icon('renf')}" alt="" style="width:26px;height:26px">`, 'Renforts et doctrines', 'Quand l\'arbre est complet, ou après la vague 25. La nuit : bombe tactique, mercenaires, hélicoptère. Le jour : des améliorations sans fin.') +
       aideRow(AICO.qg, 'Insignes', 'Chaque nuit tenue en rapporte. Ils achètent des avantages permanents au Quartier général.') +
       (META.guide ? `<button class="big alt" data-act="guideOn">Revoir le guide pas à pas</button>` : '') +
       `<button class="big" data-act="back" data-to="${G.mode === 'title' ? 'title' : 'pause'}">Retour</button>`;
@@ -4471,6 +4708,21 @@ const ICON_DRAW = {
   repair: g => { g.fillStyle = '#6f716c'; g.fillRect(16, 46, 46, 34); g.save(); g.translate(56, 40); g.rotate(-0.8); icoRect(g, -4, -26, 8, 40, '#a0a7ad'); g.strokeStyle = '#a0a7ad'; g.lineWidth = 7; g.beginPath(); g.arc(0, -28, 9, 0.4, Math.PI * 2 - 0.4); g.stroke(); g.restore(); icoRect(g, 64, 58, 22, 7, '#6f9a4a'); icoRect(g, 71.5, 50.5, 7, 22, '#6f9a4a'); },
   mRock: g => { icoRect(g, 16, 40, 46, 34, '#2f3d2f'); g.fillStyle = '#0f1210'; for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) { g.beginPath(); g.arc(28 + c * 12, 52 + r * 12, 4, 0, Math.PI * 2); g.fill(); } g.save(); g.translate(72, 30); g.rotate(-0.6); icoRect(g, -9, -3, 18, 6, '#d8d2c0'); icoFlame(g, -12, 0, 7); g.restore(); },
 };
+// renforts et doctrines (V6.1)
+Object.assign(ICON_DRAW, {
+  renf: g => { g.fillStyle = '#c9a85c'; g.beginPath(); g.moveTo(10, 42); g.bezierCurveTo(12, 8, 84, 8, 86, 42); g.quadraticCurveTo(76, 34, 67, 42); g.quadraticCurveTo(58, 33, 48, 42); g.quadraticCurveTo(38, 33, 29, 42); g.quadraticCurveTo(20, 34, 10, 42); g.fill(); g.fillStyle = 'rgba(60,40,10,0.35)'; g.beginPath(); g.moveTo(29, 42); g.quadraticCurveTo(34, 18, 48, 17); g.quadraticCurveTo(62, 18, 67, 42); g.quadraticCurveTo(58, 33, 48, 42); g.quadraticCurveTo(38, 33, 29, 42); g.fill(); [[11, 42, 36, 62], [29, 42, 41, 62], [67, 42, 55, 62], [85, 42, 60, 62]].forEach(l => icoLine(g, ...l, '#d8cfae', 1.8)); icoRect(g, 32, 61, 32, 25, '#6b5130'); icoRect(g, 32, 61, 32, 4, '#8d6d42'); icoRect(g, 45, 61, 6, 25, '#3c2d1a'); },
+  r_bombe: g => { g.save(); g.translate(48, 50); g.rotate(0.62); icoPoly(g, [[-15, -42], [15, -42], [7, -20], [-7, -20]], '#8f979c'); icoRect(g, -2, -42, 4, 24, '#5d656c'); g.fillStyle = '#55623c'; g.beginPath(); g.ellipse(0, 6, 15, 31, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.22)'; g.beginPath(); g.ellipse(-5, 2, 4, 21, 0, 0, 7); g.fill(); icoRect(g, -14.6, 12, 29.2, 6, '#e0b53a'); g.fillStyle = '#c4402c'; g.beginPath(); g.ellipse(0, 34, 6.4, 5, 0, 0, 7); g.fill(); g.restore(); },
+  r_helico: g => { g.strokeStyle = '#aeb6ba'; g.lineWidth = 4; g.beginPath(); g.moveTo(8, 27); g.lineTo(84, 19); g.stroke(); icoLine(g, 47, 23, 47, 34, '#7b8489', 4); g.fillStyle = '#5f6c4c'; g.beginPath(); g.moveTo(24, 50); g.quadraticCurveTo(26, 33, 48, 33); g.quadraticCurveTo(66, 33, 69, 46); g.lineTo(92, 42); g.lineTo(93, 32); g.lineTo(97, 32); g.lineTo(96, 50); g.lineTo(68, 58); g.quadraticCurveTo(58, 66, 42, 66); g.quadraticCurveTo(25, 66, 24, 50); g.fill(); g.fillStyle = '#8cc0d6'; g.beginPath(); g.moveTo(25, 51); g.quadraticCurveTo(27, 36, 43, 36); g.lineTo(43, 52); g.closePath(); g.fill(); icoRect(g, 47, 41, 13, 13, '#2c3328'); icoLine(g, 34, 66, 30, 76, '#7b8489', 3); icoLine(g, 56, 65, 58, 76, '#7b8489', 3); icoLine(g, 20, 76, 70, 76, '#9aa2a6', 4); },
+  r_mercs: g => { [[22, 44, 0.82], [74, 44, 0.82], [48, 50, 1.12]].forEach(([x, y, s]) => { g.fillStyle = '#4b5240'; g.beginPath(); g.ellipse(x, y + 38 * s, 20 * s, 17 * s, 0, Math.PI, 0); g.fill(); icoRect(g, x - 8 * s, y + 24 * s, 16 * s, 15 * s, '#2a2e30'); g.fillStyle = '#d0a07c'; g.beginPath(); g.ellipse(x, y + 8 * s, 10 * s, 12 * s, 0, 0, 7); g.fill(); g.fillStyle = '#39413a'; g.beginPath(); g.arc(x, y + 4 * s, 13.4 * s, Math.PI, 0); g.fill(); icoRect(g, x - 14.5 * s, y + 3 * s, 29 * s, 4.4 * s, '#2c332d'); icoRect(g, x - 9.5 * s, y + 8 * s, 19 * s, 5.4 * s, '#16191b'); icoRect(g, x - 7.5 * s, y + 9 * s, 5 * s, 2 * s, '#7fa6b4'); }); },
+  r_napalm: g => { icoPoly(g, [[50, 8], [55, 20], [88, 32], [88, 37], [56, 34], [53, 46], [62, 51], [62, 54], [38, 54], [38, 51], [47, 46], [44, 34], [12, 37], [12, 32], [45, 20]], '#a5adb2'); icoPoly(g, [[50, 8], [55, 20], [54, 46], [50, 50]], '#717a80'); [[24, 78, 15], [48, 76, 20], [73, 79, 14]].forEach(([x, y, s]) => icoFlame(g, x, y, s)); },
+  r_obus: g => { [[26, 20], [48, 12], [70, 20]].forEach(([x, y], i) => { icoPoly(g, [[x - 8, y + 24], [x - 8, y + 16], [x, y], [x + 8, y + 16], [x + 8, y + 24], [x + 8, y + 46], [x - 8, y + 46]], '#6b7653'); icoRect(g, x - 8, y + 20, 16, 5, '#e0b53a'); icoRect(g, x - 8, y + 42, 16, 5, '#b98a3a'); }); g.strokeStyle = '#8fd07a'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.arc(48, 66, 19, 0.15, 4.7); g.stroke(); icoPoly(g, [[45, 38], [60, 47], [45, 56]], '#8fd07a'); },
+  r_repare: g => { icoRect(g, 14, 46, 52, 36, '#8a8c84'); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) icoRect(g, 16 + c * 17 + (r % 2 ? -4 : 0), 48 + r * 11.5, 15, 9.5, (r + c) % 2 ? '#a5a79e' : '#96988f'); g.save(); g.translate(62, 36); g.rotate(0.7); icoRect(g, -4, -4, 8, 46, '#8a6238'); icoRect(g, -17, -18, 34, 16, '#aab2b7'); icoRect(g, -17, -18, 34, 4, '#d4dade'); g.restore(); g.fillStyle = '#7cc26a'; icoRect(g, 70, 64, 20, 7, '#8fd07a'); icoRect(g, 76.5, 57.5, 7, 20, '#8fd07a'); },
+  r_fouet: g => { icoPoly(g, [[54, 6], [22, 52], [44, 52], [36, 90], [74, 38], [51, 38]], '#ffce4a'); icoPoly(g, [[54, 6], [22, 52], [32, 52], [56, 14]], '#ffe9a0'); },
+  r_fusees: g => { g.fillStyle = 'rgba(255,214,120,0.24)'; g.beginPath(); g.arc(48, 34, 31, 0, 7); g.fill(); g.fillStyle = 'rgba(255,232,170,0.5)'; g.beginPath(); g.arc(48, 34, 18, 0, 7); g.fill(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; icoLine(g, 48 + Math.cos(a) * 20, 34 + Math.sin(a) * 20, 48 + Math.cos(a) * 29, 34 + Math.sin(a) * 29, '#ffe08a', 3.4); } g.fillStyle = '#fffbe8'; g.beginPath(); g.arc(48, 34, 9, 0, 7); g.fill(); g.strokeStyle = '#b9b4a8'; g.lineWidth = 3; g.beginPath(); g.moveTo(48, 46); g.quadraticCurveTo(40, 62, 50, 72); g.quadraticCurveTo(56, 80, 46, 90); g.stroke(); },
+});
+// doctrines : étoile d'or, et le symbole de la branche
+const etoileD = (g, f) => { g.fillStyle = '#3a2f12'; const P = r => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.56 : r; return [48 + Math.cos(a) * q, 48 + Math.sin(a) * q]; }); icoPoly(g, P(48), '#4a3a14'); icoPoly(g, P(45), '#d9b24a'); icoPoly(g, P(45).slice(0, 5).concat([[48, 48]]), '#f0d584'); g.fillStyle = '#4a3a14'; g.beginPath(); g.arc(48, 49, 25.5, 0, 7); g.fill(); g.fillStyle = '#262b2e'; g.beginPath(); g.arc(48, 49, 23.5, 0, 7); g.fill(); g.save(); g.translate(48, 49); g.scale(0.44, 0.44); g.translate(-48, -48); f(g); g.restore(); };
+Object.assign(ICON_DRAW, { dTir: g => etoileD(g, ICON_DRAW.superTir), dAppui: g => etoileD(g, ICON_DRAW.r_obus), dGenie: g => etoileD(g, q => icoFlame(q, 48, 52, 34)), dFort: g => etoileD(g, ICON_DRAW.r_repare), dLog: g => etoileD(g, ICON_DRAW.renf) });
 function icon(id) {
   if (ICONS[id]) return ICONS[id];
   const [b, l] = id.split(':');
@@ -4486,8 +4738,9 @@ function icon(id) {
    ARBRE EN GRAPHE : point central, révélation progressive
    ========================================================= */
 const GPOS = {
+  dTir: [-1, -7.1], dAppui: [5.6, 0], dGenie: [1.0, 6.55], dFort: [-6.9, 0], dLog: [4.1, -1.5],
   mgnest: [0, 0], mgnest2: [1.1, -1.15], mgnest3: [1.9, -1.9],
-  glock: [0, -1], arba: [0.95, -0.55], superTir: [-0.95, -1.55], mp5: [0, -2], benelli: [-0.9, -3], hk416: [0.9, -3], m32: [-1.5, -4], m2flame: [-0.45, -4], scar: [0.5, -4], minimi: [1.5, -4], carlg: [-1.5, -5], hecate: [0.5, -5], shmel: [-1, -6],
+  glock: [0, -1], arba: [-0.85, -0.72], superTir: [-0.95, -1.55], mp5: [0, -2], benelli: [-0.9, -3], hk416: [0.9, -3], m32: [-1.5, -4], m2flame: [-0.45, -4], scar: [0.5, -4], minimi: [1.5, -4], carlg: [-1.5, -5], hecate: [0.5, -5], shmel: [-1, -6],
   sniper: [1.15, 0], sniper2: [1.6, 0.95], sniper3: [2.45, 1.55], mortar: [2.3, 0], mortar2: [3.4, 0], mortar3: [4.5, 0], arty: [3.1, -0.95],
   wire: [0, 1.1], wire2: [0, 2.25], wire3: [0, 3.4], mine: [-1.0, 2.1], mine2: [-1.9, 2.7], mine3: [-2.8, 3.1], ditch: [1.0, 2.1], ditch2: [2.0, 2.6], ditch3: [3.0, 2.9], flamer: [1.0, 3.25], flamer2: [1.0, 4.35], flamer3: [1.0, 5.45],
   muret: [-1.15, 0], repair: [-1.7, -1.0], hesco: [-2.3, 0], casemate: [-3.45, 0], blinde: [-4.6, 0], mRock: [-5.75, 0], mWire: [-1.7, 1.0], mClay: [-2.85, 1.0], mMg: [-2.9, -1.0], mFlame: [-4.0, 1.0],
@@ -4499,7 +4752,7 @@ const gpx = id => [(GPOS[id][0] - GMIN_X) * GUX + GM, (GPOS[id][1] - GMIN_Y) * G
 const ICON_OF = n => n.kind === 'tech' ? n.ref + (DEF[n.ref] ? ':' + n.lv : '') : n.id;
 // arme de profil, pour le bouton de l'homme et la liste des armes
 const ICOL = {}, iconL = id => { if (ICOL[id]) return ICOL[id]; const c = document.createElement('canvas'); c.width = 174; c.height = 84; const g = c.getContext('2d'); g.lineJoin = 'round'; icoArme(g, id, 174, 84); return ICOL[id] = c.toDataURL(); };
-const nodeVisible = n => !hiddenNode(n) && (n.id === ROOT || (rootOwned() && owned(NODE[n.parent])));
+const nodeVisible = n => n.kind === 'doct' ? !G.mission && rootOwned() && (apres() || owned(NODE[n.parent])) : !hiddenNode(n) && (n.id === ROOT || (rootOwned() && owned(NODE[n.parent])));
 
 function treeViewApply() {
   const v = G.tv; $('treeWorld').style.transform = `translate(${v.x}px,${v.y}px) scale(${v.s})`;
@@ -4521,7 +4774,7 @@ function treeZoom(f, cx, cy) {
 function renderTree() {
   $('tree').classList.toggle('hide', !G.treeOpen);
   if (!G.treeOpen) return;
-  $('treeMoney').textContent = fmt(G.money);
+  $('treeMoney').textContent = fmt(G.money); $('treePct').textContent = G.mission || arbrePct() >= 100 ? '' : `arbre à ${arbrePct()} %`;
   if (!$('tmIco').firstChild) { $('tmIco').innerHTML = ICO.coin; $('treeX').innerHTML = ICO.close; $('treeMai').innerHTML = AICO.maison; $('tcIco').innerHTML = ICO.center; }
   const vis = TREE.filter(nodeVisible);
   let edges = '', nodes = '';
@@ -4537,7 +4790,7 @@ function renderTree() {
     G.treeSeen[n.id] = 1;
     nodes += `<div class="gnode ${cls} ${n.id === ROOT ? 'root' : ''} ${G.treeSel === n.id ? 'sel' : ''} ${fresh ? 'new' : ''}" style="left:${x}px;top:${y}px" data-id="${n.id}">` +
       `<img src="${icon(ICON_OF(n))}" alt="">` +
-      (own ? (n.kind === 'module' || n.kind === 'bonus' ? `<span class="glv">${nodeLevel(n)}/3</span>` : '') : `<span class="gcost ${av && nodeCost(n) <= G.money ? 'ok' : ''}">${fmt(nodeCost(n))}</span>`) +
+      (own ? (n.kind === 'doct' ? `<span class="glv">${nodeLevel(n)}</span>` : n.kind === 'module' || n.kind === 'bonus' ? `<span class="glv">${nodeLevel(n)}/3</span>` : '') : `<span class="gcost ${av && nodeCost(n) <= G.money ? 'ok' : ''}">${fmt(nodeCost(n))}</span>`) +
       (!own && !av ? '<span class="glk"></span>' : '') +
       (n.kind === 'tech' ? `<span class="grom">${n.lv === 1 ? 'II' : 'III'}</span>` : '') + `<span class="glab">${GLABEL[n.id] || shortName(n)}</span></div>`;
   });
@@ -4553,7 +4806,7 @@ function renderTree() {
   const sel = G.treeSel && NODE[G.treeSel];
   if (sel && nodeVisible(sel)) {
     const lv = nodeLevel(sel), own = lv > 0, av = nodeAvailable(sel);
-    sh.innerHTML = `<div class="shead"><span class="ticon ${own ? 'own' : ''}"><img src="${icon(ICON_OF(sel))}" alt=""></span><div><b>${nodeName(sel)}</b><br><span class="st ${own ? 'own' : av ? 'av' : ''}">${own ? (sel.kind === 'module' || sel.kind === 'bonus' ? 'Acquis · rang ' + lv + '/3' : 'Acquis') : av ? 'Disponible' : 'Verrouillé'}</span></div>${XBTN('treeSel', `data-id="${sel.id}"`)}</div>` + treeDetail(sel);
+    sh.innerHTML = `<div class="shead"><span class="ticon ${own ? 'own' : ''}"><img src="${icon(ICON_OF(sel))}" alt=""></span><div><b>${nodeName(sel)}</b><br><span class="st ${own ? 'own' : av ? 'av' : ''}">${own ? (sel.kind === 'doct' ? 'Rang ' + lv + ', sans fin' : sel.kind === 'module' || sel.kind === 'bonus' ? 'Acquis · rang ' + lv + '/3' : 'Acquis') : av ? 'Disponible' : 'Verrouillé'}</span></div>${XBTN('treeSel', `data-id="${sel.id}"`)}</div>` + treeDetail(sel);
   } else {
     sh.innerHTML = `<div class="hint" style="margin:0">${rootOwned() ? 'Touchez un élément. Les éléments en gris sont les prochains achats possibles ; le reste se dévoile à mesure que vous avancez.' : 'Un seul choix pour commencer : le nid de mitrailleuse, au centre. Touchez-le.'}</div>`;
   }
@@ -5823,7 +6076,7 @@ const lampR = () => 56 * (G.light >= 1 ? 1.3 : 1) * G.nt.mod.lamp * rU('lampe');
 const lampHP = () => (G.light >= 1 ? 90 : 30) * rU('lampePV');
 // niveau de lumière en un point (0 noir, 1 plein jour) pendant la nuit
 function lightAt(x, y, sans) {
-  if (G.flashL > 0) return 1;          // éclair : toute la carte est éclairée
+  if (G.flashL > 0 || G.fusT > 0) return 1;          // éclair, fusées : toute la carte est éclairée
   let L = 0;
   const R = lampR();
   for (const l of LAMPS) if (!l.broken) { const d = Math.hypot(x - l.lx, y - l.ly); if (d < R) L = Math.max(L, 1 - d / R * 0.6); }
@@ -6634,13 +6887,16 @@ function drawLights() {
   for (const p of G.projs) if (p.type === 'rocket' && p.t > 0) { const q = posProj(p, p.t / p.dur); glows.push([q[0], PY(q[1], q[2]), 24, 0.5]); }
   G.booms.forEach(b => { const k = Math.min(1, b.t / 0.42); lightHole(lctx, b.x, PY(b.y, 4), b.r * 2.4, 0.95 * (1 - k)); glows.push([b.x, PY(b.y, 6), b.r * 1.4, 0.55 * (1 - k)]); });
   if (G.sv && G.sv.s !== 'attente' && G.sv.s !== 'entre') { const s = G.sv; lightHole(lctx, s.x, PY(s.y, 9), 40, 0.82); glows.push([s.x, PY(s.y, 9), 15, 0.2]); }
+  for (const m of G.mercs) if (m.s !== 'mort' && m.t >= 0) lightHole(lctx, m.x, PY(m.y, 9), 25, 0.5);
+  if (G.heli && G.heli.c && !G.heli.c.dead) lightHole(lctx, G.heli.c.x, PY(G.heli.c.y, 4), 38, 0.8);
+  if (G.bombe && G.bombe.t > 1.35) lightHole(lctx, G.bombe.x, PY(G.bombe.y, 20), 620, Math.min(1, 1.5 * Math.exp(-(G.bombe.t - 1.35) * 0.85)));
   if (svPorteK() > 0) { lightHole(lctx, BX, PY(BY + 28, 6), 44, 0.9 * svPorteK()); glows.push([BX, PY(BY + 25, 8), 20, 0.4 * svPorteK()]); }
   let burn = 0;
   for (const z of G.zombies) { if (z.burnT > 0 && burn++ < 12) lightHole(lctx, z.x, PY(z.y, 10), 22, 0.55); }
   if (G.bunkerLv === 4) lightHole(lctx, BX, PY(BY + 23, 26), 34, 0.35);
   const tf = performance.now() / 1000;
   FIRES.forEach(f => { const k = 1 + 0.08 * Math.sin(tf * 11 + f.x) + 0.05 * Math.sin(tf * 23 + f.y); lightHole(lctx, f.x, PY(f.y, 8), 46 * k, 0.82); glows.push([f.x, PY(f.y, 15), 20 * k, 0.42]); });
-  G.flares.forEach(f => { const k = Math.min(1, (f.life - f.t) / 2); lightHole(lctx, f.x, PY(f.y), f.r * 1.3, 0.95 * k); glows.push([f.x, PY(f.y, f.sol ? 7 : 60 - f.t * 5), f.sol ? 13 : 10, 0.8 * k]); });
+  G.flares.forEach(f => { const k = Math.min(1, (f.life - f.t) / 2); lightHole(lctx, f.x, PY(f.y), f.r * 1.3, 0.95 * k); glows.push([f.x, PY(f.y, f.sol ? 7 : f.par ? 150 - Math.max(0, f.t) * 2.9 : 60 - f.t * 5), f.sol ? 13 : f.par ? 17 : 10, 0.8 * k]); });
   G.feux.forEach((f, i) => { if (i < 14) lightHole(lctx, f.x, PY(f.y, 5), 34, 0.6 * Math.min(1, (f.life - f.t) * 1.5)); });
   if (styleOn('encre')) { lctx.save(); lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.globalCompositeOperation = 'destination-out'; lctx.fillStyle = trameP(); lctx.fillRect(0, 0, LC.width, LC.height); lctx.restore(); }
   lctx.globalCompositeOperation = 'source-over';
@@ -6732,6 +6988,7 @@ function draw() {
   ombresZ();
   for (const z of G.zombies) if (!z.dead) list.push([z.y, () => drawZombie(z)]);
   for (const f of FALLS) list.push([f.y, () => drawFall(f)]);
+  for (const m of G.mercs) if (m.s !== 'mort' && m.t >= 0) list.push([m.y + 1, () => drawMerc(m)]);
   if (G.sv && G.mode === 'wave') list.push([G.sv.s === 'entre' ? BY + 23.5 : G.sv.y + 1, drawSv]);
   list.sort((a, b) => a[0] - b[0]);
   for (const it of list) it[1]();
@@ -6817,7 +7074,7 @@ function draw() {
 
   voileStyle();
   // 5. Repères d'interface (lisibles par-dessus la nuit)
-  screenT(); drawDrone(); drawSvTrace();
+  screenT(); drawDrone(); drawAvion(); drawHeli(); drawBombe(); screenT(); drawSvTrace();
   ctx.font = '700 11px system-ui'; ctx.textAlign = 'center';
   for (const t of G.texts) { ctx.globalAlpha = 1 - t.t / t.life; ctx.fillStyle = '#e8d18a'; ctx.fillText(t.s, t.x, PY(t.y, 24)); }
   ctx.globalAlpha = 1;
@@ -7042,7 +7299,7 @@ function frame(now) {
   if (G.demo && (FRN++ & 1)) { requestAnimationFrame(frame); return; }     // accueil : 30 images par seconde suffisent
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (G.mode === 'wave' && !G.paused) {
-    let sim = dt * (G.sv && G.sv.s === 'prise' ? 1 : G.speed);      // agrippé : le temps de réagir, même en x3
+    let sim = dt * (G.sv && G.sv.s === 'prise' ? 1 : G.speed) * (G.renfOpen ? 0.2 : 1) * (G.bombe && G.bombe.t > 1.3 && G.bombe.t < 1.8 ? 0.35 : 1);      // agrippé : le temps de réagir, même en x3
     while (sim > 0 && G.mode === 'wave') { const s = Math.min(sim, 1 / 60); update(s); sim -= s; }
   } else if (G.demo) demoTick(dt);
   else if (G.mode !== 'wave') { G.time += dt; }
@@ -7106,7 +7363,7 @@ panel.addEventListener('click', e => { const b = e.target.closest('[data-act]');
 $('weaponBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('placeBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('slotMenu').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); });
-['radio', 'gates', 'gateTip', 'recap', 'pauseBar', 'nightPill', 'nightTip', 'tacBtn', 'sandBtn', 'guide', 'hud', 'alTip'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); }));
+['renf', 'radio', 'gates', 'gateTip', 'recap', 'pauseBar', 'nightPill', 'nightTip', 'tacBtn', 'sandBtn', 'guide', 'hud', 'alTip'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset); }));
 $('svBtn').addEventListener('pointerdown', e => { e.preventDefault(); act('svGo', {}); }); $('svBtn').addEventListener('click', e => { if (!e.detail) act('svGo', {}); });
 $('bonusBar').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
 $('overlay').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset); });
@@ -7170,6 +7427,7 @@ requestAnimationFrame(frame);
 
 // Accès pour les tests automatisés
 window.__DB = {
+  RENF, RENF_IDS, RFX, lightAt, prixRenf, renfNon, acheterRenf, renfTick, soldeNuit, apres, arbrePct, DOCT, DPRIX, INFINI, doctN, doctCost, buyDoct, CARDS, cardMax, cardN, renderRenf, postesMercs, MERC, pathPos,
   JOBS, JOB_IDS, svPrevoir, svLancer, svAgir, svCourir, svTirer, svTick, svArrive, svDeux, svTrajets, svPrises, svBut, svDehors, svBouton, hurt, crewPrec, lampR, bonusCd, rewMult, spend, majResc, equipages, tenue, svPort, bonusTxt, homme, rep3, SV, get RB() { return RB; }, PY,
   AL, alLv, alMul, alOn, alerte, repairRate, saveGame, bunkerHit, choisirStyle, STYLES, GEN, DECORS, DECOR_IDS, decorOf, habiller, DIMS, PEINTRES, fabObjet, drawDecor, DECOR, get THM() { return THM; }, mapOf, mapName, dailyMap, SABLE0, SADD, openPaths, nightOf, codeNet, codeHasard, pick, pickMap, recOf, shareText, lienRecu, miniSvg,
   get G() { return G; }, view: () => VIEW, view0: () => VIEW0, zoom: () => ZOOM, setZoom, panBy, draw, GFX, zSprite, ZLOOK, drawTower, drawTrap, fabPoste, couronne, auFond, explodeFx, imgBoom, fabBastion, etatBastion, drawHero, icon, ctx, PB: n => { PBUD = n; }, newGame, startWave, update, act, ws, WEAPONS, DEF, MODULES, BUNKER_LV, PATHS, canPlace, addDef, buildWave, upCost, PATH_CELLS, SLOTS, SLOT_SET, TREE, NODE, buyNode, nodeAvailable, nodeLevel, upgradeInst, placeCost, openTree, closeTree, firepower, hordeBudget, DIR, TRAP_SLOTS, TRAP_SET, BONUS, useBonus, artyStrike, DIFF, VICTORY, refPower, advisedPower, earlyPrime, canEarly, statSources, TGT, renderAll, showOverlay, kill, MISSIONS, MAPS, loadMap, MIS, SET, readSave, allSaves, toTitle, sellValue, missionWon, setRules, canChance, secondChance, MAG, GUN, firepower, advisedPower, bunkerMax, PACE, eff, GOALS, MENACE, completeGoal, seeded, METEO, HORDES, PROG, SND, MUS, PUPITRE, SYN, MIX, progCode, progLire, progResume, SPEC, buySpec, zPort, KMARK, guideStep, tactic, bestNest, flushKills, startDemo, SHAPE, nightOf, nightName, setNight, bossRoar, lightning, spawnZombie, lightAt, LAMPS, endWave, todayKey, dailyMod, defeatHtml, openSlotMenu, openDefMenu, buildAt, CARDS, pickCard, makeDraft, effL, get META() { return META; }, PERKS, cardN,

@@ -70,6 +70,7 @@ window.JOUEUR = (() => {
       }
       if (!fait) break;
     }
+    doctrines();
     // réparer avec le tiers de ce qui reste, ou tout si le bastion est bas
     const max = D.bunkerMax(), manque = max - G.hp;
     if (manque > max * 0.08) { const garde = G.hp < max * 0.55 ? 0 : G.money * 0.6, m = G.money; G.money = m - garde; D.act('repair', {}); G.money += garde; }
@@ -82,6 +83,21 @@ window.JOUEUR = (() => {
     const a = s.st[s.i], b = s.i + 1 < s.st.length ? s.st[s.i + 1] : s.pts.length - 1, libre = !G.zombies.some(z => { if (z.dead) return false; for (let i = a; i <= b; i++) { const t = hum ? 0 : (s.L[i] - s.L[a]) / s.vit, v = z.stun > 0 || z.atBase ? 0 : z.speed * t, x = z.x + Math.cos(z.ang) * v, y = z.y + Math.sin(z.ang) * v; if (Math.hypot(x - s.pts[i][0], y - s.pts[i][1]) < z.r + 16) return true; } return false; });
     if (libre) D.svAgir();
   }
+  /* Après l'arbre complet (V6.1) : doctrines le jour, renforts la nuit. Le joueur garde de quoi appeler une bombe. */
+  let renforts = true, RES = 0.9;
+  function doctrines() {
+    const G = D.G; if (!D.apres || !D.apres() || G.mode !== 'build') return; const garde = renforts ? D.soldeNuit(G.wave + 1) * RES : 0, P = { dAppui: 1, dTir: 1.5, dFort: 1.25, dGenie: 1.6, dLog: 1.5 };
+    for (let i = 0; i < 300; i++) { const L = Object.keys(D.DOCT).sort((a, b) => D.doctCost(a) * P[a] - D.doctCost(b) * P[b]); const id = L.find(k => D.doctCost(k) <= G.money - garde); if (!id || !D.buyDoct(id)) break; }
+  }
+  function appeler() {
+    const G = D.G; if (!renforts || !D.apres || !D.apres()) return; const max = D.bunkerMax(), vifs = G.zombies.filter(z => !z.dead), pres = vifs.filter(z => z.path.total - z.d < 110).length, peut = id => !D.renfNon(id) && D.prixRenf(id) <= G.money;
+    if (G.hp < max * 0.45 && peut('repare')) D.acheterRenf('repare');
+    // il n'appelle qu'en danger : zombies nombreux près du bastion, ou bastion entamé
+    const danger = pres > 12 || (G.hp < max * 0.6 && pres > 4); if (!danger) return;
+    if (pres > 16 && peut('bombe')) { D.acheterRenf('bombe'); return; }
+    if (peut('napalm')) D.acheterRenf('napalm'); else if (peut('helico')) D.acheterRenf('helico'); else if (peut('mercs')) D.acheterRenf('mercs'); else if (peut('fouet')) D.acheterRenf('fouet');
+    if (G.bonus.arty && G.bcd.arty > 40 && peut('obus')) D.acheterRenf('obus');
+  }
   // joue une vague entière ; rend le résumé
   function vague(opts) {
     const G = D.G; opts = opts || {};
@@ -91,7 +107,7 @@ window.JOUEUR = (() => {
       D.update(1 / 60); t += 1 / 60;
       if (i % 15 === 0) rescape();
       if (i % 30 === 0) {
-        const max = D.bunkerMax();
+        const max = D.bunkerMax(); appeler();
         if (G.bonus.repair && G.bcd.repair <= 0 && G.hp < max * 0.6) D.useBonus('repair');
         if (G.bonus.superTir && G.bcd.superTir <= 0 && G.zombies.length > 25) D.useBonus('superTir');
         if (G.bonus.arty && G.bcd.arty <= 0 && G.zombies.length > 20) { const z = G.zombies.filter(q => !q.dead).sort((p, q) => (q.type === 'boss') - (p.type === 'boss') || (p.path.total - p.d) - (q.path.total - q.d))[0]; if (z) D.artyStrike(z.x, z.y); }
@@ -100,5 +116,5 @@ window.JOUEUR = (() => {
     if (G.draft) { const c = G.draft[Math.floor(Math.random() * G.draft.length)]; D.pickCard(c); while (D.G.draft) D.pickCard(D.G.draft[0]); }
     return { w, lost: G.mode === 'over' ? 100 : Math.round(Math.max(0, G.waveDmg || 0) / D.bunkerMax() * 100), t: Math.round(t), mort: G.mode === 'over', m: Math.round(G.money), miss: G.report ? G.report.miss : 0, hp: Math.round(G.hp / D.bunkerMax() * 100) };
   }
-  return { acheter, vague, PLANS, couverture, meilleurePlace, rescape, guider: k => { guide = k; } };
+  return { acheter, vague, PLANS, couverture, meilleurePlace, rescape, guider: k => { guide = k; }, doctrines, appeler, renforts: k => { renforts = k; }, reserve: k => { RES = k; } };
 })();

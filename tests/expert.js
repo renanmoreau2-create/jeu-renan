@@ -1,7 +1,7 @@
 /* Joueur expert : ajoute au joueur automatique ce qu'un humain aguerri fait en plus. Chaque levier s'active séparément. */
 window.EXPERT = (() => {
   const D = window.__DB;
-  const PRIO = ['chasse', 'bandes', 'charge', 'lunette', 'obus', 'charges', 'cadence', 'intend', 'elec', 'napalm', 'calme', 'nuit', 'perf', 'radio', 'fosse', 'rations', 'sacs', 'blind', 'ravit', 'macon'];
+  const PRIO = ['elTours', 'elMerc', 'elMur', 'elSouffle', 'elHomme', 'elObus', 'elPiege', 'elRenf', 'elOr', 'elGros', 'elFeu', 'chasse', 'bandes', 'charge', 'lunette', 'obus', 'charges', 'cadence', 'intend', 'elec', 'napalm', 'calme', 'nuit', 'perf', 'radio', 'fosse', 'rations', 'sacs', 'blind', 'ravit', 'macon'];
   const DANGER = { boss: 9, brute: 6, screamer: 5, spitter: 4, bloater: 3, armored: 3, runner: 2, walker: 1, crawler: 1 };
   let O = {};
   function carte() { const G = D.G; let g = 0; while (G.draft && g++ < 6) { const L = G.draft.slice(); if (O.cartes) L.sort((a, b) => PRIO.indexOf(a) - PRIO.indexOf(b)); else L.sort(() => Math.random() - 0.5); D.pickCard(L[0]); } }
@@ -21,7 +21,7 @@ window.EXPERT = (() => {
       D.update(1 / 60); t += 1 / 60; if (i % 15 === 0) JOUEUR.rescape();
       if (i % 20 === 0 && O.cible) cible();
       if (i % 30 === 0) {
-        const max = D.bunkerMax();
+        const max = D.bunkerMax(); JOUEUR.appeler();
         if (G.bonus.repair && G.bcd.repair <= 0 && G.hp < max * 0.7) D.useBonus('repair');
         if (G.bonus.superTir && G.bcd.superTir <= 0 && G.zombies.length > 18) D.useBonus('superTir');
         if (G.bonus.arty && G.bcd.arty <= 0 && G.zombies.length > 14) { const z = G.zombies.filter(q => !q.dead).sort((p, q) => (q.type === 'boss') - (p.type === 'boss') || (p.path.total - p.d) - (q.path.total - q.d))[0]; if (z) D.artyStrike(z.x, z.y); }

@@ -12,6 +12,7 @@ Tower defense post-apocalyptique pour téléphone, en vue 3/4 de nuit : un homme
 - Des rescapés qui appellent à la radio : vous choisissez qui guider, puis vous le faites courir d'abri en abri pendant l'assaut. Vingt-huit métiers, autant de bonus, et les servants de vos tours prennent leur visage.
 - Campagne « Apocalypse » : trois missions de 12 à 15 vagues sur trois cartes, étoiles, défis « Génie » (sans tour) et « Arsenal unique ».
 - Partie libre : trois difficultés, victoire à la vague 25 puis mode infini, records par carte et par difficulté.
+- Après l'arbre, de quoi dépenser : renforts à appeler la nuit (bombe tactique, mercenaires, hélicoptère, napalm...), doctrines sans fin et cartes d'élite.
 - Cartes aléatoires tirées d'un code (TANGO-482) : même code, même terrain, à partager par un lien.
 - Un niveau d'alerte : si vous dominez vos nuits, les hordes grossissent et rapportent plus d'insignes ; si le bastion souffre, il retombe (jamais en Cauchemar).
 - Cinq décors à l'échelle de l'homme : ville en ruine, neige, désert, forêt, friche.

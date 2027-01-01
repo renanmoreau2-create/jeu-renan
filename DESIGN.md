@@ -107,6 +107,32 @@ Calculés sur une grille au pas de 10, du bord de la carte à la porte, par le t
 - En main dès le début, avec le pistolet : un carreau toutes les 1,2 s, 30 de dégâts, et le zombie touché reste cloué 1,1 s. Ni éclair ni détonation.
 - Corrigé au passage : sur les armes à un coup (canon sans recul, thermobarique), l'option « Cadence » n'avait presque aucun effet, car le rechargement dominait. Elle le raccourcit désormais.
 
+### L'après 25 : dépenser, et pousser les vagues
+**Demande de Renan** : « un achat qui remet les bombardements à zéro », « payer des réparations », « des mercenaires qui sortent du bastion et tirent », « une bombe tactique qui tue les zombies présents mais ne coupe pas la vague », « maxer l'arbre des compétences ».
+
+Tout s'ouvre quand l'arbre est entièrement acheté (un pourcentage s'affiche en haut de l'arbre), ou après la victoire à la vague 25.
+
+**Les prix suivent ce que rapporte une nuit**, et montent à chaque achat de la même nuit ; le compteur repart à l'aube. Un prix fixe serait devenu dérisoire à la vague 40.
+
+| Renfort | Effet | Prix, en part du gain d'une nuit | Hausse |
+|---|---|---|---|
+| Bombe tactique | tue tous les zombies présents, la vague continue | 95 % | x1,8 |
+| Hélicoptère | 25 s autour du bastion, 40 % de la puissance de feu du joueur | 50 % | x1,6 |
+| Mercenaires | trois tireurs sortent par la porte et tiennent jusqu'à l'aube ; ils peuvent tomber ; neuf au plus | 40 % | x1,45 |
+| Napalm | la route la plus chargée brûle 7 s | 40 % | x1,5 |
+| Recharge éclair | bombardement et autres pouvoirs prêts | 20 % | x1,4 |
+| Réparation de nuit | 30 % des points de vie | 10 % au moins | x1,5 |
+| Coup de fouet | tours : cadence +60 %, ni surchauffe ni stress, 20 s | 25 % | x1,5 |
+| Fusées | toute la carte éclairée 45 s | 8 % | x1,3 |
+
+- Le temps ralentit (x0,2) pendant que le plateau est ouvert. Un appui suffit, sauf pour la bombe, qui demande confirmation.
+- **Défaut corrigé** : on pouvait réparer sans limite en plein assaut, au prix du jour, depuis la fiche du bastion. Un joueur riche était donc immortel. La nuit, la réparation se fait désormais par 30 %, de plus en plus chère.
+- **Doctrines** : cinq améliorations sans fin au bout des branches de l'arbre (tir, appui, génie, siège, logistique), 3 600 au premier rang, 25 % de plus à chaque rang.
+- **Cartes d'élite** : onze cartes réservées à l'après-victoire, au moins une par tirage, et un tirage toutes les deux vagues au lieu de trois. Dix cartes ordinaires ne s'épuisent plus.
+- **Le mode infini finit toujours par l'emporter** : après la vague 30, les hordes gagnent 2 % de plus par vague, composés.
+
+Mesuré (joueur expert simulé, Normal, 12 parties) : la fin se situe entre les vagues 53 et 64, que l'argent parte surtout en doctrines, surtout en renforts, ou dans un mélange. Aucune des deux voies n'écrase l'autre. L'argent en banque reste sous 45 000, contre un million auparavant.
+
 ## 2 quinvicies. Changement V5.3 : tout à l'échelle de l'homme (jeu 2D)
 
 **Demandes de Renan** : « C'est amusant car les tours sont énormes par rapport au décor. Les immeubles notamment », puis « Refais les pièges au même niveau et l'ensemble de l'expérience visuelle ».
